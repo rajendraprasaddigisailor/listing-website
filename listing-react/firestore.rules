@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Strictly restricts administrative privileges to accounts with verified custom claims:
+    // User must be authenticated AND request.auth.token.admin must be true
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.admin == true;
+    }
+
+    // Validates incoming public leads/enquiries
+    function isValidLead(data) {
+      return data.guestName is string && data.guestName.size() > 0 && data.guestName.size() <= 100
+          && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 25
+          && data.serviceType is string
+          && (data.status == 'pending');
+    }
+
+    // 1. Listings Directory
+    // Public: Read-only access for pilgrims and visitors
+    // Admin: Only verified administrators with custom claim can add, update, or delete
+    match /listings/{listingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 2. Stays and Accommodations
+    // Public: Read-only
+    // Admin: Full manage
+    match /stays/{stayId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 3. Cab Routes and Taxis
+    // Public: Read-only
+    // Admin: Full manage
+    match /cab_routes/{cabId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 4. Girivalam Pournami Calendar Events
+    // Public: Read-only access for pilgrims and visitors without requiring authentication
+    // Admin: Create, update, and delete restricted strictly to authenticated administrators with custom claim (request.auth.token.admin == true)
+    match /girivalam_events/{eventId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 5. Ashta Lingam Shrines
+    // Public: Read-only
+    // Admin: Full manage
+    match /ashta_lingams/{lingamId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 6. Leads, Bookings and Enquiries
+    // Public: Anyone can submit a booking/enquiry lead with valid structure
+    // Admin: Only verified administrators can read, update status, or delete leads
+    match /leads_and_bookings/{leadId} {
+      allow create: if isValidLead(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // 7. Site Content & Homepage Configuration
+    // Public: Read-only
+    // Admin: Only verified administrators can edit website content and banners
+    match /site_content/{contentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 8. Portal Settings
+    // Public: Read-only
+    // Admin: Only verified administrators can modify portal settings
+    match /portal_settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 9. Admin Accounts & Metadata
+    // Private: Accessible only to authorized administrators with custom claim
+    match /admins/{adminId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Fallback: Deny any unspecified collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

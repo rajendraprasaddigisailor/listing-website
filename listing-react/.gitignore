@@ -1,0 +1,40 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Node modules & build outputs
+node_modules
+dist
+dist-ssr
+*.local
+
+# Firebase Service Account Credentials & Private Keys (NEVER COMMIT)
+serviceAccountKey.json
+*serviceAccountKey*.json
+*firebase-adminsdk*.json
+*-adminsdk-*.json
+service-account*.json
+*.pem
+*.key
+
+# Environment Variables & Secret Files (NEVER COMMIT)
+.env
+.env.local
+.env.*.local
+.env.admin
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

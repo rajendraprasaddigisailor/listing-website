@@ -1,0 +1,321 @@
+/* ==========================================================================
+   TIRUVANNAMALAI PORTAL — ANIMATED FLOATING DOCK NAVIGATION
+   Inspired by Magic UI Dock with Framer Motion spring physics & glassmorphism
+   ========================================================================== */
+
+.magic-dock-nav {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 950;
+  pointer-events: none;
+  max-width: calc(100vw - 2rem);
+  transition: bottom 0.3s ease, opacity 0.3s ease;
+}
+
+/* Floating Dock Pill Panel */
+.magic-dock-panel {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(20, 23, 30, 0.88);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(253, 186, 116, 0.24);
+  border-radius: 9999px;
+  box-shadow: 
+    0 16px 36px -4px rgba(12, 14, 18, 0.45),
+    0 0 24px -2px rgba(234, 88, 12, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  box-sizing: border-box;
+}
+
+/* Dock Item Wrapper (supports tooltip & focus) */
+.magic-dock-item-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Animated Magnifying Icon Frame (framer-motion controls width & height) */
+.magic-dock-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  transform-origin: bottom center;
+}
+
+/* Interactive Dock Link / Button */
+.magic-dock-action {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  color: #CBD5E1;
+  background: #181B22;
+  border: 1.5px solid rgba(253, 186, 116, 0.3);
+  cursor: pointer;
+  text-decoration: none;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: 
+    border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.15s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Image Thumbnail Container */
+.dock-thumb-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #14171F;
+}
+
+/* Square Cropped Thumbnail Image */
+.dock-thumb-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 9999px;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s ease;
+  z-index: 1;
+}
+
+/* Subtle Vignette Overlay for Visual Harmony */
+.dock-thumb-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(15, 17, 21, 0.08) 0%, rgba(15, 17, 21, 0.42) 100%);
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.22s ease, background-color 0.22s ease;
+}
+
+/* Graceful Fallback SVG Icon (hidden while image loads) */
+.dock-thumb-fallback-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 0;
+  color: #CBD5E1;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.dock-thumb-fallback-icon svg {
+  width: 50%;
+  height: 50%;
+  min-width: 18px;
+  min-height: 18px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* Desktop Hover States */
+@media (hover: hover) and (pointer: fine) {
+  .magic-dock-action:hover {
+    border-color: #FDBA74;
+    box-shadow: 0 4px 18px rgba(234, 88, 12, 0.48), 0 0 10px rgba(251, 146, 60, 0.35);
+  }
+
+  .magic-dock-action:hover .dock-thumb-img {
+    transform: scale(1.16);
+    filter: brightness(1.12);
+  }
+
+  .magic-dock-action:hover .dock-thumb-overlay {
+    opacity: 0.12;
+  }
+
+  .magic-dock-action.action-cta:hover {
+    border-color: #FDE047;
+    box-shadow: 0 4px 20px rgba(245, 158, 11, 0.6), 0 0 12px rgba(253, 224, 71, 0.45);
+  }
+}
+
+/* Active Section State (Indicates current section in view) */
+.magic-dock-action.active {
+  border-color: #FED7AA;
+  box-shadow: 
+    0 0 0 2px #EA580C,
+    0 4px 18px rgba(234, 88, 12, 0.7),
+    0 0 12px rgba(251, 146, 60, 0.5);
+}
+
+.magic-dock-action.active .dock-thumb-img {
+  transform: scale(1.08);
+  filter: contrast(1.08) saturate(1.12);
+}
+
+.magic-dock-action.active .dock-thumb-overlay {
+  background: rgba(234, 88, 12, 0.22);
+}
+
+/* Special CTA Action (Sacred Experiences / Book Stay) */
+.magic-dock-action.action-cta {
+  border-color: rgba(251, 191, 36, 0.5);
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+}
+
+.magic-dock-action.action-cta .dock-thumb-overlay {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.12) 0%, rgba(180, 83, 9, 0.42) 100%);
+}
+
+/* Active indicator dot */
+.magic-dock-dot {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #FFF7ED;
+  box-shadow: 0 0 8px #F97316, 0 0 3px #FFFFFF;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Keyboard Accessibility Focus */
+.magic-dock-action:focus-visible {
+  outline: 2px solid #F97316;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.35);
+}
+
+/* Vertical Separator */
+.magic-dock-separator {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.15);
+  margin: 0 3px;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+/* Animated Tooltip Bubble */
+.magic-dock-tooltip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: rgba(12, 14, 18, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #FFFFFF;
+  font-family: var(--font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.32rem 0.65rem;
+  border-radius: 7px;
+  border: 1px solid rgba(253, 186, 116, 0.28);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: 
+    opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.18s;
+  z-index: 1000;
+}
+
+/* Tooltip Downward Arrow */
+.magic-dock-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px;
+  border-style: solid;
+  border-color: rgba(12, 14, 18, 0.94) transparent transparent transparent;
+}
+
+/* Show Tooltip on Hover or Focus */
+.magic-dock-item-wrapper:hover .magic-dock-tooltip,
+.magic-dock-item-wrapper:focus-within .magic-dock-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Mobile & Touch Responsive Styles */
+@media (max-width: 768px) {
+  .magic-dock-nav {
+    bottom: 0.85rem;
+    max-width: calc(100vw - 1rem);
+  }
+
+  .magic-dock-panel {
+    gap: 4px;
+    padding: 5px 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .magic-dock-panel::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Keep tooltips readable but non-intrusive on mobile touch */
+  .magic-dock-item-wrapper:active .magic-dock-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .magic-dock-nav {
+    bottom: 0.65rem;
+  }
+
+  .magic-dock-panel {
+    gap: 3px;
+    padding: 4px 6px;
+  }
+
+  .magic-dock-separator {
+    height: 20px;
+    margin: 0 2px;
+  }
+}
+
+/* Respect user's motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .magic-dock-action,
+  .magic-dock-action svg,
+  .magic-dock-tooltip {
+    transition: none !important;
+  }
+}
