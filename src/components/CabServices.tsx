@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import type { CabRoute } from '../types';
 import { usePortalContext } from '../context/PortalContext';
 import { trackClickEvent } from '../services/analyticsService';
@@ -29,56 +30,65 @@ export const CabServices: React.FC<CabServicesProps> = ({ onSelectRoute, onOpenG
         </div>
 
         <div className="routes-grid">
-          {activeCabs.map((route) => (
-            <article key={route.id} className="route-card">
-              <div className="route-card-media">
-                <img src={route.image} alt={route.title} loading="lazy" decoding="async" />
-                <span className="route-badge">{route.badge}</span>
-              </div>
-              <div className="route-card-body">
-                <h3 className="route-name">{route.title}</h3>
-                <ul className="route-details-list">
-                  <li>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    {route.distance} • {route.duration} ({route.highway})
-                  </li>
-                  <li>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path></svg>
-                    {route.highlight}
-                  </li>
-                  <li>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    Toll, parking, and driver allowances transparently quoted
-                  </li>
-                </ul>
-                <div className="vehicle-types-chip">
-                  {route.vehicleTypes.map((type, idx) => (
-                    <span key={idx} className="vehicle-chip">{type}</span>
-                  ))}
-                </div>
-                <div className="route-card-footer">
-                  <div className="route-fare-est">
-                    Estimated One-Way
-                    <strong>{route.fareEst}</strong>
+          {activeCabs.map((route) => {
+            const detailHref = `/travels/${route.slug}/`;
+
+            return (
+              <article key={route.id} className="route-card">
+                <Link href={detailHref} className="route-card-media" style={{ display: 'block', textDecoration: 'none' }}>
+                  <img src={route.image} alt={route.title} loading="lazy" decoding="async" />
+                  <span className="route-badge">{route.badge}</span>
+                </Link>
+                <div className="route-card-body">
+                  <h3 className="route-name">
+                    <Link href={detailHref} style={{ color: 'inherit', textDecoration: 'none' }}>
+                      {route.title}
+                    </Link>
+                  </h3>
+                  <ul className="route-details-list">
+                    <li>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                      {route.distance} • {route.duration} ({route.highway})
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path></svg>
+                      {route.highlight}
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      Toll, parking, and driver allowances transparently quoted
+                    </li>
+                  </ul>
+                  <div className="vehicle-types-chip">
+                    {route.vehicleTypes.map((type, idx) => (
+                      <span key={idx} className="vehicle-chip">{type}</span>
+                    ))}
                   </div>
-                  <button 
-                    className="btn-route-action"
-                    onClick={() => {
-                      trackClickEvent({
-                        listing_id: route.id,
-                        listing_name: route.title,
-                        listing_type: 'cab',
-                        event_type: 'book_click'
-                      });
-                      onSelectRoute(route);
-                    }}
-                  >
-                    Explore Route
-                  </button>
+                  <div className="route-card-footer">
+                    <div className="route-fare-est">
+                      Estimated One-Way
+                      <strong>{route.fareEst}</strong>
+                    </div>
+                    <Link 
+                      href={detailHref}
+                      className="btn-route-action"
+                      onClick={() => {
+                        trackClickEvent({
+                          listing_id: route.id,
+                          listing_name: route.title,
+                          listing_type: 'cab',
+                          event_type: 'book_click'
+                        });
+                      }}
+                      style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                    >
+                      Explore Route
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
 
         <div className="section-cta-center">

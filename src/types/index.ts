@@ -1,5 +1,6 @@
 export interface StayItem {
   id: string;
+  slug: string;
   name: string;
   category: string;
   categoryType: 'resort' | 'ashram' | 'temple' | 'girivalam';
@@ -18,6 +19,7 @@ export interface StayItem {
 
 export interface CabRoute {
   id: string;
+  slug: string;
   title: string;
   pickup: string;
   distance: string;
@@ -36,6 +38,7 @@ export interface CabRoute {
 
 export interface HubListingCard {
   id: string;
+  slug: string;
   name: string;
   category: string;
   type?: 'stay' | 'cab';
@@ -101,6 +104,7 @@ export type ListingStatus = 'Active' | 'Inactive' | 'Pending';
 
 export interface ListingItem {
   id: string;
+  slug: string;
   name: string;
   category: ListingCategory;
   description: string;

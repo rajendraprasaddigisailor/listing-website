@@ -72,6 +72,7 @@ export const HubPage: React.FC<HubPageProps> = ({
       // Open stay detail modal
       setSelectedStay({
         id: item.id,
+        slug: item.slug,
         name: item.name,
         category: item.category,
         categoryType: 'temple',
@@ -89,6 +90,7 @@ export const HubPage: React.FC<HubPageProps> = ({
       // Open cab route booking modal
       setSelectedRoute({
         id: item.id,
+        slug: item.slug,
         title: item.name,
         pickup: item.locality,
         distance: item.distanceOrAddress.split('•')[0]?.trim() || item.distanceOrAddress,
@@ -320,7 +322,10 @@ export const HubPage: React.FC<HubPageProps> = ({
                   gap: '1.75rem',
                 }}
               >
-                {sortedListings.map((item) => (
+                {sortedListings.map((item) => {
+                  const detailHref = item.type === 'cab' ? `/travels/${item.slug}/` : `/hotels/${item.slug}/`;
+
+                  return (
                   <article
                     key={item.id}
                     className="stay-card"
@@ -336,7 +341,7 @@ export const HubPage: React.FC<HubPageProps> = ({
                     }}
                   >
                     {/* Media Header */}
-                    <div className="stay-card-media" style={{ height: '210px', position: 'relative' }}>
+                    <Link href={detailHref} className="stay-card-media" style={{ height: '210px', position: 'relative', display: 'block', textDecoration: 'none' }}>
                       <img
                         src={item.image}
                         alt={item.name}
@@ -353,7 +358,7 @@ export const HubPage: React.FC<HubPageProps> = ({
                           Verified Hub
                         </span>
                       )}
-                    </div>
+                    </Link>
 
                     {/* Card Content Body */}
                     <div
@@ -377,7 +382,9 @@ export const HubPage: React.FC<HubPageProps> = ({
                           lineHeight: 1.35,
                         }}
                       >
-                        {item.name}
+                        <Link href={detailHref} style={{ color: 'inherit', textDecoration: 'none' }}>
+                          {item.name}
+                        </Link>
                       </h3>
 
                       <div className="stay-distance" style={{ marginBottom: '0.65rem' }}>
@@ -462,17 +469,25 @@ export const HubPage: React.FC<HubPageProps> = ({
                             </span>
                           </div>
 
-                          <button
+                          <Link
+                            href={detailHref}
                             className="btn-stay-details"
-                            onClick={() => handleBookClick(item)}
+                            onClick={() => {
+                              trackClick({
+                                listing_id: item.id,
+                                listing_name: item.name,
+                                listing_type: item.type === 'cab' ? 'cab' : 'stay',
+                                event_type: 'book_click'
+                              });
+                            }}
                             aria-label={`Book or view details for ${item.name}`}
-                            style={{ padding: '0.55rem 1rem' }}
+                            style={{ padding: '0.55rem 1rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
                           >
-                            <span>Book / Enquire</span>
+                            <span>Book / Details</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <polyline points="9 18 15 12 9 6"></polyline>
                             </svg>
-                          </button>
+                          </Link>
                         </div>
 
                         {/* Quick Direct Call & WhatsApp Action Buttons */}
@@ -558,7 +573,8 @@ export const HubPage: React.FC<HubPageProps> = ({
                       </div>
                     </div>
                   </article>
-                ))}
+                );
+              })}
               </div>
             )}
           </div>

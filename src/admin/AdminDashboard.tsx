@@ -9,6 +9,7 @@ import {
   buildWhatsAppLink, 
   formatPhoneDisplay 
 } from '../utils/phoneUtils';
+import { slugify, isValidSlug, generateUniqueSlug } from '../utils/slugUtils';
 import { getAggregatedClickStats } from '../services/analyticsService';
 import type { 
   StayItem, 
@@ -2411,7 +2412,12 @@ function ListingFormModal({
   onClose: () => void; 
   onSave: (listing: any) => void;
 }) {
+  const { listings } = usePortalContext();
   const [name, setName] = useState(item?.name || '');
+  const [slug, setSlug] = useState(item?.slug || (item?.name ? slugify(item.name) : ''));
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(Boolean(item));
+  const [slugError, setSlugError] = useState<string | null>(null);
+
   const [category, setCategory] = useState<ListingCategory>(item?.category || 'Hotels');
   const [description, setDescription] = useState(item?.description || '');
   const [address, setAddress] = useState(item?.address || '');
@@ -2444,6 +2450,19 @@ function ListingFormModal({
     e.preventDefault();
     setPhoneError(null);
     setWhatsappError(null);
+    setSlugError(null);
+
+    const finalSlug = slugify(slug || name);
+    if (!finalSlug || !isValidSlug(finalSlug)) {
+      setSlugError('Please enter a valid URL slug (lowercase letters, numbers, hyphens only).');
+      return;
+    }
+
+    const isDuplicate = listings.some(l => l.id !== item?.id && l.slug === finalSlug);
+    if (isDuplicate) {
+      setSlugError('This URL slug is already taken by another listing.');
+      return;
+    }
 
     const phoneValidation = validateAndFormatIndianPhone(phone);
     if (!phoneValidation.isValid) {
@@ -2458,6 +2477,7 @@ function ListingFormModal({
     }
 
     onSave({
+      slug: finalSlug,
       name: name.trim(),
       category,
       description: description.trim(),
@@ -2488,9 +2508,35 @@ function ListingFormModal({
                 className="admin-form-input" 
                 required 
                 value={name} 
-                onChange={(e) => setName(e.target.value)} 
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setName(val);
+                  if (!item && !isSlugManuallyEdited) {
+                    setSlug(slugify(val));
+                  }
+                }} 
                 placeholder="e.g. Annamalaiyar Heritage Hotel"
               />
+            </div>
+
+            <div className="admin-form-group">
+              <label>URL Slug (Direct page URL: /hotels/{slug || '...'} or /travels/{slug || '...'}) *</label>
+              <input 
+                type="text" 
+                className="admin-form-input" 
+                required 
+                value={slug} 
+                onChange={(e) => {
+                  setIsSlugManuallyEdited(true);
+                  setSlug(slugify(e.target.value));
+                  if (slugError) setSlugError(null);
+                }} 
+                placeholder="e.g. annamalaiyar-heritage-hotel"
+                style={slugError ? { borderColor: '#DC2626' } : {}}
+              />
+              <small style={{ fontSize: '0.75rem', color: slugError ? '#DC2626' : 'var(--admin-text-muted)' }}>
+                {slugError || 'Lowercase letters, numbers, and hyphens only. Generated once, used in permanent URL.'}
+              </small>
             </div>
 
             <div className="admin-form-grid">
@@ -2753,7 +2799,12 @@ function ViewListingModal({
 }
 
 function StayFormModal({ item, onClose, onSave }: { item: StayItem | null; onClose: () => void; onSave: (stay: any) => void }) {
+  const { stays } = usePortalContext();
   const [name, setName] = useState(item?.name || '');
+  const [slug, setSlug] = useState(item?.slug || (item?.name ? slugify(item.name) : ''));
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(Boolean(item));
+  const [slugError, setSlugError] = useState<string | null>(null);
+
   const [category, setCategory] = useState(item?.category || 'Boutique Hotel');
   const [categoryType, setCategoryType] = useState<StayItem['categoryType']>(item?.categoryType || 'temple');
   const [locality, setLocality] = useState(item?.locality || 'Tiruvannamalai Town');
@@ -2766,7 +2817,22 @@ function StayFormModal({ item, onClose, onSave }: { item: StayItem | null; onClo
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setSlugError(null);
+
+    const finalSlug = slugify(slug || name);
+    if (!finalSlug || !isValidSlug(finalSlug)) {
+      setSlugError('Please enter a valid URL slug (lowercase letters, numbers, hyphens only).');
+      return;
+    }
+
+    const isDuplicate = stays.some(s => s.id !== item?.id && s.slug === finalSlug);
+    if (isDuplicate) {
+      setSlugError('This URL slug is already taken by another stay.');
+      return;
+    }
+
     onSave({
+      slug: finalSlug,
       name: name.trim(),
       category: category.trim(),
       categoryType,
@@ -2792,7 +2858,37 @@ function StayFormModal({ item, onClose, onSave }: { item: StayItem | null; onClo
           <div className="admin-modal-body">
             <div className="admin-form-group">
               <label>Property Name</label>
-              <input type="text" className="admin-form-input" required value={name} onChange={(e) => setName(e.target.value)} />
+              <input 
+                type="text" 
+                className="admin-form-input" 
+                required 
+                value={name} 
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setName(val);
+                  if (!item && !isSlugManuallyEdited) {
+                    setSlug(slugify(val));
+                  }
+                }} 
+              />
+            </div>
+            <div className="admin-form-group">
+              <label>URL Slug (Permanent page URL: /hotels/{slug || '...'}) *</label>
+              <input 
+                type="text" 
+                className="admin-form-input" 
+                required 
+                value={slug} 
+                onChange={(e) => {
+                  setIsSlugManuallyEdited(true);
+                  setSlug(slugify(e.target.value));
+                  if (slugError) setSlugError(null);
+                }} 
+                style={slugError ? { borderColor: '#DC2626' } : {}}
+              />
+              <small style={{ fontSize: '0.75rem', color: slugError ? '#DC2626' : 'var(--admin-text-muted)' }}>
+                {slugError || 'Lowercase letters, numbers, hyphens only. Generated once.'}
+              </small>
             </div>
             <div className="admin-form-grid">
               <div className="admin-form-group">
@@ -2862,7 +2958,12 @@ function StayFormModal({ item, onClose, onSave }: { item: StayItem | null; onClo
 }
 
 function CabFormModal({ item, onClose, onSave }: { item: CabRoute | null; onClose: () => void; onSave: (cab: any) => void }) {
+  const { cabs } = usePortalContext();
   const [title, setTitle] = useState(item?.title || '');
+  const [slug, setSlug] = useState(item?.slug || (item?.title ? slugify(item.title) : ''));
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(Boolean(item));
+  const [slugError, setSlugError] = useState<string | null>(null);
+
   const [pickup, setPickup] = useState(item?.pickup || '');
   const [distance, setDistance] = useState(item?.distance || '180 km');
   const [duration, setDuration] = useState(item?.duration || '3.5 Hours');
@@ -2874,7 +2975,22 @@ function CabFormModal({ item, onClose, onSave }: { item: CabRoute | null; onClos
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setSlugError(null);
+
+    const finalSlug = slugify(slug || title);
+    if (!finalSlug || !isValidSlug(finalSlug)) {
+      setSlugError('Please enter a valid URL slug (lowercase letters, numbers, hyphens only).');
+      return;
+    }
+
+    const isDuplicate = cabs.some(c => c.id !== item?.id && c.slug === finalSlug);
+    if (isDuplicate) {
+      setSlugError('This URL slug is already taken by another cab route.');
+      return;
+    }
+
     onSave({
+      slug: finalSlug,
       title: title.trim(),
       pickup: pickup.trim(),
       distance: distance.trim(),
@@ -2899,7 +3015,38 @@ function CabFormModal({ item, onClose, onSave }: { item: CabRoute | null; onClos
           <div className="admin-modal-body">
             <div className="admin-form-group">
               <label>Route Title</label>
-              <input type="text" className="admin-form-input" required placeholder="e.g. Chennai Airport to Tiruvannamalai" value={title} onChange={(e) => setTitle(e.target.value)} />
+              <input 
+                type="text" 
+                className="admin-form-input" 
+                required 
+                placeholder="e.g. Chennai Airport to Tiruvannamalai" 
+                value={title} 
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setTitle(val);
+                  if (!item && !isSlugManuallyEdited) {
+                    setSlug(slugify(val));
+                  }
+                }} 
+              />
+            </div>
+            <div className="admin-form-group">
+              <label>URL Slug (Permanent page URL: /travels/{slug || '...'}) *</label>
+              <input 
+                type="text" 
+                className="admin-form-input" 
+                required 
+                value={slug} 
+                onChange={(e) => {
+                  setIsSlugManuallyEdited(true);
+                  setSlug(slugify(e.target.value));
+                  if (slugError) setSlugError(null);
+                }} 
+                style={slugError ? { borderColor: '#DC2626' } : {}}
+              />
+              <small style={{ fontSize: '0.75rem', color: slugError ? '#DC2626' : 'var(--admin-text-muted)' }}>
+                {slugError || 'Lowercase letters, numbers, hyphens only. Generated once.'}
+              </small>
             </div>
             <div className="admin-form-group">
               <label>Pickup Location</label>

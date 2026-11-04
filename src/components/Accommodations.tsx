@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import type { StayItem } from '../types';
 import { usePortalContext } from '../context/PortalContext';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
@@ -97,9 +98,12 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
           </div>
         ) : (
           <div className="stays-grid">
-            {filteredStays.map((stay) => (
+            {filteredStays.map((stay) => {
+              const detailHref = `/hotels/${stay.slug}/`;
+
+              return (
               <article key={stay.id} className="stay-card">
-                <div className="stay-card-media">
+                <Link href={detailHref} className="stay-card-media" style={{ display: 'block', textDecoration: 'none' }}>
                   <img src={stay.image} alt={stay.name} loading="lazy" decoding="async" />
                   <span className="stay-category-badge">{stay.category}</span>
                   {stay.verified && (
@@ -108,13 +112,17 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
                       Verified Directory
                     </span>
                   )}
-                </div>
+                </Link>
                 <div className="stay-card-body">
                   <div className="stay-locality">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path></svg>
                     {stay.locality}
                   </div>
-                  <h3 className="stay-title">{stay.name}</h3>
+                  <h3 className="stay-title">
+                    <Link href={detailHref} style={{ color: 'inherit', textDecoration: 'none' }}>
+                      {stay.name}
+                    </Link>
+                  </h3>
                   <div className="stay-distance">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
                     {stay.distance}
@@ -130,7 +138,8 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
                         <span className="price-label">Tariff From</span>
                         <span className="price-value">{stay.price} <span>/ night</span></span>
                       </div>
-                      <button 
+                      <Link 
+                        href={detailHref}
                         className="btn-stay-details"
                         onClick={() => {
                           trackClickEvent({
@@ -139,14 +148,13 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
                             listing_type: 'stay',
                             event_type: 'book_click'
                           });
-                          onSelectStay(stay);
                         }}
                         aria-label={`View Details for ${stay.name}`}
-                        style={{ padding: '0.55rem 0.95rem' }}
+                        style={{ padding: '0.55rem 0.95rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
                       >
                         <span>Book / Details</span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                      </button>
+                      </Link>
                     </div>
 
                     {stay.phone && (
@@ -213,7 +221,8 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
                   </div>
                 </div>
               </article>
-            ))}
+            );
+          })}
           </div>
         )}
 

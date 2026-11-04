@@ -294,6 +294,7 @@ export const CAB_HUBS: Record<string, HubConfig> = {
 export function normalizeStayToHubCard(stay: StayItem): HubListingCard {
   return {
     id: stay.id,
+    slug: stay.slug,
     name: stay.name,
     category: stay.category,
     type: 'stay',
@@ -318,6 +319,7 @@ export function normalizeListingToHubCard(listing: ListingItem): HubListingCard 
   const isCab = listing.category === 'Taxi / Cab Services';
   return {
     id: listing.id,
+    slug: listing.slug,
     name: listing.name,
     category: listing.category,
     type: isCab ? 'cab' : 'stay',
@@ -339,6 +341,7 @@ export function normalizeListingToHubCard(listing: ListingItem): HubListingCard 
 export function normalizeCabToHubCard(cab: CabRoute): HubListingCard {
   return {
     id: cab.id,
+    slug: cab.slug,
     name: cab.title,
     category: cab.badge || 'Verified Cab Service',
     type: 'cab',
@@ -373,6 +376,7 @@ export function getStaticHubListings(zone: string, type: 'stay' | 'cab'): HubLis
     const staticDirectoryStays: ListingItem[] = [
       {
         id: 'LIST-101',
+        slug: 'arunachala-ramana-heritage-hotel',
         name: 'Arunachala Ramana Heritage Hotel',
         category: 'Hotels',
         description: 'Premier pilgrimage hotel located walking distance from Sri Ramanasramam with serene meditation courtyard, pure satvik dining, and 24-hr hot water.',
@@ -389,6 +393,7 @@ export function getStaticHubListings(zone: string, type: 'stay' | 'cab'): HubLis
       },
       {
         id: 'LIST-102',
+        slug: 'sri-murugan-pilgrim-lodge-dormitory',
         name: 'Sri Murugan Pilgrim Lodge & Dormitory',
         category: 'Lodges',
         description: 'Clean, budget-friendly lodge with 24-hr check-in, spacious AC/non-AC rooms, and luggage storage for devotees performing Girivalam.',
@@ -405,6 +410,7 @@ export function getStaticHubListings(zone: string, type: 'stay' | 'cab'): HubLis
       },
       {
         id: 'LIST-103',
+        slug: 'annamalaiyar-homestay-organic-gardens',
         name: 'Annamalaiyar Homestay & Organic Gardens',
         category: 'Homestays',
         description: 'Traditional Tamil heritage home stay surrounded by coconut palms, unobstructed Arunachala hill view, homemade South Indian meals.',
@@ -421,6 +427,7 @@ export function getStaticHubListings(zone: string, type: 'stay' | 'cab'): HubLis
       },
       {
         id: 'LIST-107',
+        slug: 'sannidhi-heritage-eco-retreat',
         name: 'Sannidhi Heritage Eco Retreat',
         category: 'Homestays',
         description: 'Serene eco-cottages on Chengam road with solar power, yoga shala, organic cafe, and guided morning circumambulation walks.',
@@ -437,6 +444,7 @@ export function getStaticHubListings(zone: string, type: 'stay' | 'cab'): HubLis
       },
       {
         id: 'LIST-108',
+        slug: 'karthikai-guest-lodge-old-town',
         name: 'Karthikai Guest Lodge (Old Town)',
         category: 'Lodges',
         description: 'Convenient traditional stay in old town, close to Pei Gopuram and temple tank, ideal for Karthigai Deepam festival pilgrims.',
@@ -471,6 +479,7 @@ export function getStaticHubListings(zone: string, type: 'stay' | 'cab'): HubLis
 
     const staticDirectoryCab: ListingItem = {
       id: 'LIST-106',
+      slug: 'arunachala-24-7-pilgrim-taxi-transfers',
       name: 'Arunachala 24/7 Pilgrim Taxi & Airport Transfers',
       category: 'Taxi / Cab Services',
       description: 'Dedicated air-conditioned cabs (Dzire, Ertiga, Innova Crysta) for Chennai airport transfers, Bangalore outstation, and Girivalam circuit drops.',

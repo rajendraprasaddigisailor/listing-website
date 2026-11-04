@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Link from 'next/link';
 import type { ListingItem, ListingType } from '../types';
 import { usePortalContext } from '../context/PortalContext';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
@@ -146,9 +147,13 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
           </div>
         ) : (
           <div className="stays-grid">
-            {displayedListings.map(listing => (
+            {displayedListings.map(listing => {
+              const isCab = listing.category === 'Taxi / Cab Services';
+              const detailHref = isCab ? `/travels/${listing.slug}/` : `/hotels/${listing.slug}/`;
+
+              return (
               <article key={listing.id} className="stay-card" style={{ display: 'flex', flexDirection: 'column' }}>
-                <div className="stay-card-media" style={{ height: '200px' }}>
+                <Link href={detailHref} className="stay-card-media" style={{ height: '200px', display: 'block', textDecoration: 'none' }}>
                   <img 
                     src={listing.image} 
                     alt={listing.name} 
@@ -161,13 +166,17 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     Direct Listing
                   </span>
-                </div>
+                </Link>
                 <div className="stay-card-body" style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
                   <div className="stay-locality">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path></svg>
                     {listing.location}
                   </div>
-                  <h3 className="stay-title" style={{ fontSize: '1.15rem' }}>{listing.name}</h3>
+                  <h3 className="stay-title" style={{ fontSize: '1.15rem' }}>
+                    <Link href={detailHref} style={{ color: 'inherit', textDecoration: 'none' }}>
+                      {listing.name}
+                    </Link>
+                  </h3>
                   <div className="stay-distance">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
                     {listing.address}
@@ -181,15 +190,23 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
                         <span className="price-label">Tariff / Fee</span>
                         <span className="price-value" style={{ fontSize: '1.05rem' }}>{listing.price}</span>
                       </div>
-                      <button 
+                      <Link 
+                        href={detailHref}
                         className="btn-stay-details"
-                        onClick={() => handleBookClick(listing)}
-                        aria-label={`Book or enquire about ${listing.name}`}
-                        style={{ padding: '0.55rem 0.95rem' }}
+                        onClick={() => {
+                          trackClickEvent({
+                            listing_id: listing.id,
+                            listing_name: listing.name,
+                            listing_type: getListingType(listing),
+                            event_type: 'book_click'
+                          });
+                        }}
+                        aria-label={`View details and book ${listing.name}`}
+                        style={{ padding: '0.55rem 0.95rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
                       >
-                        <span>Book / Enquire</span>
+                        <span>Book / Details</span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                      </button>
+                      </Link>
                     </div>
 
                     {/* Quick Call & WhatsApp Action Buttons */}
@@ -255,7 +272,8 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
                   </div>
                 </div>
               </article>
-            ))}
+            );
+          })}
           </div>
         )}
 

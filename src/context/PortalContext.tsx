@@ -47,10 +47,12 @@ import {
   validateAndFormatIndianPhone, 
   validateAndFormatOptionalWhatsApp 
 } from '../utils/phoneUtils';
+import { slugify, generateUniqueSlug } from '../utils/slugUtils';
 
 const INITIAL_LISTINGS: ListingItem[] = [
   {
     id: 'LIST-101',
+    slug: 'arunachala-ramana-heritage-hotel',
     name: 'Arunachala Ramana Heritage Hotel',
     category: 'Hotels',
     description: 'Premier pilgrimage hotel located walking distance from Sri Ramanasramam with serene meditation courtyard, pure satvik dining, and 24-hr hot water.',
@@ -62,10 +64,12 @@ const INITIAL_LISTINGS: ListingItem[] = [
     price: '₹2,400 / night',
     image: '/assets/images/stay-resort.webp',
     status: 'Active',
-    createdAt: 'Oct 12, 2026'
+    createdAt: 'Oct 12, 2026',
+    zones: ['near-ramanasramam', 'homestay']
   },
   {
     id: 'LIST-102',
+    slug: 'sri-murugan-pilgrim-lodge-dormitory',
     name: 'Sri Murugan Pilgrim Lodge & Dormitory',
     category: 'Lodges',
     description: 'Clean, budget-friendly lodge with 24-hr check-in, spacious AC/non-AC rooms, and luggage storage for devotees performing Girivalam.',
@@ -77,10 +81,12 @@ const INITIAL_LISTINGS: ListingItem[] = [
     price: '₹850 / night',
     image: '/assets/images/stay-temple-view.webp',
     status: 'Active',
-    createdAt: 'Oct 14, 2026'
+    createdAt: 'Oct 14, 2026',
+    zones: ['near-temple', 'budget', 'near-transit']
   },
   {
     id: 'LIST-103',
+    slug: 'annamalaiyar-homestay-organic-gardens',
     name: 'Annamalaiyar Homestay & Organic Gardens',
     category: 'Homestays',
     description: 'Traditional Tamil heritage home stay surrounded by coconut palms, unobstructed Arunachala hill view, homemade South Indian meals.',
@@ -92,10 +98,12 @@ const INITIAL_LISTINGS: ListingItem[] = [
     price: '₹1,600 / night',
     image: '/assets/images/stay-cottage.webp',
     status: 'Active',
-    createdAt: 'Oct 15, 2026'
+    createdAt: 'Oct 15, 2026',
+    zones: ['girivalam-road', 'homestay']
   },
   {
     id: 'LIST-104',
+    slug: 'shree-sai-anandha-bhavan',
     name: 'Shree Sai Anandha Bhavan (Pure Veg)',
     category: 'Restaurants',
     description: 'Renowned pure vegetarian satvik restaurant serving piping hot ghee roast dosas, authentic filter coffee, and thali meals for pilgrims.',
@@ -111,6 +119,7 @@ const INITIAL_LISTINGS: ListingItem[] = [
   },
   {
     id: 'LIST-105',
+    slug: 'skandashram-virupaksha-sacred-caves',
     name: 'Skandashram & Virupaksha Sacred Caves',
     category: 'Tourist Places',
     description: 'Revered spiritual caves on the eastern slopes of holy Arunachala where Bhagavan Ramana Maharshi meditated from 1899 to 1922.',
@@ -126,6 +135,7 @@ const INITIAL_LISTINGS: ListingItem[] = [
   },
   {
     id: 'LIST-106',
+    slug: 'arunachala-24-7-pilgrim-taxi-transfers',
     name: 'Arunachala 24/7 Pilgrim Taxi & Airport Transfers',
     category: 'Taxi / Cab Services',
     description: 'Dedicated air-conditioned cabs (Dzire, Ertiga, Innova Crysta) for Chennai airport transfers, Bangalore outstation, and Girivalam circuit drops.',
@@ -137,10 +147,12 @@ const INITIAL_LISTINGS: ListingItem[] = [
     price: '₹3,200 / trip',
     image: '/assets/images/cab-travel.webp',
     status: 'Active',
-    createdAt: 'Oct 17, 2026'
+    createdAt: 'Oct 17, 2026',
+    zones: ['chennai-airport-taxi', 'bangalore-to-tiruvannamalai', 'local-auto', 'girivalam-auto-tour']
   },
   {
     id: 'LIST-107',
+    slug: 'sannidhi-heritage-eco-retreat',
     name: 'Sannidhi Heritage Eco Retreat',
     category: 'Homestays',
     description: 'Serene eco-cottages on Chengam road with solar power, yoga shala, organic cafe, and guided morning circumambulation walks.',
@@ -152,10 +164,12 @@ const INITIAL_LISTINGS: ListingItem[] = [
     price: '₹2,800 / night',
     image: '/assets/images/stay-resort.webp',
     status: 'Pending',
-    createdAt: 'Oct 18, 2026'
+    createdAt: 'Oct 18, 2026',
+    zones: ['near-ramanasramam', 'homestay']
   },
   {
     id: 'LIST-108',
+    slug: 'karthikai-guest-lodge-old-town',
     name: 'Karthikai Guest Lodge (Old Town)',
     category: 'Lodges',
     description: 'Convenient traditional stay in old town, close to Pei Gopuram and temple tank, ideal for Karthigai Deepam festival pilgrims.',
@@ -167,7 +181,8 @@ const INITIAL_LISTINGS: ListingItem[] = [
     price: '₹900 / night',
     image: '/assets/images/stay-temple-view.webp',
     status: 'Inactive',
-    createdAt: 'Sep 29, 2026'
+    createdAt: 'Sep 29, 2026',
+    zones: ['near-temple', 'budget']
   }
 ];
 
@@ -621,9 +636,14 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const newId = `LIST-${Math.floor(100 + Math.random() * 900)}`;
     const phoneVal = item.phone || (item.contactNumber ? validateAndFormatIndianPhone(item.contactNumber).formatted : '');
     const waVal = item.whatsappNumber ? validateAndFormatOptionalWhatsApp(item.whatsappNumber).formatted : '';
+    const existingSlugs = listings.map(l => l.slug).filter(Boolean);
+    const initialSlug = item.slug ? slugify(item.slug) : slugify(item.name);
+    const finalSlug = generateUniqueSlug(initialSlug, existingSlugs);
+
     const newListing: ListingItem = {
       ...item,
       id: newId,
+      slug: finalSlug,
       phone: phoneVal,
       whatsappNumber: waVal || undefined,
       contactNumber: phoneVal || item.contactNumber,
@@ -639,6 +659,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (['Hotels', 'Lodges', 'Homestays'].includes(item.category)) {
       const newStay: StayItem = {
         id: newId.toLowerCase(),
+        slug: finalSlug,
         name: item.name,
         category: item.category,
         categoryType: item.category === 'Homestays' ? 'ashram' : 'temple',
@@ -671,9 +692,13 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ? (updates.whatsappNumber ? validateAndFormatOptionalWhatsApp(updates.whatsappNumber).formatted : '')
       : existing?.whatsappNumber;
 
+    // Never regenerate slug when name changes; keep existing unless explicitly updated
+    const finalSlug = updates.slug ? slugify(updates.slug) : (existing?.slug || slugify(existing?.name || id));
+
     const updated = { 
       ...(existing || {}), 
       ...updates, 
+      slug: finalSlug,
       phone: phoneVal,
       whatsappNumber: waVal,
       contactNumber: phoneVal || updates.contactNumber || existing?.contactNumber,
@@ -689,6 +714,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (matchingStay) {
       const updatedStay: StayItem = {
         ...matchingStay,
+        slug: finalSlug || matchingStay.slug,
         name: updates.name ?? matchingStay.name,
         locality: updates.location ?? matchingStay.locality,
         price: updates.price ?? matchingStay.price,
@@ -717,13 +743,18 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // Stays CRUD
   const addStay = async (item: Omit<StayItem, 'id'>): Promise<void> => {
     const newId = `stay-${Date.now()}`;
-    const newStay: StayItem = { ...item, id: newId, status: item.status || 'Active' };
+    const existingSlugs = stays.map(s => s.slug).filter(Boolean);
+    const initialSlug = item.slug ? slugify(item.slug) : slugify(item.name);
+    const finalSlug = generateUniqueSlug(initialSlug, existingSlugs);
+
+    const newStay: StayItem = { ...item, id: newId, slug: finalSlug, status: item.status || 'Active' };
     await saveFirestoreStay(newStay);
     setStays(prev => [newStay, ...prev]);
 
     // Also add to listings
     const newListing: ListingItem = {
       id: `LIST-${Math.floor(100 + Math.random() * 900)}`,
+      slug: finalSlug,
       name: item.name,
       category: item.categoryType === 'ashram' ? 'Homestays' : 'Hotels',
       description: item.description,
@@ -745,9 +776,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const updateStay = async (id: string, updates: Partial<StayItem>): Promise<void> => {
     const existing = stays.find(s => s.id === id);
-    const updated = { ...(existing || {}), ...updates, id } as StayItem;
+    const finalSlug = updates.slug ? slugify(updates.slug) : (existing?.slug || slugify(existing?.name || id));
+    const updated = { ...(existing || {}), ...updates, slug: finalSlug, id } as StayItem;
     await saveFirestoreStay(updated);
-    setStays(prev => prev.map(s => s.id === id ? { ...s, ...updates } : s));
+    setStays(prev => prev.map(s => s.id === id ? { ...s, ...updates, slug: finalSlug } : s));
     recordCacheUpdate();
   };
 
@@ -759,7 +791,12 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Cabs CRUD
   const addCab = async (item: Omit<CabRoute, 'id'>): Promise<void> => {
-    const newCab: CabRoute = { ...item, id: `cab-${Date.now()}` };
+    const newId = `cab-${Date.now()}`;
+    const existingSlugs = cabs.map(c => c.slug).filter(Boolean);
+    const initialSlug = item.slug ? slugify(item.slug) : slugify(item.title);
+    const finalSlug = generateUniqueSlug(initialSlug, existingSlugs);
+
+    const newCab: CabRoute = { ...item, id: newId, slug: finalSlug };
     await saveFirestoreCab(newCab);
     setCabs(prev => [newCab, ...prev]);
     recordCacheUpdate();
@@ -767,9 +804,10 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const updateCab = async (id: string, updates: Partial<CabRoute>): Promise<void> => {
     const existing = cabs.find(c => c.id === id);
-    const updated = { ...(existing || {}), ...updates, id } as CabRoute;
+    const finalSlug = updates.slug ? slugify(updates.slug) : (existing?.slug || slugify(existing?.title || id));
+    const updated = { ...(existing || {}), ...updates, slug: finalSlug, id } as CabRoute;
     await saveFirestoreCab(updated);
-    setCabs(prev => prev.map(c => c.id === id ? { ...c, ...updates } : c));
+    setCabs(prev => prev.map(c => c.id === id ? { ...c, ...updates, slug: finalSlug } : c));
     recordCacheUpdate();
   };
 

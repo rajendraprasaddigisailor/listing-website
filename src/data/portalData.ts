@@ -3,6 +3,7 @@ import type { StayItem, CabRoute, PournamiDate, AshtaLingamItem, RasiSign, FaqIt
 export const STAYS_DATA: StayItem[] = [
   {
     id: 'sparsa',
+    slug: 'sparsa-eco-resort-tiruvannamalai',
     name: 'Sparsa Eco-Resort Tiruvannamalai',
     category: 'Eco-Luxury Resort',
     categoryType: 'resort',
@@ -13,11 +14,13 @@ export const STAYS_DATA: StayItem[] = [
     verified: true,
     phone: '+919443311223',
     whatsappNumber: '+919443311223',
+    zones: ['near-ramanasramam', 'homestay'],
     amenities: ['Arunachala View', 'Pure Veg Dining', 'Yoga & Meditation Hall', 'Free Wi-Fi', 'Solar Heated Water'],
     description: 'A tranquil eco-friendly spiritual retreat surrounded by pristine nature with unobstructed views of holy Mount Arunachala. Built with traditional terracotta tiles, natural stone, and serene courtyards.'
   },
   {
     id: 'arunachala-ramana',
+    slug: 'arunachala-ramana-heritage-residency',
     name: 'Arunachala Ramana Heritage Residency',
     category: 'Heritage Guest House',
     categoryType: 'ashram',
@@ -28,11 +31,13 @@ export const STAYS_DATA: StayItem[] = [
     verified: true,
     phone: '+919840155678',
     whatsappNumber: '+919840155678',
+    zones: ['near-ramanasramam', 'homestay'],
     amenities: ['Meditation Courtyard', 'Air Conditioned', 'Sattvic Meals Available', 'Silent Reading Room'],
     description: 'A traditional Tamil heritage guesthouse featuring antique wooden columns, central sunlight atrium courtyard, and spotless comfortable rooms designed for meditators and devotees.'
   },
   {
     id: 'annamalaivar',
+    slug: 'annamalai-heights-temple-view-hotel',
     name: 'Annamalai Heights Temple View Hotel',
     category: 'Boutique Hotel',
     categoryType: 'temple',
@@ -43,11 +48,13 @@ export const STAYS_DATA: StayItem[] = [
     verified: true,
     phone: '+919789033445',
     whatsappNumber: '+919789033445',
+    zones: ['near-temple', 'budget'],
     amenities: ['Rooftop Temple View', 'Elevator / Lift', '24h Hot Water', 'Vegetarian Restaurant'],
     description: 'Strategically located within minutes of the grand Eastern Rajagopuram entrance. The rooftop terrace provides mesmerizing illuminated views of all four towers during evening deeparadhana.'
   },
   {
     id: 'shanti-garden',
+    slug: 'shanti-niketan-garden-cottages',
     name: 'Shanti Niketan Garden Cottages',
     category: 'Garden Cottage',
     categoryType: 'girivalam',
@@ -58,6 +65,7 @@ export const STAYS_DATA: StayItem[] = [
     verified: true,
     phone: '+919444177889',
     whatsappNumber: '+919444177889',
+    zones: ['girivalam-road'],
     amenities: ['Direct Girivalam Access', 'Lush Tropical Garden', 'Free Parking', 'Power Backup'],
     description: 'Charming stone cottages in a blooming garden setting directly on the sacred Girivalam pradakshina trail. Ideal for devotees who wish to walk Girivalam at dawn or during auspicious Pournami nights.'
   }
@@ -66,6 +74,7 @@ export const STAYS_DATA: StayItem[] = [
 export const CAB_ROUTES: CabRoute[] = [
   {
     id: 'chennai',
+    slug: 'chennai-airport-cab-service',
     title: 'Chennai Airport (MAA) → Tiruvannamalai',
     pickup: 'Chennai Airport (Terminal 1/2/4)',
     distance: 'Approx. 185 km',
@@ -75,10 +84,12 @@ export const CAB_ROUTES: CabRoute[] = [
     badge: 'Most Popular Airport Transfer',
     fareEst: 'From ₹3,400',
     image: '/assets/images/cab-travel.webp',
+    zones: ['chennai-airport-taxi'],
     vehicleTypes: ['Sedan (Dzire)', 'Ertiga 6S', 'Innova Crysta']
   },
   {
     id: 'bangalore',
+    slug: 'bangalore-tiruvannamalai-cab-service',
     title: 'Bangalore → Tiruvannamalai',
     pickup: 'Bangalore City / Kempegowda Airport (BLR)',
     distance: 'Approx. 210 km',
@@ -88,10 +99,12 @@ export const CAB_ROUTES: CabRoute[] = [
     badge: 'Direct Interstate Route',
     fareEst: 'From ₹4,200',
     image: '/assets/images/girivalam-path.webp',
+    zones: ['bangalore-to-tiruvannamalai'],
     vehicleTypes: ['Sedan (Etios)', 'Ertiga', 'Innova Crysta']
   },
   {
     id: 'pondicherry',
+    slug: 'pondicherry-tiruvannamalai-cab-service',
     title: 'Pondicherry → Tiruvannamalai',
     pickup: 'Pondicherry City / White Town / Auroville',
     distance: 'Approx. 110 km',
@@ -101,6 +114,7 @@ export const CAB_ROUTES: CabRoute[] = [
     badge: 'Spiritual Circuit Connection',
     fareEst: 'From ₹2,400',
     image: '/assets/images/route-pondicherry.webp',
+    zones: ['pondicherry-to-tiruvannamalai'],
     vehicleTypes: ['Sedan', 'Ertiga', 'Innova Crysta']
   }
 ];

@@ -96,6 +96,7 @@ export function HomeClient() {
     } else {
       setSelectedRoute({
         id: 'custom',
+        slug: 'custom-pilgrim-cab',
         title: routeName,
         pickup: 'Custom Outstation Route',
         distance: 'Direct Highway',

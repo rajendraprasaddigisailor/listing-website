@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { STAY_HUBS, CAB_HUBS, getStaticHubListings } from '@/data/hubConfig';
+import { getActiveHotelDetails, getActiveTravelDetails } from '@/data/listingDetails';
 import { SITE_URL } from '@/config/siteConfig';
 
 export const dynamic = 'force-static';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
   const lastModified = new Date();
 
@@ -29,9 +30,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
+  // 1. Active Stays Hubs
   for (const [slug, hub] of Object.entries(STAY_HUBS)) {
     const listings = getStaticHubListings(hub.filterRule, 'stay');
-    // Task 3: include only hubs that have at least 1 listing
     if (listings.length > 0) {
       entries.push({
         url: `${baseUrl}/stays/${slug}/`,
@@ -42,9 +43,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
+  // 2. Active Cabs Hubs
   for (const [slug, hub] of Object.entries(CAB_HUBS)) {
     const listings = getStaticHubListings(hub.filterRule, 'cab');
-    // Task 3: include only hubs that have at least 1 listing
     if (listings.length > 0) {
       entries.push({
         url: `${baseUrl}/cabs/${slug}/`,
@@ -53,6 +54,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.8,
       });
     }
+  }
+
+  // 3. Active Hotel Detail Pages
+  const activeHotels = await getActiveHotelDetails();
+  for (const hotel of activeHotels) {
+    entries.push({
+      url: `${baseUrl}/hotels/${hotel.slug}/`,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    });
+  }
+
+  // 4. Active Travels Detail Pages
+  const activeTravels = await getActiveTravelDetails();
+  for (const travel of activeTravels) {
+    entries.push({
+      url: `${baseUrl}/travels/${travel.slug}/`,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    });
   }
 
   return entries;
