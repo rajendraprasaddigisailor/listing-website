@@ -13,6 +13,7 @@ export interface StayItem {
   status?: 'Active' | 'Inactive' | 'Pending';
   phone?: string;
   whatsappNumber?: string;
+  zones?: string[];
 }
 
 export interface CabRoute {
@@ -28,6 +29,28 @@ export interface CabRoute {
   image: string;
   vehicleTypes: string[];
   status?: 'Active' | 'Inactive';
+  phone?: string;
+  whatsappNumber?: string;
+  zones?: string[];
+}
+
+export interface HubListingCard {
+  id: string;
+  name: string;
+  category: string;
+  type?: 'stay' | 'cab';
+  locality?: string;
+  distanceOrAddress: string;
+  price: string;
+  priceSubtitle?: string;
+  image: string;
+  verified: boolean;
+  amenities?: string[];
+  description: string;
+  phone?: string;
+  whatsappNumber?: string;
+  zones?: string[];
+  vehicleTypes?: string[];
 }
 
 export interface PournamiDate {
@@ -90,6 +113,7 @@ export interface ListingItem {
   image: string;
   status: ListingStatus;
   createdAt?: string;
+  zones?: string[];
 }
 
 export type ClickEventType = 'call_click' | 'whatsapp_click' | 'book_click';

@@ -1,0 +1,84 @@
+import Link from 'next/link';
+
+export default function NotFound() {
+  return (
+    <div
+      style={{
+        minHeight: '80vh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '2rem',
+        textAlign: 'center',
+        backgroundColor: '#F8FAFC',
+      }}
+    >
+      <h1
+        style={{
+          fontSize: '3rem',
+          fontWeight: 800,
+          color: '#0F172A',
+          marginBottom: '1rem',
+        }}
+      >
+        404 - Page Not Found
+      </h1>
+      <p
+        style={{
+          fontSize: '1.1rem',
+          color: '#64748B',
+          maxWidth: '500px',
+          marginBottom: '2rem',
+          lineHeight: 1.6,
+        }}
+      >
+        The sacred path you are looking for does not exist or has moved. Return to the portal home or explore verified stays.
+      </p>
+      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+        <Link
+          href="/"
+          style={{
+            padding: '0.75rem 1.5rem',
+            backgroundColor: 'var(--primary-color, #E11D48)',
+            color: '#FFFFFF',
+            borderRadius: '6px',
+            textDecoration: 'none',
+            fontWeight: 600,
+          }}
+        >
+          Return Home
+        </Link>
+        <Link
+          href="/stays/"
+          style={{
+            padding: '0.75rem 1.5rem',
+            backgroundColor: '#FFFFFF',
+            color: '#0F172A',
+            border: '1px solid #CBD5E1',
+            borderRadius: '6px',
+            textDecoration: 'none',
+            fontWeight: 600,
+          }}
+        >
+          Browse Stays
+        </Link>
+        <Link
+          href="/cabs/"
+          style={{
+            padding: '0.75rem 1.5rem',
+            backgroundColor: '#FFFFFF',
+            color: '#0F172A',
+            border: '1px solid #CBD5E1',
+            borderRadius: '6px',
+            textDecoration: 'none',
+            fontWeight: 600,
+          }}
+        >
+          Browse Cabs
+        </Link>
+      </div>
+    </div>
+  );
+}
+

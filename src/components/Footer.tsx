@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { usePortalContext } from '../context/PortalContext';
 import { siteConfig } from '../config/siteConfig';
+import { navigateToSection } from '../utils/navigation';
 
 interface FooterProps {
   onNotify?: (msg: string) => void;
@@ -140,7 +141,7 @@ export const Footer: React.FC<FooterProps> = ({ onNotify }) => {
           
           {/* Column 1: Brand & Purpose */}
           <div className="footer-brand-col">
-            <a href="#hero" className="brand-link" style={{ marginBottom: '1rem' }} aria-label="Tiruvannamalai Portal Home">
+            <a href="/" className="brand-link" onClick={(e) => navigateToSection('hero', e)} style={{ marginBottom: '1rem' }} aria-label="Tiruvannamalai Portal Home">
               <div className="brand-emblem">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
@@ -202,15 +203,15 @@ export const Footer: React.FC<FooterProps> = ({ onNotify }) => {
           <div>
             <h4 className="footer-col-title">Portal Sections</h4>
             <ul className="footer-links-list">
-              <li><a href="#hero">Portal Home</a></li>
-              <li><a href="#listings">City Directory Listings</a></li>
-              <li><a href="#stays">Stays & Ashrams</a></li>
-              <li><a href="#cabs">Taxi & Airport Cabs</a></li>
-              <li><a href="#girivalam">Pournami Girivalam Calendar</a></li>
-              <li><a href="#ashta-lingam">Ashta Lingams & Rasi Finder</a></li>
-              <li><a href="#annual-pass">Annual Pournami Desk</a></li>
-              <li><a href="#about">Devotee Trust & Guidelines</a></li>
-              <li><a href="#faq">Pilgrim Travel FAQ</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('hero', e)}>Portal Home</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('listings', e)}>City Directory Listings</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('stays', e)}>Stays & Ashrams</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('cabs', e)}>Taxi & Airport Cabs</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('girivalam', e)}>Pournami Girivalam Calendar</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('ashta-lingam', e)}>Ashta Lingams & Rasi Finder</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('annual-pass', e)}>Annual Pournami Desk</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('about', e)}>Devotee Trust & Guidelines</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('faq', e)}>Pilgrim Travel FAQ</a></li>
             </ul>
           </div>
 
@@ -218,13 +219,13 @@ export const Footer: React.FC<FooterProps> = ({ onNotify }) => {
           <div>
             <h4 className="footer-col-title">Sacred Landmarks</h4>
             <ul className="footer-links-list">
-              <li><a href="#stays">Arunachaleswarar Temple (East Gopuram)</a></li>
-              <li><a href="#stays">Sri Ramanasramam (Chengam Road)</a></li>
-              <li><a href="#stays">Yogi Ramsuratkumar Ashram</a></li>
-              <li><a href="#ashta-lingam">Indra Lingam (1st Cardinal Shrine)</a></li>
-              <li><a href="#ashta-lingam">Yama Lingam (3rd Cardinal Shrine)</a></li>
-              <li><a href="#ashta-lingam">Kubera Lingam (7th Cardinal Shrine)</a></li>
-              <li><a href="#ashta-lingam">Esanya Lingam (8th Cardinal Shrine)</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('stays', e)}>Arunachaleswarar Temple (East Gopuram)</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('stays', e)}>Sri Ramanasramam (Chengam Road)</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('stays', e)}>Yogi Ramsuratkumar Ashram</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('ashta-lingam', e)}>Indra Lingam (1st Cardinal Shrine)</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('ashta-lingam', e)}>Yama Lingam (3rd Cardinal Shrine)</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('ashta-lingam', e)}>Kubera Lingam (7th Cardinal Shrine)</a></li>
+              <li><a href="/" onClick={(e) => navigateToSection('ashta-lingam', e)}>Esanya Lingam (8th Cardinal Shrine)</a></li>
             </ul>
           </div>
 
@@ -271,11 +272,11 @@ export const Footer: React.FC<FooterProps> = ({ onNotify }) => {
             © {new Date().getFullYear()} {settings.portalName}. Dedicated to Sri Arunachaleswarar & Bhagavan Sri Ramana Maharshi.
           </div>
           <div className="footer-bottom-links">
-            <a href="#about">Devotee Guidelines</a>
+            <a href="/" onClick={(e) => navigateToSection('about', e)}>Devotee Guidelines</a>
             <span aria-hidden="true">•</span>
-            <a href="#faq">FAQ</a>
+            <a href="/" onClick={(e) => navigateToSection('faq', e)}>FAQ</a>
             <span aria-hidden="true">•</span>
-            <a href="#contact">Emergency Contacts</a>
+            <a href="/" onClick={(e) => navigateToSection('contact', e)}>Emergency Contacts</a>
           </div>
         </div>
 

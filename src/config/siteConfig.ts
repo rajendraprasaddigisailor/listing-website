@@ -34,4 +34,5 @@ export const siteConfig = {
 
 export type SiteConfig = typeof siteConfig;
 export const OFFICE_ADDRESS = siteConfig.officeAddress;
+export const SITE_URL = 'https://tvmyatri.com';
 

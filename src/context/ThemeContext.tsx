@@ -22,29 +22,8 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 const LOCAL_STORAGE_THEME_KEY = 'tiruvannamalai_portal_theme_v1';
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // 1. Initialize from local storage cache for instant flash-free rendering
-  const [theme, setTheme] = useState<ThemeSettings>(() => {
-    try {
-      const cached = localStorage.getItem(LOCAL_STORAGE_THEME_KEY);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (isValidHex(parsed.primaryColor) && isValidHex(parsed.accentColor) && isValidHex(parsed.backgroundColor)) {
-          return {
-            presetId: parsed.presetId || 'custom',
-            primaryColor: normalizeHex(parsed.primaryColor),
-            accentColor: normalizeHex(parsed.accentColor),
-            backgroundColor: normalizeHex(parsed.backgroundColor),
-            updatedAt: parsed.updatedAt,
-            updatedBy: parsed.updatedBy
-          };
-        }
-      }
-    } catch {
-      // Use fallback
-    }
-    return DEFAULT_THEME;
-  });
-
+  // 1. Initialize strictly from hardcoded DEFAULT_THEME for identical SSR/CSR initial render
+  const [theme, setTheme] = useState<ThemeSettings>(DEFAULT_THEME);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   // Apply active theme to document root CSS variables immediately
@@ -52,9 +31,33 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     applyThemeToDocument(theme);
   }, [theme]);
 
-  // 2. Fetch authoritative theme from Firestore on boot
+  // 2. Read local cache and fetch authoritative theme from Firestore on client mount
   useEffect(() => {
     let isMounted = true;
+
+    // Load cached theme from localStorage after mount
+    try {
+      const cached = localStorage.getItem(LOCAL_STORAGE_THEME_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (isValidHex(parsed.primaryColor) && isValidHex(parsed.accentColor) && isValidHex(parsed.backgroundColor)) {
+          const cachedTheme: ThemeSettings = {
+            presetId: parsed.presetId || 'custom',
+            primaryColor: normalizeHex(parsed.primaryColor),
+            accentColor: normalizeHex(parsed.accentColor),
+            backgroundColor: normalizeHex(parsed.backgroundColor),
+            updatedAt: parsed.updatedAt,
+            updatedBy: parsed.updatedBy
+          };
+          if (isMounted) {
+            setTheme(cachedTheme);
+            applyThemeToDocument(cachedTheme);
+          }
+        }
+      }
+    } catch {
+      // Ignore localStorage read errors
+    }
 
     async function loadAuthoritativeTheme() {
       try {

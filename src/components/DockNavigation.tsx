@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Dock, DockIcon, DockSeparator, DockTooltip } from './ui/dock';
+import { navigateToSection } from '../utils/navigation';
 import './DockNavigation.css';
 
 interface DockNavigationProps {
@@ -19,11 +20,10 @@ interface NavItem {
 
 export const DockNavigation: React.FC<DockNavigationProps> = ({ onOpenPournamiModal }) => {
   const [activeSection, setActiveSection] = useState<string>('hero');
-  const [viewportWidth, setViewportWidth] = useState<number>(() => 
-    typeof window !== 'undefined' ? window.innerWidth : 1200
-  );
+  const [viewportWidth, setViewportWidth] = useState<number>(1200);
 
   useEffect(() => {
+    setViewportWidth(window.innerWidth);
     const handleResize = () => setViewportWidth(window.innerWidth);
     window.addEventListener('resize', handleResize, { passive: true });
     return () => window.removeEventListener('resize', handleResize);
@@ -83,18 +83,8 @@ export const DockNavigation: React.FC<DockNavigationProps> = ({ onOpenPournamiMo
   }, []);
 
   const handleNavClick = (sectionId: string, e: React.MouseEvent) => {
-    e.preventDefault();
     setActiveSection(sectionId);
-
-    if (sectionId === 'hero') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      const el = document.getElementById(sectionId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-    window.history.pushState(null, '', `#${sectionId}`);
+    navigateToSection(sectionId, e);
   };
 
   const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -110,7 +100,7 @@ export const DockNavigation: React.FC<DockNavigationProps> = ({ onOpenPournamiMo
     {
       id: 'hero',
       label: 'Home',
-      href: '#hero',
+      href: '/',
       ariaLabel: 'Navigate to Home — Arunachaleswarar Temple',
       image: '/assets/images/thumb-hero-arunachala.webp',
       imageAlt: 'Tiruvannamalai Arunachaleswarar Temple exterior with Rajagopuram and sacred hill',
@@ -124,7 +114,7 @@ export const DockNavigation: React.FC<DockNavigationProps> = ({ onOpenPournamiMo
     {
       id: 'listings',
       label: 'Listings',
-      href: '#listings',
+      href: '/',
       ariaLabel: 'Navigate to City Directory and Local Places',
       image: '/assets/images/nav-listings.jpg',
       imageAlt: 'Authentic Tiruvannamalai temple street with traditional flower stalls and Rajagopuram',
@@ -140,7 +130,7 @@ export const DockNavigation: React.FC<DockNavigationProps> = ({ onOpenPournamiMo
     {
       id: 'stays',
       label: 'Stays',
-      href: '#stays',
+      href: '/',
       ariaLabel: 'Navigate to Pilgrim Stays and Accommodations',
       image: '/assets/images/thumb-stay-temple-view.webp',
       imageAlt: 'Rooftop hotel accommodation overlooking illuminated temple towers',
@@ -160,7 +150,7 @@ export const DockNavigation: React.FC<DockNavigationProps> = ({ onOpenPournamiMo
     {
       id: 'cabs',
       label: 'Cabs',
-      href: '#cabs',
+      href: '/',
       ariaLabel: 'Navigate to Cab & Taxi Services',
       image: '/assets/images/thumb-cab-travel.webp',
       imageAlt: 'Outstation tourist cab traveling toward Mount Arunachala',
@@ -175,7 +165,7 @@ export const DockNavigation: React.FC<DockNavigationProps> = ({ onOpenPournamiMo
     {
       id: 'girivalam',
       label: 'Girivalam',
-      href: '#girivalam',
+      href: '/',
       ariaLabel: 'Navigate to Girivalam Path & Dates',
       image: '/assets/images/thumb-girivalam-path.webp',
       imageAlt: 'Devotees walking on the sacred 14 km Girivalam path around Mount Arunachala',
@@ -189,7 +179,7 @@ export const DockNavigation: React.FC<DockNavigationProps> = ({ onOpenPournamiMo
     {
       id: 'ashta-lingam',
       label: 'Ashta Lingam',
-      href: '#ashta-lingam',
+      href: '/',
       ariaLabel: 'Navigate to Ashta Lingam & Spiritual Places',
       image: '/assets/images/thumb-ashta-lingam.webp',
       imageAlt: 'Authentic sacred Shiva Lingam sanctum shrine with traditional oil lamps',
@@ -202,7 +192,7 @@ export const DockNavigation: React.FC<DockNavigationProps> = ({ onOpenPournamiMo
     {
       id: 'annual-pass',
       label: 'Tour Packages',
-      href: '#annual-pass',
+      href: '/',
       ariaLabel: 'Navigate to Travel and Tour Packages',
       image: '/assets/images/thumb-route-pondicherry.webp',
       imageAlt: 'Scenic highway route connecting heritage pilgrimage tour circuits',
@@ -295,7 +285,7 @@ export const DockNavigation: React.FC<DockNavigationProps> = ({ onOpenPournamiMo
       <DockTooltip label="Contact">
         <DockIcon size={iconSize} magnification={dockMagnification} distance={dockDistance}>
           <motion.a
-            href="#contact"
+            href="/"
             className={`magic-dock-action ${activeSection === 'contact' ? 'active' : ''}`}
             onClick={(e) => handleNavClick('contact', e)}
             aria-label="Navigate to Customer Support and Contact Helplines"

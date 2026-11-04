@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import type { 
   StayItem, 
   CabRoute, 
@@ -317,7 +317,7 @@ const INITIAL_SETTINGS: SettingsData = {
   maintenanceMode: false
 };
 
-const STORAGE_KEY = 'tiruvannamalai_portal_state_v2';
+const STORAGE_KEY = 'tiruvannamalai_portal_state_v3';
 
 interface PortalContextType {
   listings: ListingItem[];
@@ -379,15 +379,21 @@ const PortalContext = createContext<PortalContextType | undefined>(undefined);
 export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Public Cache TTL: 15 minutes to guarantee Firestore reads stay within safe bounds for 100k+ visitors
   const CACHE_TTL_MS = 15 * 60 * 1000;
-  const [lastSyncTime, setLastSyncTime] = useState<number | null>(() => {
-    try {
-      const s = localStorage.getItem(`${STORAGE_KEY}_last_sync`);
-      return s ? Number(s) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [lastSyncTime, setLastSyncTime] = useState<number | null>(null);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
+
+  // Initialize state strictly from hardcoded defaults so server and client initial renders match 100%
+  const [listings, setListings] = useState<ListingItem[]>(INITIAL_LISTINGS);
+  const [stays, setStays] = useState<StayItem[]>(STAYS_DATA);
+  const [cabs, setCabs] = useState<CabRoute[]>(CAB_ROUTES);
+  const [events, setEvents] = useState<PournamiDate[]>(POURNAMI_DATES);
+  const [lingams, setLingams] = useState<AshtaLingamItem[]>(ASHTA_LINGAMS);
+  const [leads, setLeads] = useState<AdminLead[]>(INITIAL_LEADS);
+  const [images, setImages] = useState<ImageItem[]>(INITIAL_IMAGES);
+  const [siteContent, setSiteContent] = useState<SiteContent>(INITIAL_SITE_CONTENT);
+  const [settings, setSettings] = useState<SettingsData>(INITIAL_SETTINGS);
+
+  const isMountedRef = useRef<boolean>(false);
 
   const recordCacheUpdate = () => {
     const now = Date.now();
@@ -399,90 +405,70 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   };
 
-  // Load state from localStorage or initialize with defaults
-  const [listings, setListings] = useState<ListingItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(`${STORAGE_KEY}_listings`);
-      return saved ? JSON.parse(saved) : INITIAL_LISTINGS;
-    } catch {
-      return INITIAL_LISTINGS;
-    }
-  });
-
-  const [stays, setStays] = useState<StayItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(`${STORAGE_KEY}_stays`);
-      return saved ? JSON.parse(saved) : STAYS_DATA;
-    } catch {
-      return STAYS_DATA;
-    }
-  });
-
-  const [cabs, setCabs] = useState<CabRoute[]>(() => {
-    try {
-      const saved = localStorage.getItem(`${STORAGE_KEY}_cabs`);
-      return saved ? JSON.parse(saved) : CAB_ROUTES;
-    } catch {
-      return CAB_ROUTES;
-    }
-  });
-
-  const [events, setEvents] = useState<PournamiDate[]>(() => {
-    try {
-      const saved = localStorage.getItem(`${STORAGE_KEY}_events`);
-      return saved ? JSON.parse(saved) : POURNAMI_DATES;
-    } catch {
-      return POURNAMI_DATES;
-    }
-  });
-
-  const [lingams, setLingams] = useState<AshtaLingamItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(`${STORAGE_KEY}_lingams`);
-      return saved ? JSON.parse(saved) : ASHTA_LINGAMS;
-    } catch {
-      return ASHTA_LINGAMS;
-    }
-  });
-
-  const [leads, setLeads] = useState<AdminLead[]>(() => {
-    try {
-      const saved = localStorage.getItem(`${STORAGE_KEY}_leads`);
-      return saved ? JSON.parse(saved) : INITIAL_LEADS;
-    } catch {
-      return INITIAL_LEADS;
-    }
-  });
-
-  const [images, setImages] = useState<ImageItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(`${STORAGE_KEY}_images`);
-      return saved ? JSON.parse(saved) : INITIAL_IMAGES;
-    } catch {
-      return INITIAL_IMAGES;
-    }
-  });
-
-  const [siteContent, setSiteContent] = useState<SiteContent>(() => {
-    try {
-      const saved = localStorage.getItem(`${STORAGE_KEY}_siteContent`);
-      return saved ? JSON.parse(saved) : INITIAL_SITE_CONTENT;
-    } catch {
-      return INITIAL_SITE_CONTENT;
-    }
-  });
-
-  const [settings, setSettings] = useState<SettingsData>(() => {
-    try {
-      const saved = localStorage.getItem(`${STORAGE_KEY}_settings`);
-      return saved ? JSON.parse(saved) : INITIAL_SETTINGS;
-    } catch {
-      return INITIAL_SETTINGS;
-    }
-  });
-
-  // Sync to localStorage whenever states change
+  // Read localStorage cache and trigger Firestore refresh inside useEffect AFTER mount
   useEffect(() => {
+    // 1. Clean up legacy v1 and v2 localStorage keys from earlier Vite versions
+    try {
+      ['tiruvannamalai_portal_state_v1', 'tiruvannamalai_portal_state_v2'].forEach(prefix => {
+        ['listings', 'stays', 'cabs', 'events', 'lingams', 'leads', 'images', 'siteContent', 'settings', 'last_sync'].forEach(subKey => {
+          localStorage.removeItem(`${prefix}_${subKey}`);
+        });
+      });
+    } catch {
+      // Ignore cleanup error
+    }
+
+    // 2. Read v3 cached data from localStorage if present
+    let cachedLastSync: number | null = null;
+    try {
+      const savedSync = localStorage.getItem(`${STORAGE_KEY}_last_sync`);
+      if (savedSync) {
+        cachedLastSync = Number(savedSync);
+        setLastSyncTime(cachedLastSync);
+      }
+
+      const savedListings = localStorage.getItem(`${STORAGE_KEY}_listings`);
+      if (savedListings) setListings(JSON.parse(savedListings));
+
+      const savedStays = localStorage.getItem(`${STORAGE_KEY}_stays`);
+      if (savedStays) setStays(JSON.parse(savedStays));
+
+      const savedCabs = localStorage.getItem(`${STORAGE_KEY}_cabs`);
+      if (savedCabs) setCabs(JSON.parse(savedCabs));
+
+      const savedEvents = localStorage.getItem(`${STORAGE_KEY}_events`);
+      if (savedEvents) setEvents(JSON.parse(savedEvents));
+
+      const savedLingams = localStorage.getItem(`${STORAGE_KEY}_lingams`);
+      if (savedLingams) setLingams(JSON.parse(savedLingams));
+
+      const savedLeads = localStorage.getItem(`${STORAGE_KEY}_leads`);
+      if (savedLeads) setLeads(JSON.parse(savedLeads));
+
+      const savedImages = localStorage.getItem(`${STORAGE_KEY}_images`);
+      if (savedImages) setImages(JSON.parse(savedImages));
+
+      const savedContent = localStorage.getItem(`${STORAGE_KEY}_siteContent`);
+      if (savedContent) setSiteContent(JSON.parse(savedContent));
+
+      const savedSettings = localStorage.getItem(`${STORAGE_KEY}_settings`);
+      if (savedSettings) setSettings(JSON.parse(savedSettings));
+    } catch (e) {
+      console.warn('Error reading cached state from localStorage:', e);
+    } finally {
+      isMountedRef.current = true;
+    }
+
+    // 3. Hydrate from Firestore if cache is stale or missing
+    const now = Date.now();
+    if (!cachedLastSync || (now - cachedLastSync >= CACHE_TTL_MS)) {
+      refreshData(false);
+    }
+  }, []);
+
+  // Sync to localStorage whenever states change (only after initial mount)
+  useEffect(() => {
+    if (!isMountedRef.current) return;
     try {
       localStorage.setItem(`${STORAGE_KEY}_listings`, JSON.stringify(listings));
     } catch (e) {
@@ -491,6 +477,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [listings]);
 
   useEffect(() => {
+    if (!isMountedRef.current) return;
     try {
       localStorage.setItem(`${STORAGE_KEY}_stays`, JSON.stringify(stays));
     } catch (e) {
@@ -499,6 +486,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [stays]);
 
   useEffect(() => {
+    if (!isMountedRef.current) return;
     try {
       localStorage.setItem(`${STORAGE_KEY}_cabs`, JSON.stringify(cabs));
     } catch (e) {
@@ -507,6 +495,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [cabs]);
 
   useEffect(() => {
+    if (!isMountedRef.current) return;
     try {
       localStorage.setItem(`${STORAGE_KEY}_events`, JSON.stringify(events));
     } catch (e) {
@@ -515,6 +504,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [events]);
 
   useEffect(() => {
+    if (!isMountedRef.current) return;
     try {
       localStorage.setItem(`${STORAGE_KEY}_lingams`, JSON.stringify(lingams));
     } catch (e) {
@@ -523,6 +513,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [lingams]);
 
   useEffect(() => {
+    if (!isMountedRef.current) return;
     try {
       localStorage.setItem(`${STORAGE_KEY}_leads`, JSON.stringify(leads));
     } catch (e) {
@@ -531,6 +522,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [leads]);
 
   useEffect(() => {
+    if (!isMountedRef.current) return;
     try {
       localStorage.setItem(`${STORAGE_KEY}_images`, JSON.stringify(images));
     } catch (e) {
@@ -539,6 +531,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [images]);
 
   useEffect(() => {
+    if (!isMountedRef.current) return;
     try {
       localStorage.setItem(`${STORAGE_KEY}_siteContent`, JSON.stringify(siteContent));
     } catch (e) {
@@ -547,6 +540,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [siteContent]);
 
   useEffect(() => {
+    if (!isMountedRef.current) return;
     try {
       localStorage.setItem(`${STORAGE_KEY}_settings`, JSON.stringify(settings));
     } catch (e) {
@@ -621,14 +615,6 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setIsSyncing(false);
     }
   };
-
-  // Smart Initial Hydration: Check cache freshness before contacting Firestore
-  useEffect(() => {
-    const now = Date.now();
-    if (!lastSyncTime || (now - lastSyncTime >= CACHE_TTL_MS)) {
-      refreshData(false);
-    }
-  }, []);
 
   // Listings CRUD
   const addListing = async (item: Omit<ListingItem, 'id'>): Promise<void> => {

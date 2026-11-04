@@ -132,13 +132,13 @@ export function initAnalytics(): void {
 
 /**
  * Sends a page_view event on route / page changes in this React SPA.
- * Includes a guard to keep the last tracked path+hash and timestamp,
+ * Includes a guard to keep the last tracked path and timestamp,
  * skipping if the same page_path was already sent within the last 1 second.
  */
 export function trackPageView(page_path?: string, page_title?: string): void {
   if (typeof window === 'undefined') return;
 
-  const path = page_path || (window.location.pathname + window.location.search + (window.location.hash || '')) || '/';
+  const path = page_path || (window.location.pathname + window.location.search) || '/';
   const title = page_title || document.title || 'TVM Yatri';
   const now = Date.now();
 
@@ -153,7 +153,7 @@ export function trackPageView(page_path?: string, page_title?: string): void {
   sendGAEvent('page_view', {
     page_path: path,
     page_title: title,
-    page_location: window.location.href
+    page_location: window.location.origin + path
   });
 }
 

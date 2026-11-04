@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { navigateToSection } from '../utils/navigation';
 
 interface HeaderProps {
   onOpenPournamiModal: () => void;
@@ -44,18 +45,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
   }, []);
 
   const handleNavClick = (sectionId: string, e: React.MouseEvent) => {
-    e.preventDefault();
     setActiveSection(sectionId);
-    
-    if (sectionId === 'hero') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      const el = document.getElementById(sectionId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-    window.history.pushState(null, '', `#${sectionId}`);
+    navigateToSection(sectionId, e);
   };
 
   const closeMobileMenu = () => {
@@ -88,7 +79,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
         <div className="container header-container">
           
           {/* Brand Logo */}
-          <a href="#" className="brand-link" onClick={(e) => handleNavClick('hero', e)} aria-label="Tiruvannamalai Portal Home">
+          <a href="/" className="brand-link" onClick={(e) => handleNavClick('hero', e)} aria-label="Tiruvannamalai Portal Home">
             <div className="brand-emblem">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
@@ -105,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
             <ul className="nav-menu">
               <li>
                 <a 
-                  href="#" 
+                  href="/" 
                   className={`nav-link ${activeSection === 'hero' ? 'active' : ''}`}
                   onClick={(e) => handleNavClick('hero', e)}
                 >
@@ -114,7 +105,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
               </li>
               <li>
                 <a 
-                  href="#listings" 
+                  href="/" 
                   className={`nav-link ${activeSection === 'listings' ? 'active' : ''}`}
                   onClick={(e) => handleNavClick('listings', e)}
                 >
@@ -123,7 +114,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
               </li>
               <li>
                 <a 
-                  href="#stays" 
+                  href="/" 
                   className={`nav-link ${activeSection === 'stays' ? 'active' : ''}`}
                   onClick={(e) => handleNavClick('stays', e)}
                 >
@@ -132,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
               </li>
               <li>
                 <a 
-                  href="#cabs" 
+                  href="/" 
                   className={`nav-link ${activeSection === 'cabs' ? 'active' : ''}`}
                   onClick={(e) => handleNavClick('cabs', e)}
                 >
@@ -141,7 +132,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
               </li>
               <li>
                 <a 
-                  href="#girivalam" 
+                  href="/" 
                   className={`nav-link ${activeSection === 'girivalam' ? 'active' : ''}`}
                   onClick={(e) => handleNavClick('girivalam', e)}
                 >
@@ -150,7 +141,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
               </li>
               <li>
                 <a 
-                  href="#ashta-lingam" 
+                  href="/" 
                   className={`nav-link ${activeSection === 'ashta-lingam' ? 'active' : ''}`}
                   onClick={(e) => handleNavClick('ashta-lingam', e)}
                 >
@@ -159,7 +150,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
               </li>
               <li>
                 <a 
-                  href="#annual-pass" 
+                  href="/" 
                   className={`nav-link ${activeSection === 'annual-pass' ? 'active' : ''}`}
                   onClick={(e) => handleNavClick('annual-pass', e)}
                 >
@@ -168,7 +159,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
               </li>
               <li>
                 <a 
-                  href="#contact" 
+                  href="/" 
                   className={`nav-link ${activeSection === 'contact' ? 'active' : ''}`}
                   onClick={(e) => handleNavClick('contact', e)}
                 >
@@ -215,52 +206,52 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
 
           <ul className="mobile-nav-list">
             <li className="mobile-nav-item">
-              <a href="#" onClick={(e) => { closeMobileMenu(); handleNavClick('hero', e); }}>
+              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('hero', e); }}>
                 Home
               </a>
             </li>
             <li className="mobile-nav-item">
-              <a href="#listings" onClick={(e) => { closeMobileMenu(); handleNavClick('listings', e); }}>
+              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('listings', e); }}>
                 City Directory Listings
               </a>
             </li>
             <li className="mobile-nav-item">
-              <a href="#stays" onClick={(e) => { closeMobileMenu(); handleNavClick('stays', e); }}>
+              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('stays', e); }}>
                 Stays & Ashrams
               </a>
             </li>
             <li className="mobile-nav-item">
-              <a href="#cabs" onClick={(e) => { closeMobileMenu(); handleNavClick('cabs', e); }}>
+              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('cabs', e); }}>
                 Taxi & Cabs
               </a>
             </li>
             <li className="mobile-nav-item">
-              <a href="#girivalam" onClick={(e) => { closeMobileMenu(); handleNavClick('girivalam', e); }}>
+              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('girivalam', e); }}>
                 Girivalam Calendar
               </a>
             </li>
             <li className="mobile-nav-item">
-              <a href="#ashta-lingam" onClick={(e) => { closeMobileMenu(); handleNavClick('ashta-lingam', e); }}>
+              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('ashta-lingam', e); }}>
                 Ashta Lingams & Rasi
               </a>
             </li>
             <li className="mobile-nav-item">
-              <a href="#annual-pass" onClick={(e) => { closeMobileMenu(); handleNavClick('annual-pass', e); }}>
+              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('annual-pass', e); }}>
                 Annual Pournami Pass
               </a>
             </li>
             <li className="mobile-nav-item">
-              <a href="#about" onClick={(e) => { closeMobileMenu(); handleNavClick('about', e); }}>
+              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('about', e); }}>
                 Why Use This Portal
               </a>
             </li>
             <li className="mobile-nav-item">
-              <a href="#faq" onClick={(e) => { closeMobileMenu(); handleNavClick('faq', e); }}>
+              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('faq', e); }}>
                 Pilgrim Travel Guide & FAQ
               </a>
             </li>
             <li className="mobile-nav-item">
-              <a href="#contact" onClick={(e) => { closeMobileMenu(); handleNavClick('contact', e); }}>
+              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('contact', e); }}>
                 Contact & Helplines
               </a>
             </li>

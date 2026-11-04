@@ -2428,16 +2428,16 @@ function ListingFormModal({
   const [whatsappError, setWhatsappError] = useState<string | null>(null);
 
   const [price, setPrice] = useState(item?.price || '');
-  const [image, setImage] = useState(item?.image || '/assets/images/stay-resort.jpg');
+  const [image, setImage] = useState(item?.image || '/assets/images/stay-resort.webp');
   const [status, setStatus] = useState<ListingStatus>(item?.status || 'Active');
 
   const sampleImages = [
-    '/assets/images/stay-resort.jpg',
-    '/assets/images/stay-ashram.jpg',
-    '/assets/images/stay-temple-view.jpg',
-    '/assets/images/stay-cottage.jpg',
-    '/assets/images/cab-travel.jpg',
-    '/assets/images/hero-arunachala.jpg'
+    '/assets/images/stay-resort.webp',
+    '/assets/images/stay-ashram.webp',
+    '/assets/images/stay-temple-view.webp',
+    '/assets/images/stay-cottage.webp',
+    '/assets/images/cab-travel.webp',
+    '/assets/images/hero-arunachala.webp'
   ];
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -2773,7 +2773,7 @@ function StayFormModal({ item, onClose, onSave }: { item: StayItem | null; onClo
       locality: locality.trim(),
       distance: distance.trim(),
       price: price.trim(),
-      image: item?.image || '/assets/images/stay-resort.jpg',
+      image: item?.image || '/assets/images/stay-resort.webp',
       verified,
       amenities: amenities.split(',').map(a => a.trim()).filter(Boolean),
       description: description.trim(),
@@ -2883,7 +2883,7 @@ function CabFormModal({ item, onClose, onSave }: { item: CabRoute | null; onClos
       highlight: highlight.trim(),
       badge: badge.trim(),
       fareEst: fareEst.trim(),
-      image: item?.image || '/assets/images/cab-travel.jpg',
+      image: item?.image || '/assets/images/cab-travel.webp',
       vehicleTypes: vehicles.split(',').map(v => v.trim()).filter(Boolean)
     });
   };

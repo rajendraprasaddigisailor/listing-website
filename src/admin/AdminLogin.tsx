@@ -113,7 +113,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onBackToHome, onLoginSuc
   const handleBackNavigation = (e: React.MouseEvent) => {
     e.preventDefault();
     if (window.location.hash) {
-      window.location.hash = '';
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
     if (window.location.pathname.startsWith('/admin')) {
       window.history.pushState(null, '', '/');
