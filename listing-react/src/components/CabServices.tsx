@@ -1,6 +1,7 @@
 import React from 'react';
 import type { CabRoute } from '../types';
 import { usePortalContext } from '../context/PortalContext';
+import { trackClickEvent } from '../services/analyticsService';
 
 interface CabServicesProps {
   onSelectRoute: (route: CabRoute) => void;
@@ -62,7 +63,15 @@ export const CabServices: React.FC<CabServicesProps> = ({ onSelectRoute, onOpenG
                   </div>
                   <button 
                     className="btn-route-action"
-                    onClick={() => onSelectRoute(route)}
+                    onClick={() => {
+                      trackClickEvent({
+                        listing_id: route.id,
+                        listing_name: route.title,
+                        listing_type: 'cab',
+                        event_type: 'book_click'
+                      });
+                      onSelectRoute(route);
+                    }}
                   >
                     Explore Route
                   </button>

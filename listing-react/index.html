@@ -15,6 +15,27 @@
 
     <!-- Preload Largest Contentful Paint (LCP) Hero Image -->
     <link rel="preload" as="image" href="/assets/images/hero-arunachala.jpg" fetchpriority="high" />
+
+    <!-- LocalBusiness Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      "name": "TVM Yatri",
+      "description": "Official pilgrimage directory for Tiruvannamalai offering verified stays, cab services, Pournami Girivalam calendar dates, and spiritual guides around Mount Arunachala.",
+      "url": "https://tvmyatri.com",
+      "telephone": "+919840012345",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "517, Thamarai Nagar",
+        "addressLocality": "Tiruvannamalai",
+        "addressRegion": "Tamil Nadu",
+        "postalCode": "606601",
+        "addressCountry": "IN"
+      },
+      "hasMap": "https://www.google.com/maps/search/?api=1&query=517+Thamarai+Nagar+Tiruvannamalai+606601"
+    }
+    </script>
   </head>
   <body>
     <div id="root"></div>

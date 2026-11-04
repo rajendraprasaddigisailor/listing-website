@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { usePortalContext } from '../context/PortalContext';
+import { siteConfig } from '../config/siteConfig';
 
 interface FooterProps {
   onNotify?: (msg: string) => void;
@@ -61,6 +62,36 @@ export const Footer: React.FC<FooterProps> = ({ onNotify }) => {
             <p className="footer-enquiry-desc">
               Have questions regarding verified stays, outstation airport cabs, or Girivalam pooja arrangements? Send your details and our local team will assist you via WhatsApp or phone call.
             </p>
+
+            {/* Office Address & Map Directions */}
+            <div className="contact-office-card">
+              <div className="contact-office-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="contact-pin-icon" aria-hidden="true">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>Office Address</span>
+              </div>
+              <div className="contact-office-text">
+                {siteConfig.officeAddress.lines.map((line, idx) => (
+                  <div key={idx}>{line}</div>
+                ))}
+              </div>
+              <a 
+                href={siteConfig.officeAddress.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-directions-link"
+                aria-label="Get directions to TVM Yatri office on Google Maps (opens in new tab)"
+              >
+                <span>Get Directions</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '13px', height: '13px' }} aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </a>
+            </div>
           </div>
 
           <form onSubmit={handleContactSubmit} className="footer-enquiry-form">
@@ -125,7 +156,45 @@ export const Footer: React.FC<FooterProps> = ({ onNotify }) => {
             </p>
             <div className="footer-helpline-box">
               <div className="helpline-title">Portal Support Desk:</div>
-              <div className="helpline-numbers">{settings.supportPhone} • {settings.email || siteContent.portalEmail}</div>
+              <div className="helpline-numbers">{settings.supportPhone || siteConfig.supportPhone} • {settings.email || siteContent.portalEmail || siteConfig.email}</div>
+            </div>
+
+            <div className="footer-helpline-box" style={{ marginTop: '0.75rem' }}>
+              <div className="helpline-title" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '14px', height: '14px', color: 'var(--saffron-400)' }} aria-hidden="true">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>Office Address:</span>
+              </div>
+              <div className="helpline-numbers" style={{ lineHeight: 1.55, marginTop: '0.25rem' }}>
+                {siteConfig.officeAddress.lines.map((line, idx) => (
+                  <div key={idx}>{line}</div>
+                ))}
+              </div>
+              <a 
+                href={siteConfig.officeAddress.mapUrl} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  fontSize: '0.75rem',
+                  color: 'var(--saffron-300)',
+                  marginTop: '0.45rem',
+                  textDecoration: 'none',
+                  fontWeight: 600
+                }}
+                aria-label="Get directions to TVM Yatri office on Google Maps (opens in new tab)"
+              >
+                <span>Get Directions</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '12px', height: '12px' }} aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </a>
             </div>
           </div>
 

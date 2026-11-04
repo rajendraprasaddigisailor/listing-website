@@ -18,6 +18,7 @@ import { Footer } from './components/Footer';
 import { Modals } from './components/Modals';
 import { Toast } from './components/Toast';
 import { DockNavigation } from './components/DockNavigation';
+import { trackPageView } from './services/analyticsService';
 import type { StayItem, CabRoute, ListingItem } from './types';
 
 // Performance: Code-split Admin modules so public visitors do not download admin code
@@ -37,6 +38,28 @@ const AdminLoadingFallback = () => (
     </div>
   </div>
 );
+
+const getRoutePageInfo = (route: 'home' | 'admin-login' | 'admin-dashboard') => {
+  let pagePath = window.location.pathname;
+  if (window.location.hash) {
+    pagePath += window.location.hash;
+  }
+  let pageTitle = document.title || 'TVM Yatri';
+
+  if (route === 'admin-login') {
+    pagePath = '/admin/login';
+    pageTitle = 'Admin Login | TVM Yatri';
+  } else if (route === 'admin-dashboard') {
+    pagePath = '/admin/dashboard';
+    pageTitle = 'Admin Dashboard | TVM Yatri';
+  } else if (route === 'home') {
+    if (!window.location.hash || window.location.hash === '#') {
+      pagePath = '/';
+      pageTitle = 'TVM Yatri - Tiruvannamalai Stays, Cabs & Darshan Portal';
+    }
+  }
+  return { pagePath, pageTitle };
+};
 
 
 function PortalApp() {
@@ -100,28 +123,63 @@ function PortalApp() {
   }, []);
 
   useEffect(() => {
+    // 1. Intercept pushState and replaceState so programmatic navigation emits 'locationchange'
+    const origPushState = window.history.pushState;
+    const origReplaceState = window.history.replaceState;
+
+    window.history.pushState = function (...args) {
+      const result = origPushState.apply(this, args);
+      window.dispatchEvent(new Event('locationchange'));
+      return result;
+    };
+
+    window.history.replaceState = function (...args) {
+      const result = origReplaceState.apply(this, args);
+      window.dispatchEvent(new Event('locationchange'));
+      return result;
+    };
+
+    // 2. Navigation handler for popstate, hashchange, and locationchange
     const handleRouteChange = () => {
       const path = window.location.pathname.replace(/\/+$/, '') || '/';
       const hash = window.location.hash;
+      let newRoute: 'home' | 'admin-login' | 'admin-dashboard' = 'home';
+
       if (path === '/admin/dashboard' || hash === '#admin-dashboard' || hash === '#dashboard') {
-        setCurrentRoute('admin-dashboard');
+        newRoute = 'admin-dashboard';
       } else if (path === '/admin' || path === '/admin/login' || hash === '#admin' || hash === '#admin-login' || hash === '#login') {
         if (path === '/admin') {
-          window.history.replaceState(null, '', '/admin/login');
+          origReplaceState.call(window.history, null, '', '/admin/login');
         }
-        setCurrentRoute('admin-login');
+        newRoute = 'admin-login';
       } else if (path.startsWith('/admin')) {
-        setCurrentRoute('admin-dashboard');
+        newRoute = 'admin-dashboard';
       } else {
-        setCurrentRoute('home');
+        newRoute = 'home';
       }
+
+      setCurrentRoute(newRoute);
+
+      const { pagePath, pageTitle } = getRoutePageInfo(newRoute);
+      trackPageView(pagePath, pageTitle);
     };
 
+    // 3. Track initial page_view on mount (listeners not yet attached, preventing double-fires)
+    const { pagePath, pageTitle } = getRoutePageInfo(currentRoute);
+    trackPageView(pagePath, pageTitle);
+
+    // 4. Attach navigation listeners for future route & hash changes
     window.addEventListener('popstate', handleRouteChange);
     window.addEventListener('hashchange', handleRouteChange);
+    window.addEventListener('locationchange', handleRouteChange);
+
+    // 5. Cleanup on unmount: restore history functions and remove listeners (handles StrictMode cleanly)
     return () => {
+      window.history.pushState = origPushState;
+      window.history.replaceState = origReplaceState;
       window.removeEventListener('popstate', handleRouteChange);
       window.removeEventListener('hashchange', handleRouteChange);
+      window.removeEventListener('locationchange', handleRouteChange);
     };
   }, []);
 

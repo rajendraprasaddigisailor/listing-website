@@ -91,6 +91,15 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // 10. Click Tracking Events
+    // Public: Visitors can record click events (call_click, whatsapp_click, book_click)
+    // Admin: Verified administrators can read click logs and aggregated counts
+    match /clicks/{clickId} {
+      allow create: if request.resource.data.listing_id is string
+                    && request.resource.data.event_type in ['call_click', 'whatsapp_click', 'book_click'];
+      allow read, delete: if isAdmin();
+    }
+
     // Fallback: Deny any unspecified collections
     match /{document=**} {
       allow read, write: if false;

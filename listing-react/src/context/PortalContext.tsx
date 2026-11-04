@@ -17,6 +17,7 @@ import {
   ASHTA_LINGAMS, 
   FAQS 
 } from '../data/portalData';
+import { siteConfig } from '../config/siteConfig';
 import { 
   getFirestoreListings, 
   saveFirestoreListing, 
@@ -42,6 +43,11 @@ import {
   saveFirestoreSettings 
 } from '../services/firebaseService';
 
+import { 
+  validateAndFormatIndianPhone, 
+  validateAndFormatOptionalWhatsApp 
+} from '../utils/phoneUtils';
+
 const INITIAL_LISTINGS: ListingItem[] = [
   {
     id: 'LIST-101',
@@ -51,6 +57,8 @@ const INITIAL_LISTINGS: ListingItem[] = [
     address: 'Post Office Road, Opp. Sri Ramanasramam, Tiruvannamalai 606603',
     location: 'Ramanasramam Road',
     contactNumber: '+91 94433 11223',
+    phone: '+919443311223',
+    whatsappNumber: '+919443311223',
     price: '₹2,400 / night',
     image: '/assets/images/stay-resort.webp',
     status: 'Active',
@@ -64,6 +72,8 @@ const INITIAL_LISTINGS: ListingItem[] = [
     address: 'Near East Gopuram Entrance, Big Street, Tiruvannamalai 606601',
     location: 'East Gopuram',
     contactNumber: '+91 98401 55678',
+    phone: '+919840155678',
+    whatsappNumber: '+919840155678',
     price: '₹850 / night',
     image: '/assets/images/stay-temple-view.webp',
     status: 'Active',
@@ -77,6 +87,8 @@ const INITIAL_LISTINGS: ListingItem[] = [
     address: '42 Girivalam Outer Ring Road, Near Surya Lingam, Tiruvannamalai 606603',
     location: 'Girivalam Path',
     contactNumber: '+91 97890 33445',
+    phone: '+919789033445',
+    whatsappNumber: '+919789033445',
     price: '₹1,600 / night',
     image: '/assets/images/stay-cottage.webp',
     status: 'Active',
@@ -90,6 +102,8 @@ const INITIAL_LISTINGS: ListingItem[] = [
     address: 'Car Street, Opposite Raja Gopuram, Tiruvannamalai 606601',
     location: 'Car Street',
     contactNumber: '+91 94441 77889',
+    phone: '+919444177889',
+    whatsappNumber: '+919444177889',
     price: '₹150 - ₹250 / meal',
     image: '/assets/images/stay-ashram.webp',
     status: 'Active',
@@ -102,7 +116,9 @@ const INITIAL_LISTINGS: ListingItem[] = [
     description: 'Revered spiritual caves on the eastern slopes of holy Arunachala where Bhagavan Ramana Maharshi meditated from 1899 to 1922.',
     address: 'Arunachala Hill Trekking Trail, via Ramanasramam Path, Tiruvannamalai 606603',
     location: 'Arunachala Hill Path',
-    contactNumber: '+91 (04175) 237220',
+    contactNumber: '+91 94433 23722',
+    phone: '+919443323722',
+    whatsappNumber: '+919443323722',
     price: 'Free Entry',
     image: '/assets/images/hero-arunachala.webp',
     status: 'Active',
@@ -116,6 +132,8 @@ const INITIAL_LISTINGS: ListingItem[] = [
     address: 'Bus Stand Road, Near Railway Station Junction, Tiruvannamalai 606601',
     location: 'Railway Station / Bus Stand',
     contactNumber: '+91 98842 99001',
+    phone: '+919884299001',
+    whatsappNumber: '+919884299001',
     price: '₹3,200 / trip',
     image: '/assets/images/cab-travel.webp',
     status: 'Active',
@@ -129,6 +147,8 @@ const INITIAL_LISTINGS: ListingItem[] = [
     address: 'Survey No. 89, Chengam Road, Tiruvannamalai 606603',
     location: 'Chengam Road',
     contactNumber: '+91 91760 44556',
+    phone: '+919176044556',
+    whatsappNumber: '+919176044556',
     price: '₹2,800 / night',
     image: '/assets/images/stay-resort.webp',
     status: 'Pending',
@@ -142,6 +162,8 @@ const INITIAL_LISTINGS: ListingItem[] = [
     address: '14 Mathalangula Street, Tiruvannamalai 606601',
     location: 'Pei Gopuram / Old Town',
     contactNumber: '+91 93450 12345',
+    phone: '+919345012345',
+    whatsappNumber: '+919345012345',
     price: '₹900 / night',
     image: '/assets/images/stay-temple-view.webp',
     status: 'Inactive',
@@ -287,10 +309,10 @@ const INITIAL_SITE_CONTENT: SiteContent = {
 
 const INITIAL_SETTINGS: SettingsData = {
   portalName: 'Tiruvannamalai Spiritual Directory Portal',
-  supportPhone: '+91 98400 12345',
+  supportPhone: siteConfig.supportPhone,
   emergencyHelpline: '108 (Medical) / 100 (Police)',
-  email: 'tvmyatri@gmail.com',
-  address: 'Car Street, Opp. Eastern Rajagopuram, Tiruvannamalai 606601',
+  email: siteConfig.email,
+  address: siteConfig.officeAddress.full,
   enablePublicBookings: true,
   maintenanceMode: false
 };
@@ -611,9 +633,14 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // Listings CRUD
   const addListing = async (item: Omit<ListingItem, 'id'>): Promise<void> => {
     const newId = `LIST-${Math.floor(100 + Math.random() * 900)}`;
+    const phoneVal = item.phone || (item.contactNumber ? validateAndFormatIndianPhone(item.contactNumber).formatted : '');
+    const waVal = item.whatsappNumber ? validateAndFormatOptionalWhatsApp(item.whatsappNumber).formatted : '';
     const newListing: ListingItem = {
       ...item,
       id: newId,
+      phone: phoneVal,
+      whatsappNumber: waVal || undefined,
+      contactNumber: phoneVal || item.contactNumber,
       createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     };
 
@@ -637,7 +664,8 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         amenities: ['24h Hot Water', 'Arunachala View', 'Power Backup'],
         description: item.description,
         status: item.status,
-        phone: item.contactNumber
+        phone: phoneVal || item.contactNumber,
+        whatsappNumber: waVal || undefined
       };
       try {
         await saveFirestoreStay(newStay);
@@ -650,13 +678,28 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const updateListing = async (id: string, updates: Partial<ListingItem>): Promise<void> => {
     const existing = listings.find(l => l.id === id);
-    const updated = { ...(existing || {}), ...updates, id } as ListingItem;
+    const phoneVal = updates.phone !== undefined 
+      ? (updates.phone ? validateAndFormatIndianPhone(updates.phone).formatted : '')
+      : existing?.phone;
+    const waVal = updates.whatsappNumber !== undefined
+      ? (updates.whatsappNumber ? validateAndFormatOptionalWhatsApp(updates.whatsappNumber).formatted : '')
+      : existing?.whatsappNumber;
+
+    const updated = { 
+      ...(existing || {}), 
+      ...updates, 
+      phone: phoneVal,
+      whatsappNumber: waVal,
+      contactNumber: phoneVal || updates.contactNumber || existing?.contactNumber,
+      id 
+    } as ListingItem;
+
     await saveFirestoreListing(updated);
-    setListings(prev => prev.map(item => item.id === id ? { ...item, ...updates } : item));
+    setListings(prev => prev.map(item => item.id === id ? updated : item));
     recordCacheUpdate();
 
     // Also sync update to stays if matching stay exists
-    const matchingStay = stays.find(s => s.id.toLowerCase() === id.toLowerCase() || s.name === updates.name);
+    const matchingStay = stays.find(s => s.id.toLowerCase() === id.toLowerCase() || s.name === updates.name || s.name === existing?.name);
     if (matchingStay) {
       const updatedStay: StayItem = {
         ...matchingStay,
@@ -665,7 +708,9 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         price: updates.price ?? matchingStay.price,
         image: updates.image ?? matchingStay.image,
         description: updates.description ?? matchingStay.description,
-        status: updates.status ?? matchingStay.status
+        status: updates.status ?? matchingStay.status,
+        phone: phoneVal || matchingStay.phone,
+        whatsappNumber: waVal || matchingStay.whatsappNumber
       };
       try {
         await saveFirestoreStay(updatedStay);

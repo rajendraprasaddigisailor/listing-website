@@ -12,6 +12,7 @@ export interface StayItem {
   description: string;
   status?: 'Active' | 'Inactive' | 'Pending';
   phone?: string;
+  whatsappNumber?: string;
 }
 
 export interface CabRoute {
@@ -83,10 +84,42 @@ export interface ListingItem {
   address: string;
   location: string;
   contactNumber: string;
+  phone?: string;
+  whatsappNumber?: string;
   price: string;
   image: string;
   status: ListingStatus;
   createdAt?: string;
+}
+
+export type ClickEventType = 'call_click' | 'whatsapp_click' | 'book_click';
+export type ListingType = 'stay' | 'cab';
+
+export interface ClickRecord {
+  id?: string;
+  listing_id: string;
+  listing_name: string;
+  listing_type: ListingType;
+  event_type: ClickEventType;
+  timestamp: string;
+  timestamp_ms?: number;
+}
+
+export interface ClickMetricCounts {
+  call: number;
+  whatsapp: number;
+  book: number;
+  total: number;
+}
+
+export interface ListingClickStats {
+  listing_id: string;
+  listing_name: string;
+  listing_type: ListingType;
+  today: ClickMetricCounts;
+  last7Days: ClickMetricCounts;
+  last30Days: ClickMetricCounts;
+  allTime: ClickMetricCounts;
 }
 
 export interface AdminLead {

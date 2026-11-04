@@ -11,6 +11,8 @@ export const STAYS_DATA: StayItem[] = [
     price: '₹5,800',
     image: '/assets/images/stay-resort.webp',
     verified: true,
+    phone: '+919443311223',
+    whatsappNumber: '+919443311223',
     amenities: ['Arunachala View', 'Pure Veg Dining', 'Yoga & Meditation Hall', 'Free Wi-Fi', 'Solar Heated Water'],
     description: 'A tranquil eco-friendly spiritual retreat surrounded by pristine nature with unobstructed views of holy Mount Arunachala. Built with traditional terracotta tiles, natural stone, and serene courtyards.'
   },
@@ -24,6 +26,8 @@ export const STAYS_DATA: StayItem[] = [
     price: '₹1,950',
     image: '/assets/images/stay-ashram.webp',
     verified: true,
+    phone: '+919840155678',
+    whatsappNumber: '+919840155678',
     amenities: ['Meditation Courtyard', 'Air Conditioned', 'Sattvic Meals Available', 'Silent Reading Room'],
     description: 'A traditional Tamil heritage guesthouse featuring antique wooden columns, central sunlight atrium courtyard, and spotless comfortable rooms designed for meditators and devotees.'
   },
@@ -37,6 +41,8 @@ export const STAYS_DATA: StayItem[] = [
     price: '₹2,650',
     image: '/assets/images/stay-temple-view.webp',
     verified: true,
+    phone: '+919789033445',
+    whatsappNumber: '+919789033445',
     amenities: ['Rooftop Temple View', 'Elevator / Lift', '24h Hot Water', 'Vegetarian Restaurant'],
     description: 'Strategically located within minutes of the grand Eastern Rajagopuram entrance. The rooftop terrace provides mesmerizing illuminated views of all four towers during evening deeparadhana.'
   },
@@ -50,6 +56,8 @@ export const STAYS_DATA: StayItem[] = [
     price: '₹1,600',
     image: '/assets/images/stay-cottage.webp',
     verified: true,
+    phone: '+919444177889',
+    whatsappNumber: '+919444177889',
     amenities: ['Direct Girivalam Access', 'Lush Tropical Garden', 'Free Parking', 'Power Backup'],
     description: 'Charming stone cottages in a blooming garden setting directly on the sacred Girivalam pradakshina trail. Ideal for devotees who wish to walk Girivalam at dawn or during auspicious Pournami nights.'
   }

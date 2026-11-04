@@ -2,6 +2,14 @@ import React, { useState, useEffect } from 'react';
 import './admin.css';
 import { verifyAdminAuthorization } from '../firebase';
 import { ThemeSettingsView } from './ThemeSettingsView';
+import { 
+  validateAndFormatIndianPhone, 
+  validateAndFormatOptionalWhatsApp, 
+  buildTelLink, 
+  buildWhatsAppLink, 
+  formatPhoneDisplay 
+} from '../utils/phoneUtils';
+import { getAggregatedClickStats } from '../services/analyticsService';
 import type { 
   StayItem, 
   CabRoute, 
@@ -12,7 +20,8 @@ import type {
   ListingStatus, 
   AdminLead, 
   ImageItem, 
-  FaqItem 
+  FaqItem,
+  ListingClickStats
 } from '../types';
 import { usePortalContext } from '../context/PortalContext';
 
@@ -30,6 +39,7 @@ export type AdminView =
   | 'girivalam' 
   | 'ashta-lingam' 
   | 'leads' 
+  | 'analytics'
   | 'images' 
   | 'content' 
   | 'settings'
@@ -76,6 +86,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
   useEffect(() => {
     if (activeView === 'leads' || activeView === 'dashboard') {
       fetchAdminLeads?.();
+    }
+  }, [activeView]);
+
+  // Click Tracking Analytics State
+  const [clickStats, setClickStats] = useState<ListingClickStats[]>([]);
+  const [isLoadingClicks, setIsLoadingClicks] = useState<boolean>(false);
+  const [analyticsTimeframe, setAnalyticsTimeframe] = useState<'today' | '7days' | '30days' | 'all'>('7days');
+  const [analyticsSearch, setAnalyticsSearch] = useState<string>('');
+  const [analyticsTypeFilter, setAnalyticsTypeFilter] = useState<'all' | 'stay' | 'cab'>('all');
+
+  const refreshClickStats = async () => {
+    setIsLoadingClicks(true);
+    try {
+      const stats = await getAggregatedClickStats();
+      setClickStats(stats);
+    } catch (err) {
+      console.warn('Error loading click stats:', err);
+    } finally {
+      setIsLoadingClicks(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeView === 'analytics' || activeView === 'dashboard') {
+      refreshClickStats();
     }
   }, [activeView]);
 
@@ -379,6 +414,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
           </button>
 
           <button 
+            className={`admin-nav-item ${activeView === 'analytics' ? 'active' : ''}`}
+            onClick={() => { setActiveView('analytics'); setMobileMenuOpen(false); }}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M18 20V10"></path>
+              <path d="M12 20V4"></path>
+              <path d="M6 20v-6"></path>
+            </svg>
+            <span>Click Analytics</span>
+          </button>
+
+          <button 
             className={`admin-nav-item ${activeView === 'images' ? 'active' : ''}`}
             onClick={() => { setActiveView('images'); setMobileMenuOpen(false); }}
           >
@@ -475,6 +522,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                 {activeView === 'girivalam' && 'Girivalam Calendar'}
                 {activeView === 'ashta-lingam' && 'Ashta Lingam'}
                 {activeView === 'leads' && 'Leads & Bookings'}
+                {activeView === 'analytics' && 'Click Analytics & Conversion Tracking'}
                 {activeView === 'images' && 'Image Management'}
                 {activeView === 'content' && 'Website Content'}
                 {activeView === 'settings' && 'Settings'}
@@ -592,6 +640,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle></svg>
                   </div>
                 </div>
+
+                <div className="metric-card" style={{ cursor: 'pointer' }} onClick={() => setActiveView('analytics')}>
+                  <div className="metric-info">
+                    <h4>Devotee Clicks</h4>
+                    <div className="metric-value">
+                      {clickStats.reduce((sum, s) => sum + s.allTime.total, 0)}
+                    </div>
+                    <div className="metric-subtext">Calls, WhatsApp & bookings</div>
+                  </div>
+                  <div className="metric-icon-box" style={{ backgroundColor: '#FEF3C7', color: '#D97706' }}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
+                  </div>
+                </div>
               </div>
 
               {/* Quick Actions Shortcuts */}
@@ -632,6 +693,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                   onClick={() => setActiveView('leads')}
                 >
                   View Leads ({leads.length})
+                </button>
+                <button 
+                  className="btn-admin-action btn-admin-secondary"
+                  onClick={() => setActiveView('analytics')}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
+                  Click Analytics
                 </button>
               </div>
 
@@ -1805,6 +1873,303 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
             />
           )}
 
+          {/* ====================================================================
+              12. VIEW: CLICK ANALYTICS (Today / 7 Days / 30 Days)
+              ==================================================================== */}
+          {activeView === 'analytics' && (() => {
+            // Aggregate all listings & cabs with clickStats
+            const combinedStats: ListingClickStats[] = [];
+            const seenIds = new Set<string>();
+
+            // First include all click stats
+            clickStats.forEach(stat => {
+              combinedStats.push(stat);
+              seenIds.add(stat.listing_id);
+            });
+
+            // Also include any listings without clicks yet so admin can see entire directory
+            listings.forEach(l => {
+              if (!seenIds.has(l.id)) {
+                seenIds.add(l.id);
+                combinedStats.push({
+                  listing_id: l.id,
+                  listing_name: l.name,
+                  listing_type: l.category === 'Taxi / Cab Services' ? 'cab' : 'stay',
+                  today: { call: 0, whatsapp: 0, book: 0, total: 0 },
+                  last7Days: { call: 0, whatsapp: 0, book: 0, total: 0 },
+                  last30Days: { call: 0, whatsapp: 0, book: 0, total: 0 },
+                  allTime: { call: 0, whatsapp: 0, book: 0, total: 0 }
+                });
+              }
+            });
+
+            // Also include cab routes
+            cabs.forEach(c => {
+              if (!seenIds.has(c.id)) {
+                seenIds.add(c.id);
+                combinedStats.push({
+                  listing_id: c.id,
+                  listing_name: c.title,
+                  listing_type: 'cab',
+                  today: { call: 0, whatsapp: 0, book: 0, total: 0 },
+                  last7Days: { call: 0, whatsapp: 0, book: 0, total: 0 },
+                  last30Days: { call: 0, whatsapp: 0, book: 0, total: 0 },
+                  allTime: { call: 0, whatsapp: 0, book: 0, total: 0 }
+                });
+              }
+            });
+
+            // Filter by search and type
+            const filteredStats = combinedStats.filter(stat => {
+              const matchesSearch = analyticsSearch === '' || 
+                stat.listing_name.toLowerCase().includes(analyticsSearch.toLowerCase()) ||
+                stat.listing_id.toLowerCase().includes(analyticsSearch.toLowerCase());
+              const matchesType = analyticsTypeFilter === 'all' || stat.listing_type === analyticsTypeFilter;
+              return matchesSearch && matchesType;
+            });
+
+            // Sort by active timeframe total descending
+            filteredStats.sort((a, b) => {
+              const countA = analyticsTimeframe === 'today' ? a.today.total :
+                             analyticsTimeframe === '7days' ? a.last7Days.total :
+                             analyticsTimeframe === '30days' ? a.last30Days.total : a.allTime.total;
+              const countB = analyticsTimeframe === 'today' ? b.today.total :
+                             analyticsTimeframe === '7days' ? b.last7Days.total :
+                             analyticsTimeframe === '30days' ? b.last30Days.total : b.allTime.total;
+              return countB - countA;
+            });
+
+            // Overall totals for selected timeframe
+            const sumMetrics = filteredStats.reduce((acc, s) => {
+              const m = analyticsTimeframe === 'today' ? s.today :
+                        analyticsTimeframe === '7days' ? s.last7Days :
+                        analyticsTimeframe === '30days' ? s.last30Days : s.allTime;
+              acc.call += m.call;
+              acc.whatsapp += m.whatsapp;
+              acc.book += m.book;
+              acc.total += m.total;
+              return acc;
+            }, { call: 0, whatsapp: 0, book: 0, total: 0 });
+
+            const timeframeLabel = analyticsTimeframe === 'today' ? 'Today (Last 24h)' :
+                                   analyticsTimeframe === '7days' ? 'Last 7 Days' :
+                                   analyticsTimeframe === '30days' ? 'Last 30 Days' : 'All Time';
+
+            return (
+              <div className="view-content-wrapper analytics-view-content">
+                {/* Standardized Page Heading */}
+                <div className="admin-page-header">
+                  <div className="page-header-text">
+                    <h1 className="page-header-title">Click Analytics & Button Tracking</h1>
+                    <p className="page-header-subtitle">
+                      Devotee engagement tracking across Call, WhatsApp, and Booking buttons per listing (Today, 7 Days, 30 Days).
+                    </p>
+                  </div>
+                  <div className="page-header-actions">
+                    <button 
+                      className="btn-admin-action btn-admin-secondary"
+                      onClick={refreshClickStats}
+                      disabled={isLoadingClicks}
+                      title="Refresh Click Data"
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <polyline points="1 20 1 14 7 14"></polyline>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                      </svg>
+                      {isLoadingClicks ? 'Refreshing...' : 'Refresh Counts'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* KPI Metrics Summary Cards */}
+                <div className="metrics-grid" style={{ marginBottom: '1.5rem' }}>
+                  <div className="metric-card">
+                    <div className="metric-info">
+                      <h4>Total Calls</h4>
+                      <div className="metric-value">{sumMetrics.call}</div>
+                      <div className="metric-subtext">Direct calls ({timeframeLabel})</div>
+                    </div>
+                    <div className="metric-icon-box blue">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    </div>
+                  </div>
+
+                  <div className="metric-card">
+                    <div className="metric-info">
+                      <h4>Total WhatsApp</h4>
+                      <div className="metric-value">{sumMetrics.whatsapp}</div>
+                      <div className="metric-subtext">Chat clicks ({timeframeLabel})</div>
+                    </div>
+                    <div className="metric-icon-box emerald">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                    </div>
+                  </div>
+
+                  <div className="metric-card">
+                    <div className="metric-info">
+                      <h4>Book / Enquiries</h4>
+                      <div className="metric-value">{sumMetrics.book}</div>
+                      <div className="metric-subtext">Booking clicks ({timeframeLabel})</div>
+                    </div>
+                    <div className="metric-icon-box saffron">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </div>
+                  </div>
+
+                  <div className="metric-card">
+                    <div className="metric-info">
+                      <h4>Overall Clicks</h4>
+                      <div className="metric-value">{sumMetrics.total}</div>
+                      <div className="metric-subtext">Combined ({timeframeLabel})</div>
+                    </div>
+                    <div className="metric-icon-box purple">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Filter and Table Card */}
+                <div className="admin-table-card">
+                  <div className="admin-filters-bar" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
+                    {/* Timeframe Selector */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--admin-text-muted)' }}>Timeframe:</span>
+                      <select 
+                        className="admin-form-select"
+                        value={analyticsTimeframe}
+                        onChange={(e) => setAnalyticsTimeframe(e.target.value as any)}
+                        style={{ width: '180px', fontWeight: 600 }}
+                      >
+                        <option value="today">Today (Last 24h)</option>
+                        <option value="7days">Last 7 Days</option>
+                        <option value="30days">Last 30 Days</option>
+                        <option value="all">All Time</option>
+                      </select>
+                    </div>
+
+                    {/* Type Filter */}
+                    <select 
+                      className="admin-form-select"
+                      value={analyticsTypeFilter}
+                      onChange={(e) => setAnalyticsTypeFilter(e.target.value as any)}
+                      style={{ width: '160px' }}
+                    >
+                      <option value="all">All Types</option>
+                      <option value="stay">Stays / Hotels</option>
+                      <option value="cab">Taxi / Cabs</option>
+                    </select>
+
+                    {/* Search Field */}
+                    <input 
+                      type="text" 
+                      className="admin-form-input" 
+                      placeholder="Search listing by name or ID..."
+                      value={analyticsSearch}
+                      onChange={(e) => setAnalyticsSearch(e.target.value)}
+                      style={{ width: '260px' }}
+                    />
+
+                    <div className="table-item-count" style={{ marginLeft: 'auto', fontSize: '0.85rem', color: 'var(--admin-text-muted)' }}>
+                      Showing {filteredStats.length} Listings
+                    </div>
+                  </div>
+
+                  <div className="table-responsive">
+                    <table className="admin-data-table">
+                      <thead>
+                        <tr>
+                          <th>Listing / Property</th>
+                          <th>Type</th>
+                          <th style={{ textAlign: 'center' }}>📞 Calls ({timeframeLabel})</th>
+                          <th style={{ textAlign: 'center' }}>💬 WhatsApp ({timeframeLabel})</th>
+                          <th style={{ textAlign: 'center' }}>📅 Book ({timeframeLabel})</th>
+                          <th style={{ textAlign: 'center' }}>📊 Total ({timeframeLabel})</th>
+                          <th style={{ textAlign: 'center' }}>Breakdown (Today / 7D / 30D)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredStats.length === 0 ? (
+                          <tr>
+                            <td colSpan={7} style={{ textAlign: 'center', padding: '3rem 1.5rem', color: 'var(--admin-text-muted)' }}>
+                              No listings found matching your search.
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredStats.map(stat => {
+                            const cur = analyticsTimeframe === 'today' ? stat.today :
+                                        analyticsTimeframe === '7days' ? stat.last7Days :
+                                        analyticsTimeframe === '30days' ? stat.last30Days : stat.allTime;
+                            return (
+                              <tr key={stat.listing_id}>
+                                <td>
+                                  <div style={{ fontWeight: 700, color: 'var(--admin-navy-900)' }}>
+                                    {stat.listing_name}
+                                  </div>
+                                  <div style={{ fontSize: '0.75rem', color: 'var(--admin-text-muted)' }}>
+                                    ID: {stat.listing_id}
+                                  </div>
+                                </td>
+                                <td>
+                                  <span style={{
+                                    padding: '0.2rem 0.55rem',
+                                    borderRadius: '9999px',
+                                    fontSize: '0.75rem',
+                                    fontWeight: 700,
+                                    backgroundColor: stat.listing_type === 'cab' ? '#EDE9FE' : '#E0F2FE',
+                                    color: stat.listing_type === 'cab' ? '#6D28D9' : '#0369A1',
+                                    textTransform: 'uppercase'
+                                  }}>
+                                    {stat.listing_type === 'cab' ? 'Cab Route' : 'Stay / Property'}
+                                  </span>
+                                </td>
+                                <td style={{ textAlign: 'center', fontWeight: cur.call > 0 ? 800 : 500, color: cur.call > 0 ? '#1D4ED8' : 'var(--admin-text-muted)' }}>
+                                  {cur.call}
+                                </td>
+                                <td style={{ textAlign: 'center', fontWeight: cur.whatsapp > 0 ? 800 : 500, color: cur.whatsapp > 0 ? '#15803D' : 'var(--admin-text-muted)' }}>
+                                  {cur.whatsapp}
+                                </td>
+                                <td style={{ textAlign: 'center', fontWeight: cur.book > 0 ? 800 : 500, color: cur.book > 0 ? '#C2410C' : 'var(--admin-text-muted)' }}>
+                                  {cur.book}
+                                </td>
+                                <td style={{ textAlign: 'center' }}>
+                                  <span style={{
+                                    display: 'inline-block',
+                                    padding: '0.25rem 0.65rem',
+                                    borderRadius: '6px',
+                                    fontWeight: 800,
+                                    fontSize: '0.9rem',
+                                    backgroundColor: cur.total > 0 ? '#FEF3C7' : '#F1F5F9',
+                                    color: cur.total > 0 ? '#B45309' : '#64748B'
+                                  }}>
+                                    {cur.total}
+                                  </span>
+                                </td>
+                                <td style={{ textAlign: 'center' }}>
+                                  <div style={{ display: 'inline-flex', gap: '0.35rem', fontSize: '0.75rem', fontWeight: 600 }}>
+                                    <span style={{ background: '#F8FAFC', padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid #E2E8F0' }} title="Today">
+                                      T: <strong>{stat.today.total}</strong>
+                                    </span>
+                                    <span style={{ background: '#F8FAFC', padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid #E2E8F0' }} title="Last 7 Days">
+                                      7D: <strong>{stat.last7Days.total}</strong>
+                                    </span>
+                                    <span style={{ background: '#F8FAFC', padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid #E2E8F0' }} title="Last 30 Days">
+                                      30D: <strong>{stat.last30Days.total}</strong>
+                                    </span>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
         </div>
       </main>
 
@@ -2051,7 +2416,17 @@ function ListingFormModal({
   const [description, setDescription] = useState(item?.description || '');
   const [address, setAddress] = useState(item?.address || '');
   const [location, setLocation] = useState(item?.location || '');
-  const [contactNumber, setContactNumber] = useState(item?.contactNumber || '+91 ');
+  
+  // Clean phone and WhatsApp values for editing
+  const [phone, setPhone] = useState(
+    item?.phone || (item?.contactNumber ? item.contactNumber.replace(/^\+91\s*/, '').replace(/\D/g, '') : '')
+  );
+  const [whatsappNumber, setWhatsappNumber] = useState(
+    item?.whatsappNumber ? item.whatsappNumber.replace(/^\+91\s*/, '').replace(/\D/g, '') : ''
+  );
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [whatsappError, setWhatsappError] = useState<string | null>(null);
+
   const [price, setPrice] = useState(item?.price || '');
   const [image, setImage] = useState(item?.image || '/assets/images/stay-resort.jpg');
   const [status, setStatus] = useState<ListingStatus>(item?.status || 'Active');
@@ -2067,13 +2442,30 @@ function ListingFormModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setPhoneError(null);
+    setWhatsappError(null);
+
+    const phoneValidation = validateAndFormatIndianPhone(phone);
+    if (!phoneValidation.isValid) {
+      setPhoneError(phoneValidation.error || 'Please enter a valid 10-digit Indian mobile number.');
+      return;
+    }
+
+    const waValidation = validateAndFormatOptionalWhatsApp(whatsappNumber);
+    if (!waValidation.isValid) {
+      setWhatsappError(waValidation.error || 'Please enter a valid 10-digit Indian WhatsApp number.');
+      return;
+    }
+
     onSave({
       name: name.trim(),
       category,
       description: description.trim(),
       address: address.trim(),
       location: location.trim(),
-      contactNumber: contactNumber.trim(),
+      phone: phoneValidation.formatted,
+      whatsappNumber: waValidation.formatted || undefined,
+      contactNumber: phoneValidation.formatted,
       price: price.trim(),
       image,
       status
@@ -2158,16 +2550,44 @@ function ListingFormModal({
               </div>
             </div>
 
-            <div className="admin-form-group">
-              <label>Contact Number *</label>
-              <input 
-                type="tel" 
-                className="admin-form-input" 
-                required 
-                value={contactNumber} 
-                onChange={(e) => setContactNumber(e.target.value)} 
-                placeholder="+91 94433 11223"
-              />
+            {/* Validated Phone & Optional WhatsApp */}
+            <div className="admin-form-grid">
+              <div className="admin-form-group">
+                <label>Phone Number (10-digit Indian Mobile) *</label>
+                <input 
+                  type="tel" 
+                  className="admin-form-input" 
+                  required 
+                  value={phone} 
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (phoneError) setPhoneError(null);
+                  }} 
+                  placeholder="e.g. 9443311223"
+                  style={phoneError ? { borderColor: '#DC2626' } : {}}
+                />
+                <small style={{ fontSize: '0.75rem', color: phoneError ? '#DC2626' : 'var(--admin-text-muted)' }}>
+                  {phoneError || 'Required: 10-digit mobile (stored as +91XXXXXXXXXX)'}
+                </small>
+              </div>
+
+              <div className="admin-form-group">
+                <label>WhatsApp Number (Optional)</label>
+                <input 
+                  type="tel" 
+                  className="admin-form-input" 
+                  value={whatsappNumber} 
+                  onChange={(e) => {
+                    setWhatsappNumber(e.target.value);
+                    if (whatsappError) setWhatsappError(null);
+                  }} 
+                  placeholder="e.g. 9443311223 (leave empty to use phone)"
+                  style={whatsappError ? { borderColor: '#DC2626' } : {}}
+                />
+                <small style={{ fontSize: '0.75rem', color: whatsappError ? '#DC2626' : 'var(--admin-text-muted)' }}>
+                  {whatsappError || 'Optional: 10-digit mobile (stored as +91XXXXXXXXXX)'}
+                </small>
+              </div>
             </div>
 
             <div className="admin-form-group">
@@ -2279,8 +2699,30 @@ function ViewListingModal({
               <span>📍 {item.location}</span>
             </div>
             <div className="view-listing-info-item">
-              <label>Contact Phone</label>
-              <a href={`tel:${item.contactNumber}`}>📞 {item.contactNumber}</a>
+              <label>Phone Number (Direct Call)</label>
+              <a 
+                href={buildTelLink(item.phone || item.contactNumber)} 
+                style={{ color: '#1D4ED8', fontWeight: 700, textDecoration: 'none' }}
+                title={`Call ${item.name}`}
+              >
+                📞 {formatPhoneDisplay(item.phone || item.contactNumber)}
+              </a>
+            </div>
+            <div className="view-listing-info-item">
+              <label>WhatsApp Number</label>
+              <a 
+                href={buildWhatsAppLink(item.whatsappNumber || item.phone || item.contactNumber, item.name)} 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                style={{ color: '#15803D', fontWeight: 700, textDecoration: 'none' }}
+                title={`WhatsApp message for ${item.name}`}
+              >
+                💬 {formatPhoneDisplay(item.whatsappNumber || item.phone || item.contactNumber)}
+              </a>
+            </div>
+            <div className="view-listing-info-item">
+              <label>Tariff / Price</label>
+              <span style={{ fontWeight: 700 }}>{item.price}</span>
             </div>
             <div className="view-listing-info-item" style={{ gridColumn: 'span 2' }}>
               <label>Full Address</label>

@@ -2384,6 +2384,59 @@ input, select, textarea {
   line-height: 1.6;
 }
 
+.contact-office-card {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.contact-office-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold-400);
+}
+
+.contact-pin-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--saffron-400);
+  flex-shrink: 0;
+}
+
+.contact-office-text {
+  font-size: 0.875rem;
+  color: #ffffff;
+  line-height: 1.55;
+}
+
+.contact-directions-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--saffron-300);
+  margin-top: 0.35rem;
+  text-decoration: none;
+  transition: color var(--transition-fast), transform var(--transition-fast);
+  width: fit-content;
+}
+
+.contact-directions-link:hover {
+  color: var(--saffron-200);
+  transform: translateX(2px);
+}
+
 .footer-enquiry-form {
   display: flex;
   flex-direction: column;

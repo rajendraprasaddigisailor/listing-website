@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import type { StayItem, CabRoute, ListingItem } from '../types';
 import { usePortalContext } from '../context/PortalContext';
+import { buildTelLink, buildWhatsAppLink, formatPhoneDisplay } from '../utils/phoneUtils';
+import { trackClickEvent } from '../services/analyticsService';
 import './PournamiModal.css';
 
 interface ModalsProps {
@@ -124,6 +126,12 @@ export const Modals: React.FC<ModalsProps> = ({
   const handleStaySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedStay) return;
+    trackClickEvent({
+      listing_id: selectedStay.id,
+      listing_name: selectedStay.name,
+      listing_type: 'stay',
+      event_type: 'book_click'
+    });
     addLead({
       guestName: guestName.trim(),
       phone: guestPhone.trim(),
@@ -140,6 +148,12 @@ export const Modals: React.FC<ModalsProps> = ({
   const handleListingSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedListing || !onCloseListing) return;
+    trackClickEvent({
+      listing_id: selectedListing.id,
+      listing_name: selectedListing.name,
+      listing_type: selectedListing.category === 'Taxi / Cab Services' ? 'cab' : 'stay',
+      event_type: 'book_click'
+    });
     addLead({
       guestName: guestName.trim(),
       phone: guestPhone.trim(),
@@ -156,6 +170,12 @@ export const Modals: React.FC<ModalsProps> = ({
   const handleCabSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRoute) return;
+    trackClickEvent({
+      listing_id: selectedRoute.id,
+      listing_name: selectedRoute.title,
+      listing_type: 'cab',
+      event_type: 'book_click'
+    });
     addLead({
       guestName: guestName.trim(),
       phone: guestPhone.trim(),
@@ -456,6 +476,70 @@ export const Modals: React.FC<ModalsProps> = ({
                   ))}
                 </div>
               </div>
+
+              {/* Quick Call & WhatsApp Buttons */}
+              {selectedStay.phone && (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem', margin: '1rem 0' }}>
+                  <a
+                    href={buildTelLink(selectedStay.phone)}
+                    onClick={() => trackClickEvent({
+                      listing_id: selectedStay.id,
+                      listing_name: selectedStay.name,
+                      listing_type: 'stay',
+                      event_type: 'call_click'
+                    })}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.4rem',
+                      padding: '0.6rem 0.9rem',
+                      borderRadius: 'var(--radius-md)',
+                      fontSize: '0.875rem',
+                      fontWeight: 700,
+                      backgroundColor: '#EFF6FF',
+                      color: '#1D4ED8',
+                      border: '1.5px solid #BFDBFE',
+                      textDecoration: 'none',
+                      cursor: 'pointer'
+                    }}
+                    title={`Call ${selectedStay.name}`}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    <span>Call ({formatPhoneDisplay(selectedStay.phone)})</span>
+                  </a>
+                  <a
+                    href={buildWhatsAppLink(selectedStay.whatsappNumber || selectedStay.phone, selectedStay.name)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackClickEvent({
+                      listing_id: selectedStay.id,
+                      listing_name: selectedStay.name,
+                      listing_type: 'stay',
+                      event_type: 'whatsapp_click'
+                    })}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.4rem',
+                      padding: '0.6rem 0.9rem',
+                      borderRadius: 'var(--radius-md)',
+                      fontSize: '0.875rem',
+                      fontWeight: 700,
+                      backgroundColor: '#F0FDF4',
+                      color: '#15803D',
+                      border: '1.5px solid #BBF7D0',
+                      textDecoration: 'none',
+                      cursor: 'pointer'
+                    }}
+                    title={`WhatsApp message for ${selectedStay.name}`}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
+              )}
               <form className="modal-form" onSubmit={handleStaySubmit}>
                 <div className="modal-form-grid">
                   <div className="form-field-group">
@@ -537,6 +621,77 @@ export const Modals: React.FC<ModalsProps> = ({
                     📞 Direct Helpline: {selectedListing.contactNumber}
                   </p>
                 )}
+
+                {/* Direct Call & WhatsApp Action Buttons */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem', margin: '1rem 0' }}>
+                  <a
+                    href={buildTelLink(selectedListing.phone || selectedListing.contactNumber)}
+                    onClick={() => trackClickEvent({
+                      listing_id: selectedListing.id,
+                      listing_name: selectedListing.name,
+                      listing_type: selectedListing.category === 'Taxi / Cab Services' ? 'cab' : 'stay',
+                      event_type: 'call_click'
+                    })}
+                    className="btn-listing-action btn-listing-call"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.45rem',
+                      padding: '0.65rem 0.9rem',
+                      borderRadius: 'var(--radius-md)',
+                      fontSize: '0.875rem',
+                      fontWeight: 700,
+                      backgroundColor: '#EFF6FF',
+                      color: '#1D4ED8',
+                      border: '1.5px solid #BFDBFE',
+                      textDecoration: 'none',
+                      transition: 'all 0.2s',
+                      cursor: 'pointer'
+                    }}
+                    title={`Call ${selectedListing.name}`}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                    <span>Call ({formatPhoneDisplay(selectedListing.phone || selectedListing.contactNumber)})</span>
+                  </a>
+
+                  <a
+                    href={buildWhatsAppLink(selectedListing.whatsappNumber || selectedListing.phone || selectedListing.contactNumber, selectedListing.name)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackClickEvent({
+                      listing_id: selectedListing.id,
+                      listing_name: selectedListing.name,
+                      listing_type: selectedListing.category === 'Taxi / Cab Services' ? 'cab' : 'stay',
+                      event_type: 'whatsapp_click'
+                    })}
+                    className="btn-listing-action btn-listing-whatsapp"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.45rem',
+                      padding: '0.65rem 0.9rem',
+                      borderRadius: 'var(--radius-md)',
+                      fontSize: '0.875rem',
+                      fontWeight: 700,
+                      backgroundColor: '#F0FDF4',
+                      color: '#15803D',
+                      border: '1.5px solid #BBF7D0',
+                      textDecoration: 'none',
+                      transition: 'all 0.2s',
+                      cursor: 'pointer'
+                    }}
+                    title={`WhatsApp message for ${selectedListing.name}`}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                    </svg>
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
               </div>
               <form className="modal-form" onSubmit={handleListingSubmit}>
                 <div className="modal-form-grid">

@@ -124,7 +124,13 @@ assert(
   'Access to /admins metadata is strictly restricted to verified admins'
 );
 
-// Rule Invariant 3.8: Default Deny Fallback
+// Rule Invariant 3.8: Click Tracking Events Collection
+assert(
+  /match\s+\/clicks\/\{clickId\}\s*\{[\s\S]*?allow create:\s*if[\s\S]*?allow read,\s*delete:\s*if\s*isAdmin\(\);/.test(firestoreRules),
+  'Click tracking allows public logging and restricts reads/management to verified admins'
+);
+
+// Rule Invariant 3.9: Default Deny Fallback
 assert(
   /match\s+\/\{document=\*\*\}\s*\{[\s\S]*?allow read,\s*write:\s*if\s*false;/.test(firestoreRules),
   'Catch-all default-deny rule is active for all undefined Firestore collections'

@@ -18,7 +18,8 @@ import type {
   AdminLead, 
   SiteContent, 
   SettingsData,
-  ThemeSettings 
+  ThemeSettings,
+  ClickRecord
 } from '../types';
 
 /**
@@ -35,7 +36,8 @@ export const COLLECTIONS = {
   LEADS: 'leads_and_bookings',
   SITE_CONTENT: 'site_content',
   SETTINGS: 'portal_settings',
-  ADMINS: 'admins'
+  ADMINS: 'admins',
+  CLICKS: 'clicks'
 } as const;
 
 /**
@@ -323,4 +325,36 @@ export async function saveFirestoreTheme(theme: ThemeSettings, userEmail?: strin
     updatedBy: userEmail || auth.currentUser?.email || 'admin'
   });
 }
+
+/**
+ * ============================================================================
+ * Click Tracking Service (Public record write, Admin analysis read)
+ * ============================================================================
+ */
+export async function logClickToFirestore(click: Omit<ClickRecord, 'id'>): Promise<string> {
+  const clickId = `clk_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+  try {
+    const docRef = doc(db, COLLECTIONS.CLICKS, clickId);
+    await setDoc(docRef, {
+      ...click,
+      timestamp_ms: click.timestamp_ms || Date.now(),
+      createdAt: serverTimestamp()
+    });
+    return clickId;
+  } catch (error) {
+    console.warn('Failed to record click in Firestore, cached locally:', error);
+    return clickId;
+  }
+}
+
+export async function getFirestoreClicks(): Promise<ClickRecord[]> {
+  try {
+    const snapshot = await getDocs(collection(db, COLLECTIONS.CLICKS));
+    return snapshot.docs.map(d => ({ id: d.id, ...d.data() } as ClickRecord));
+  } catch (error) {
+    console.warn('Firestore clicks load notice (admin authorization or offline):', error);
+    return [];
+  }
+}
+
 

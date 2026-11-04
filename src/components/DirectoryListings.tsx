@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import type { ListingItem } from '../types';
+import type { ListingItem, ListingType } from '../types';
 import { usePortalContext } from '../context/PortalContext';
+import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
+import { trackClickEvent } from '../services/analyticsService';
 
 interface DirectoryListingsProps {
   onSelectListing: (listing: ListingItem) => void;
@@ -12,6 +14,38 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const PAGE_SIZE = 6;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  const getListingType = (listing: ListingItem): ListingType => {
+    return listing.category === 'Taxi / Cab Services' ? 'cab' : 'stay';
+  };
+
+  const handleCallClick = (listing: ListingItem) => {
+    trackClickEvent({
+      listing_id: listing.id,
+      listing_name: listing.name,
+      listing_type: getListingType(listing),
+      event_type: 'call_click'
+    });
+  };
+
+  const handleWhatsAppClick = (listing: ListingItem) => {
+    trackClickEvent({
+      listing_id: listing.id,
+      listing_name: listing.name,
+      listing_type: getListingType(listing),
+      event_type: 'whatsapp_click'
+    });
+  };
+
+  const handleBookClick = (listing: ListingItem) => {
+    trackClickEvent({
+      listing_id: listing.id,
+      listing_name: listing.name,
+      listing_type: getListingType(listing),
+      event_type: 'book_click'
+    });
+    onSelectListing(listing);
+  };
 
   // Reset pagination when search or category filter changes
   React.useEffect(() => {
@@ -141,19 +175,83 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
                   <p style={{ fontSize: '0.8125rem', color: 'var(--charcoal-600)', lineHeight: '1.5', margin: '0.6rem 0 1rem 0', flexGrow: 1 }}>
                     {listing.description.length > 110 ? `${listing.description.substring(0, 110)}...` : listing.description}
                   </p>
-                  <div className="stay-card-footer" style={{ marginTop: 'auto', paddingTop: '0.75rem', borderTop: '1px solid #F1F5F9' }}>
-                    <div className="stay-price-box">
-                      <span className="price-label">Tariff / Fee</span>
-                      <span className="price-value" style={{ fontSize: '1.05rem' }}>{listing.price}</span>
+                  <div className="stay-card-footer" style={{ marginTop: 'auto', paddingTop: '0.75rem', borderTop: '1px solid #F1F5F9', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div className="stay-price-box">
+                        <span className="price-label">Tariff / Fee</span>
+                        <span className="price-value" style={{ fontSize: '1.05rem' }}>{listing.price}</span>
+                      </div>
+                      <button 
+                        className="btn-stay-details"
+                        onClick={() => handleBookClick(listing)}
+                        aria-label={`Book or enquire about ${listing.name}`}
+                        style={{ padding: '0.55rem 0.95rem' }}
+                      >
+                        <span>Book / Enquire</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                      </button>
                     </div>
-                    <button 
-                      className="btn-stay-details"
-                      onClick={() => onSelectListing(listing)}
-                      aria-label={`View Details for ${listing.name}`}
-                    >
-                      <span>View & Enquire</span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                    </button>
+
+                    {/* Quick Call & WhatsApp Action Buttons */}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed #E2E8F0' }}>
+                      <a
+                        href={buildTelLink(listing.phone || listing.contactNumber)}
+                        onClick={() => handleCallClick(listing)}
+                        className="btn-listing-action btn-listing-call"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '0.35rem',
+                          padding: '0.45rem 0.6rem',
+                          borderRadius: 'var(--radius-sm)',
+                          fontSize: '0.8125rem',
+                          fontWeight: 700,
+                          backgroundColor: '#EFF6FF',
+                          color: '#1D4ED8',
+                          border: '1px solid #BFDBFE',
+                          textDecoration: 'none',
+                          transition: 'all 0.2s',
+                          cursor: 'pointer'
+                        }}
+                        title={`Call ${listing.name}`}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                        </svg>
+                        <span>Call</span>
+                      </a>
+
+                      <a
+                        href={buildWhatsAppLink(listing.whatsappNumber || listing.phone || listing.contactNumber, listing.name)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => handleWhatsAppClick(listing)}
+                        className="btn-listing-action btn-listing-whatsapp"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '0.35rem',
+                          padding: '0.45rem 0.6rem',
+                          borderRadius: 'var(--radius-sm)',
+                          fontSize: '0.8125rem',
+                          fontWeight: 700,
+                          backgroundColor: '#F0FDF4',
+                          color: '#15803D',
+                          border: '1px solid #BBF7D0',
+                          textDecoration: 'none',
+                          transition: 'all 0.2s',
+                          cursor: 'pointer'
+                        }}
+                        title={`WhatsApp message for ${listing.name}`}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                        </svg>
+                        <span>WhatsApp</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
               </article>
