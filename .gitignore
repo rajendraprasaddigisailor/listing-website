@@ -11,6 +11,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.next
+out
 *.local
 
 # Firebase Service Account Credentials & Private Keys (NEVER COMMIT)
