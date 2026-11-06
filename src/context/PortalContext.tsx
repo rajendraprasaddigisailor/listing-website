@@ -332,7 +332,28 @@ const INITIAL_SETTINGS: SettingsData = {
   maintenanceMode: false
 };
 
-const STORAGE_KEY = 'tiruvannamalai_portal_state_v3';
+const STORAGE_KEY = 'tiruvannamalai_portal_state_v4';
+
+const normalizeListings = (items: ListingItem[]): ListingItem[] => {
+  return items.map(item => ({
+    ...item,
+    slug: item.slug || slugify(item.name)
+  }));
+};
+
+const normalizeStays = (items: StayItem[]): StayItem[] => {
+  return items.map(item => ({
+    ...item,
+    slug: item.slug || slugify(item.name)
+  }));
+};
+
+const normalizeCabs = (items: CabRoute[]): CabRoute[] => {
+  return items.map(item => ({
+    ...item,
+    slug: item.slug || slugify(item.title)
+  }));
+};
 
 interface PortalContextType {
   listings: ListingItem[];
@@ -422,9 +443,9 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Read localStorage cache and trigger Firestore refresh inside useEffect AFTER mount
   useEffect(() => {
-    // 1. Clean up legacy v1 and v2 localStorage keys from earlier Vite versions
+    // 1. Clean up legacy v1, v2 and v3 localStorage keys from earlier versions
     try {
-      ['tiruvannamalai_portal_state_v1', 'tiruvannamalai_portal_state_v2'].forEach(prefix => {
+      ['tiruvannamalai_portal_state_v1', 'tiruvannamalai_portal_state_v2', 'tiruvannamalai_portal_state_v3'].forEach(prefix => {
         ['listings', 'stays', 'cabs', 'events', 'lingams', 'leads', 'images', 'siteContent', 'settings', 'last_sync'].forEach(subKey => {
           localStorage.removeItem(`${prefix}_${subKey}`);
         });
@@ -433,7 +454,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // Ignore cleanup error
     }
 
-    // 2. Read v3 cached data from localStorage if present
+    // 2. Read v4 cached data from localStorage if present
     let cachedLastSync: number | null = null;
     try {
       const savedSync = localStorage.getItem(`${STORAGE_KEY}_last_sync`);
@@ -443,13 +464,13 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
 
       const savedListings = localStorage.getItem(`${STORAGE_KEY}_listings`);
-      if (savedListings) setListings(JSON.parse(savedListings));
+      if (savedListings) setListings(normalizeListings(JSON.parse(savedListings)));
 
       const savedStays = localStorage.getItem(`${STORAGE_KEY}_stays`);
-      if (savedStays) setStays(JSON.parse(savedStays));
+      if (savedStays) setStays(normalizeStays(JSON.parse(savedStays)));
 
       const savedCabs = localStorage.getItem(`${STORAGE_KEY}_cabs`);
-      if (savedCabs) setCabs(JSON.parse(savedCabs));
+      if (savedCabs) setCabs(normalizeCabs(JSON.parse(savedCabs)));
 
       const savedEvents = localStorage.getItem(`${STORAGE_KEY}_events`);
       if (savedEvents) setEvents(JSON.parse(savedEvents));
@@ -597,13 +618,13 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ]);
 
       if (fListings.status === 'fulfilled' && fListings.value && fListings.value.length > 0) {
-        setListings(fListings.value);
+        setListings(normalizeListings(fListings.value));
       }
       if (fStays.status === 'fulfilled' && fStays.value && fStays.value.length > 0) {
-        setStays(fStays.value);
+        setStays(normalizeStays(fStays.value));
       }
       if (fCabs.status === 'fulfilled' && fCabs.value && fCabs.value.length > 0) {
-        setCabs(fCabs.value);
+        setCabs(normalizeCabs(fCabs.value));
       }
       if (fEvents.status === 'fulfilled' && fEvents.value && fEvents.value.length > 0) {
         setEvents(fEvents.value);

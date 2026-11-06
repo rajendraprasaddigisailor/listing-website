@@ -7,7 +7,6 @@ import { Footer } from './Footer';
 import { DockNavigation } from './DockNavigation';
 import { Modals } from './Modals';
 import { Toast } from './Toast';
-import { ExpandableListingCard } from './ExpandableListingCard';
 import { buildTelLink, buildWhatsAppLink, formatPhoneDisplay } from '../utils/phoneUtils';
 import { trackClickEvent, trackPageView } from '../services/analyticsService';
 import { cleanLegacyHash } from '../utils/navigation';
@@ -549,30 +548,92 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                 </p>
               </div>
 
-              <div className="stays-grid">
-                {relatedListings.map((related) => (
-                  <ExpandableListingCard
-                    key={related.id}
-                    sectionId="related-listings"
-                    listing={{
-                      id: related.id,
-                      slug: related.slug,
-                      name: related.name,
-                      type: related.type,
-                      category: related.category,
-                      locality: related.locality,
-                      distance: related.locality,
-                      price: related.price,
-                      image: related.image,
-                      verified: related.verified,
-                      amenities: related.amenities,
-                      description: related.description,
-                      phone: related.phone,
-                      whatsappNumber: related.whatsappNumber,
-                      detailsLabel: 'View Details',
-                    }}
-                  />
-                ))}
+              <div 
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                  gap: '1.5rem'
+                }}
+              >
+                {relatedListings.map((related) => {
+                  const relatedHref = related.type === 'cab' 
+                    ? `/travels/${related.slug}/` 
+                    : `/hotels/${related.slug}/`;
+
+                  return (
+                    <article
+                      key={related.id}
+                      className="stay-card"
+                      style={{
+                        backgroundColor: '#FFFFFF',
+                        borderRadius: 'var(--radius-lg, 12px)',
+                        overflow: 'hidden',
+                        border: '1px solid #E2E8F0',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.04)',
+                        display: 'flex',
+                        flexDirection: 'column'
+                      }}
+                    >
+                      <Link href={relatedHref} style={{ textDecoration: 'none', color: 'inherit' }}>
+                        <div style={{ height: '180px', position: 'relative', backgroundColor: '#F1F5F9' }}>
+                          <img
+                            src={related.image}
+                            alt={related.name}
+                            loading="lazy"
+                            decoding="async"
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          />
+                          <span className="stay-category-badge">{related.category}</span>
+                        </div>
+                      </Link>
+
+                      <div style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+                        <div className="stay-locality" style={{ marginBottom: '0.35rem' }}>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                          </svg>
+                          {related.locality}
+                        </div>
+
+                        <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0 0 0.5rem 0', color: '#0F172A' }}>
+                          <Link href={relatedHref} style={{ textDecoration: 'none', color: '#0F172A' }}>
+                            {related.name}
+                          </Link>
+                        </h3>
+
+                        <p style={{ color: '#64748B', fontSize: '0.8125rem', lineHeight: 1.5, margin: '0 0 1rem 0', flexGrow: 1 }}>
+                          {related.description.length > 90 ? `${related.description.substring(0, 90)}...` : related.description}
+                        </p>
+
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: '0.75rem', borderTop: '1px solid #F1F5F9' }}>
+                          <div className="stay-price-box">
+                            <span className="price-label">Tariff</span>
+                            <span className="price-value" style={{ fontSize: '1.05rem' }}>{related.price}</span>
+                          </div>
+
+                          <Link
+                            href={relatedHref}
+                            className="btn-stay-details"
+                            style={{
+                              padding: '0.5rem 0.95rem',
+                              textDecoration: 'none',
+                              fontSize: '0.8125rem',
+                              fontWeight: 700,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.35rem'
+                            }}
+                          >
+                            <span>View Details</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                          </Link>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             </div>
           </section>

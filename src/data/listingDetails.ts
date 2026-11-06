@@ -1,6 +1,7 @@
 import { STAYS_DATA, CAB_ROUTES } from './portalData';
 import { STAY_HUBS, CAB_HUBS, HubConfig } from './hubConfig';
 import type { StayItem, CabRoute, ListingItem } from '../types';
+import { slugify } from '../utils/slugUtils';
 
 export interface ListingDetail {
   id: string;
@@ -135,18 +136,20 @@ const STATIC_DIRECTORY_CABS: ListingItem[] = [
   }
 ];
 
-function sanitizeListingSlug(slug: string, fallbackType: 'stay' | 'cab'): string {
-  if (ALL_HUB_SLUGS.has(slug)) {
-    return `${slug}-${fallbackType}`;
+function sanitizeListingSlug(slug: string | undefined, fallbackName: string, fallbackType: 'stay' | 'cab'): string {
+  let s = (slug && slug !== 'undefined' && slug.trim() !== '') ? slug.trim() : slugify(fallbackName);
+  if (!s) s = fallbackType;
+  if (ALL_HUB_SLUGS.has(s)) {
+    return `${s}-${fallbackType}`;
   }
-  return slug;
+  return s;
 }
 
 /**
  * Normalizes StayItem into unified ListingDetail
  */
 export function normalizeStayItemToDetail(stay: StayItem): ListingDetail {
-  const safeSlug = sanitizeListingSlug(stay.slug, 'stay');
+  const safeSlug = sanitizeListingSlug(stay.slug, stay.name, 'stay');
   return {
     id: stay.id,
     slug: safeSlug,
@@ -172,7 +175,7 @@ export function normalizeStayItemToDetail(stay: StayItem): ListingDetail {
  * Normalizes CabRoute into unified ListingDetail
  */
 export function normalizeCabRouteToDetail(cab: CabRoute): ListingDetail {
-  const safeSlug = sanitizeListingSlug(cab.slug, 'cab');
+  const safeSlug = sanitizeListingSlug(cab.slug, cab.title, 'cab');
   return {
     id: cab.id,
     slug: safeSlug,
@@ -199,7 +202,7 @@ export function normalizeCabRouteToDetail(cab: CabRoute): ListingDetail {
 export function normalizeListingItemToDetail(item: ListingItem): ListingDetail {
   const isCab = item.category === 'Taxi / Cab Services';
   const type = isCab ? 'cab' : 'stay';
-  const safeSlug = sanitizeListingSlug(item.slug, type);
+  const safeSlug = sanitizeListingSlug(item.slug, item.name, type);
   return {
     id: item.id,
     slug: safeSlug,
@@ -257,8 +260,9 @@ export async function getAllHotelDetails(): Promise<ListingDetail[]> {
     ]);
 
     for (const fs of fStays) {
-      if (fs.slug) {
-        const detail = normalizeStayItemToDetail(fs);
+      const slug = fs.slug || slugify(fs.name);
+      if (slug) {
+        const detail = normalizeStayItemToDetail({ ...fs, slug });
         const idx = items.findIndex(i => i.slug === detail.slug || i.id === detail.id);
         if (idx >= 0) {
           items[idx] = detail;
@@ -270,8 +274,9 @@ export async function getAllHotelDetails(): Promise<ListingDetail[]> {
     }
 
     for (const fl of fListings) {
-      if (fl.slug && ['Hotels', 'Lodges', 'Homestays'].includes(fl.category)) {
-        const detail = normalizeListingItemToDetail(fl);
+      const slug = fl.slug || slugify(fl.name);
+      if (slug && ['Hotels', 'Lodges', 'Homestays'].includes(fl.category)) {
+        const detail = normalizeListingItemToDetail({ ...fl, slug });
         const idx = items.findIndex(i => i.slug === detail.slug || i.id === detail.id);
         if (idx >= 0) {
           items[idx] = detail;
@@ -300,6 +305,7 @@ export async function getActiveHotelDetails(): Promise<ListingDetail[]> {
  * Retrieves a single hotel by slug
  */
 export async function getHotelBySlug(slug: string): Promise<ListingDetail | null> {
+  if (!slug || slug === 'undefined') return null;
   const all = await getAllHotelDetails();
   return all.find(item => item.slug === slug) || null;
 }
@@ -338,8 +344,9 @@ export async function getAllTravelDetails(): Promise<ListingDetail[]> {
     ]);
 
     for (const fc of fCabs) {
-      if (fc.slug) {
-        const detail = normalizeCabRouteToDetail(fc);
+      const slug = fc.slug || slugify(fc.title);
+      if (slug) {
+        const detail = normalizeCabRouteToDetail({ ...fc, slug });
         const idx = items.findIndex(i => i.slug === detail.slug || i.id === detail.id);
         if (idx >= 0) {
           items[idx] = detail;
@@ -351,8 +358,9 @@ export async function getAllTravelDetails(): Promise<ListingDetail[]> {
     }
 
     for (const fl of fListings) {
-      if (fl.slug && fl.category === 'Taxi / Cab Services') {
-        const detail = normalizeListingItemToDetail(fl);
+      const slug = fl.slug || slugify(fl.name);
+      if (slug && fl.category === 'Taxi / Cab Services') {
+        const detail = normalizeListingItemToDetail({ ...fl, slug });
         const idx = items.findIndex(i => i.slug === detail.slug || i.id === detail.id);
         if (idx >= 0) {
           items[idx] = detail;
@@ -381,6 +389,7 @@ export async function getActiveTravelDetails(): Promise<ListingDetail[]> {
  * Retrieves a single travel listing by slug
  */
 export async function getTravelBySlug(slug: string): Promise<ListingDetail | null> {
+  if (!slug || slug === 'undefined') return null;
   const all = await getAllTravelDetails();
   return all.find(item => item.slug === slug) || null;
 }

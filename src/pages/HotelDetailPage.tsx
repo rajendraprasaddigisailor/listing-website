@@ -16,7 +16,7 @@ export const HotelDetailPage: React.FC = () => {
 
   useEffect(() => {
     let isMounted = true;
-    if (!slug) {
+    if (!slug || slug === 'undefined') {
       setHotel(null);
       return;
     }

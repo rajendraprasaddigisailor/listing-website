@@ -16,7 +16,7 @@ export const TravelDetailPage: React.FC = () => {
 
   useEffect(() => {
     let isMounted = true;
-    if (!slug) {
+    if (!slug || slug === 'undefined') {
       setTravel(null);
       return;
     }
