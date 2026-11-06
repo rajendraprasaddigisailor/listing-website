@@ -12,7 +12,7 @@ export const NotFoundPage: React.FC = () => {
         justifyContent: 'center',
         padding: '2rem',
         textAlign: 'center',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: '#ffffff',
       }}
     >
       <Link href="/" aria-label="TVM Yatri home" style={{ display: 'inline-block', marginBottom: '1.5rem' }}>

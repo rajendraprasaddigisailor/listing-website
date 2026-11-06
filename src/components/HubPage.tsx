@@ -121,7 +121,7 @@ export const HubPage: React.FC<HubPageProps> = ({
 
       <main style={{ minHeight: '80vh', paddingBottom: '5rem' }}>
         {/* Breadcrumb Bar */}
-        <div style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', padding: '0.85rem 0' }}>
+        <div style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #E5E7EB', padding: '0.85rem 0' }}>
           <div className="container" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: '#64748B' }}>
             <Link href="/" style={{ color: '#64748B', textDecoration: 'none' }}>Home</Link>
             <span>/</span>
@@ -430,9 +430,10 @@ export const HubPage: React.FC<HubPageProps> = ({
                               style={{
                                 fontSize: '0.75rem',
                                 padding: '0.2rem 0.5rem',
-                                backgroundColor: '#F1F5F9',
+                                backgroundColor: '#F3F4F6',
                                 color: '#475569',
                                 borderRadius: '4px',
+                                border: '1px solid #E5E7EB',
                               }}
                             >
                               {amenity}
@@ -447,7 +448,7 @@ export const HubPage: React.FC<HubPageProps> = ({
                         style={{
                           marginTop: 'auto',
                           paddingTop: '0.85rem',
-                          borderTop: '1px solid #F1F5F9',
+                          borderTop: '1px solid #E5E7EB',
                           display: 'flex',
                           flexDirection: 'column',
                           gap: '0.75rem',
@@ -595,7 +596,7 @@ export const HubPage: React.FC<HubPageProps> = ({
         </section>
 
         {/* 4. FAQ Accordion Section */}
-        <section style={{ padding: '3.5rem 0', backgroundColor: '#F8FAFC', borderTop: '1px solid #E2E8F0' }}>
+        <section style={{ padding: '3.5rem 0', backgroundColor: '#ffffff', borderTop: '1px solid #E5E7EB' }}>
           <div className="container" style={{ maxWidth: '840px' }}>
             <div className="section-header" style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
               <span className="section-tag">
@@ -621,9 +622,9 @@ export const HubPage: React.FC<HubPageProps> = ({
                     style={{
                       backgroundColor: '#FFFFFF',
                       borderRadius: 'var(--radius-md, 8px)',
-                      border: '1px solid #E2E8F0',
+                      border: '1px solid #E5E7EB',
                       overflow: 'hidden',
-                      boxShadow: '0 2px 6px rgba(0,0,0,0.02)',
+                      boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
                     }}
                   >
                     <button
@@ -671,7 +672,7 @@ export const HubPage: React.FC<HubPageProps> = ({
                           color: '#475569',
                           lineHeight: 1.65,
                           fontSize: '0.925rem',
-                          borderTop: '1px solid #F1F5F9',
+                          borderTop: '1px solid #E5E7EB',
                         }}
                       >
                         <p style={{ marginTop: '0.75rem' }}>{faq.answer}</p>
@@ -686,7 +687,7 @@ export const HubPage: React.FC<HubPageProps> = ({
 
         {/* 5. Related Hubs Navigation */}
         {relatedHubs.length > 0 && (
-          <section style={{ padding: '3.5rem 0', backgroundColor: '#FFFFFF', borderTop: '1px solid #E2E8F0' }}>
+          <section style={{ padding: '3.5rem 0', backgroundColor: '#FFFFFF', borderTop: '1px solid #E5E7EB' }}>
             <div className="container">
               <div className="section-header" style={{ marginBottom: '2rem' }}>
                 <span className="section-tag">
@@ -720,8 +721,9 @@ export const HubPage: React.FC<HubPageProps> = ({
                         display: 'flex',
                         flexDirection: 'column',
                         padding: '1.35rem',
-                        backgroundColor: '#F8FAFC',
-                        border: '1px solid #E2E8F0',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #E5E7EB',
+                        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
                         borderRadius: 'var(--radius-md, 10px)',
                         textDecoration: 'none',
                         color: 'inherit',

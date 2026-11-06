@@ -9,13 +9,13 @@
    ========================================================================== */
 
 .girivalam-calendar-page {
-  background-color: #FDFBF7;
+  background-color: #ffffff;
   color: #1C1917;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   position: relative;
   overflow: hidden;
-  border-top: 1px solid #EFE6D5;
-  border-bottom: 1px solid #EFE6D5;
+  border-top: 1px solid #E5E7EB;
+  border-bottom: 1px solid #E5E7EB;
 }
 
 /* ==========================================================================
@@ -147,7 +147,7 @@
   justify-content: space-between;
   margin-bottom: 1.5rem;
   padding-bottom: 0.85rem;
-  border-bottom: 2px solid #EFE6D5;
+  border-bottom: 2px solid #E5E7EB;
   flex-wrap: wrap;
   gap: 0.75rem;
 }
@@ -190,7 +190,7 @@
   border-radius: 9999px;
   font-size: 0.8125rem;
   font-weight: 600;
-  border: 1px solid #EFE6D5;
+  border: 1px solid #E5E7EB;
   background: #FFFFFF;
   color: #78716C;
   cursor: pointer;
@@ -198,8 +198,8 @@
 }
 
 .daily-filter-btn:hover {
-  background: #FAF7F2;
-  border-color: #D6C7B2;
+  background: #ffffff;
+  border-color: #D1D5DB;
   color: #1C1917;
 }
 
@@ -225,8 +225,8 @@
   font-weight: 600;
   padding: 0.25rem 0.65rem;
   border-radius: 6px;
-  border: 1px solid #EFE6D5;
-  background: #FAF7F2;
+  border: 1px solid #E5E7EB;
+  background: #ffffff;
   color: #780016;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -240,7 +240,7 @@
 
 .daily-empty-state {
   background: #FFFFFF;
-  border: 1px dashed #D6C7B2;
+  border: 1px dashed #D1D5DB;
   border-radius: 12px;
   padding: 2.5rem 1.5rem;
   text-align: center;
@@ -264,13 +264,13 @@
 /* Individual Daily Entry Card */
 .daily-entry-card {
   background: #FFFFFF;
-  border: 1px solid #EFE6D5;
+  border: 1px solid #E5E7EB;
   border-radius: 12px;
   padding: 1.35rem 1.5rem;
   display: flex;
   align-items: flex-start;
   gap: 1.35rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   transition: all 0.2s ease;
   position: relative;
   cursor: pointer;
@@ -278,7 +278,7 @@
 }
 
 .daily-entry-card:hover {
-  border-color: #D6C7B2;
+  border-color: #D1D5DB;
   box-shadow: 0 4px 12px rgba(120, 0, 22, 0.06);
   transform: translateY(-1px);
 }
@@ -304,14 +304,14 @@
 
 .daily-entry-card.is-selected {
   border-color: #780016;
-  background-color: #FFFDF9;
+  background-color: #ffffff;
   box-shadow: 0 0 0 2px rgba(120, 0, 22, 0.2), 0 4px 16px rgba(120, 0, 22, 0.08);
 }
 
 /* Featured Pournami Highlight Card */
 .daily-entry-card.is-pournami {
   border: 2px solid #780016;
-  background: #FFFEFA;
+  background: #ffffff;
   box-shadow: 0 6px 20px rgba(120, 0, 22, 0.09);
   position: relative;
 }
@@ -333,8 +333,8 @@
   min-width: 72px;
   height: 76px;
   border-radius: 10px;
-  background: #FAF7F2;
-  border: 1px solid #EFE6D5;
+  background: #ffffff;
+  border: 1px solid #E5E7EB;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -483,7 +483,7 @@
 .daily-card-action-bar {
   margin-top: 0.85rem;
   padding-top: 0.75rem;
-  border-top: 1px dashed #EFE6D5;
+  border-top: 1px dashed #E5E7EB;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -537,10 +537,10 @@
 /* Monthly Calendar Card */
 .monthly-calendar-card {
   background: #FFFFFF;
-  border: 1px solid #EFE6D5;
+  border: 1px solid #E5E7EB;
   border-radius: 14px;
   padding: 1.5rem;
-  box-shadow: 0 4px 16px rgba(120, 0, 22, 0.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 /* Header & Month Switcher */
@@ -550,7 +550,7 @@
   justify-content: space-between;
   margin-bottom: 1.25rem;
   padding-bottom: 0.85rem;
-  border-bottom: 1px solid #EFE6D5;
+  border-bottom: 1px solid #E5E7EB;
 }
 
 .cal-month-title {
@@ -566,8 +566,8 @@
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  border: 1px solid #EFE6D5;
-  background: #FAF7F2;
+  border: 1px solid #E5E7EB;
+  background: #ffffff;
   color: #780016;
   display: flex;
   align-items: center;
@@ -599,7 +599,7 @@
   text-transform: uppercase;
   color: #780016;
   padding: 0.4rem 0;
-  background: #FAF4EB;
+  background: #F3F4F6;
   border-radius: 4px;
 }
 
@@ -623,7 +623,7 @@
   justify-content: center;
   border-radius: 8px;
   background: #FFFFFF;
-  border: 1px solid #F5EFE6;
+  border: 1px solid #E5E7EB;
   color: #292524;
   font-family: inherit;
   font-size: 0.875rem;
@@ -643,8 +643,8 @@
 }
 
 .cal-day-cell:not(.empty):hover {
-  background-color: #FAF4EB;
-  border-color: #D6C7B2;
+  background-color: #F3F4F6;
+  border-color: #D1D5DB;
 }
 
 /* Today Cell */
@@ -701,7 +701,7 @@
   gap: 1.25rem;
   margin-top: 1.25rem;
   padding-top: 1rem;
-  border-top: 1px solid #EFE6D5;
+  border-top: 1px solid #E5E7EB;
   font-size: 0.75rem;
   color: #78716C;
   font-weight: 600;
@@ -731,10 +731,10 @@
 /* Month Verified Pournami Summary Card */
 .month-summary-card {
   background: #FFFFFF;
-  border: 1px solid #EFE6D5;
+  border: 1px solid #E5E7EB;
   border-radius: 12px;
   padding: 1.25rem;
-  box-shadow: 0 2px 8px rgba(120, 0, 22, 0.04);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 .month-summary-header {
@@ -756,8 +756,8 @@
 }
 
 .summary-event-item {
-  background: #FFFDF9;
-  border: 1px solid #F5EFE6;
+  background: #ffffff;
+  border: 1px solid #E5E7EB;
   border-radius: 8px;
   padding: 0.75rem 0.85rem;
   margin-bottom: 0.65rem;
@@ -783,10 +783,10 @@
 /* Essential Pilgrim Guidelines Card */
 .pilgrim-etiquette-card {
   background: #FFFFFF;
-  border: 1px solid #EFE6D5;
+  border: 1px solid #E5E7EB;
   border-radius: 12px;
   padding: 1.25rem;
-  box-shadow: 0 2px 8px rgba(120, 0, 22, 0.04);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 .pilgrim-etiquette-card h4 {
@@ -819,7 +819,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #FAF4EB;
+  background: #F3F4F6;
   color: #780016;
   font-weight: 700;
   font-size: 0.72rem;
@@ -1057,8 +1057,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #E2E8F0;
-  background: #FAF7F2;
+  border-bottom: 1px solid #E5E7EB;
+  background: #ffffff;
 }
 
 .calendar-modal-title {
@@ -1132,14 +1132,14 @@
   justify-content: flex-end;
   gap: 0.75rem;
   padding: 1rem 1.5rem;
-  background: #FAF7F2;
-  border-top: 1px solid #E2E8F0;
+  background: #ffffff;
+  border-top: 1px solid #E5E7EB;
 }
 
 .btn-cal-modal-cancel {
   padding: 0.55rem 1rem;
   border-radius: 8px;
-  border: 1px solid #CBD5E1;
+  border: 1px solid #E5E7EB;
   background: #FFFFFF;
   color: #475569;
   font-weight: 600;
@@ -1148,7 +1148,7 @@
 }
 
 .btn-cal-modal-cancel:hover {
-  background: #F1F5F9;
+  background: #F3F4F6;
 }
 
 .btn-cal-modal-save {

@@ -59,7 +59,7 @@
 /* Modal Header (Fixed at top) */
 .pournami-modal-header {
   padding: 1.5rem 1.75rem 1.15rem;
-  border-bottom: 1px solid var(--charcoal-100, #F1F5F9);
+  border-bottom: 1px solid var(--charcoal-200, #E5E7EB);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -119,8 +119,8 @@
 
 /* Neat Top-Right Close Button */
 .pournami-modal-close-btn {
-  background: var(--charcoal-100, #F1F5F9);
-  border: 1px solid var(--charcoal-200, #E2E8F0);
+  background: var(--charcoal-100, #F3F4F6);
+  border: 1px solid var(--charcoal-200, #E5E7EB);
   width: 38px;
   height: 38px;
   border-radius: 50%;
@@ -329,7 +329,7 @@ select.pournami-field-control {
 /* Modal Sticky Footer */
 .pournami-modal-footer {
   padding: 1.15rem 1.75rem 1.35rem;
-  border-top: 1px solid var(--charcoal-100, #F1F5F9);
+  border-top: 1px solid var(--charcoal-200, #E5E7EB);
   background: #ffffff;
   flex-shrink: 0;
   display: flex;

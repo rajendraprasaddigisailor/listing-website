@@ -715,7 +715,7 @@ export const GirivalamCalendar: React.FC<GirivalamCalendarProps> = ({
                   </div>
                 </div>
 
-                <div style={{ marginTop: '1.15rem', paddingTop: '0.85rem', borderTop: '1px solid #EFE6D5' }}>
+                <div style={{ marginTop: '1.15rem', paddingTop: '0.85rem', borderTop: '1px solid #E5E7EB' }}>
                   <button
                     type="button"
                     className="btn-card-pournami"

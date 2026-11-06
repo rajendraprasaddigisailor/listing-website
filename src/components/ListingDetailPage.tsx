@@ -113,7 +113,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
   };
 
   return (
-    <div className="detail-page-wrapper" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-main, #F8FAFC)' }}>
+    <div className="detail-page-wrapper" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-main, #ffffff)' }}>
       {/* 1. Top Header */}
       <Header onOpenPournamiModal={() => setIsPournamiOpen(true)} />
 
@@ -124,7 +124,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
           aria-label="Breadcrumb" 
           style={{ 
             backgroundColor: '#FFFFFF', 
-            borderBottom: '1px solid #E2E8F0', 
+            borderBottom: '1px solid #E5E7EB', 
             padding: '0.85rem 0' 
           }}
         >
@@ -191,7 +191,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                 }}
               >
                 {/* Hero Media Column */}
-                <div style={{ position: 'relative', minHeight: '340px', maxHeight: '480px', backgroundColor: '#F1F5F9' }}>
+                <div style={{ position: 'relative', minHeight: '340px', maxHeight: '480px', backgroundColor: '#F3F4F6' }}>
                   <img
                     src={listing.image}
                     alt={listing.name}
@@ -264,8 +264,9 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                   {/* Tariff Card */}
                   <div 
                     style={{
-                      backgroundColor: '#F8FAFC',
-                      border: '1px solid #E2E8F0',
+                      backgroundColor: '#ffffff',
+                      border: '1px solid #E5E7EB',
+                      boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
                       borderRadius: '12px',
                       padding: '1rem 1.25rem',
                       display: 'flex',
@@ -445,7 +446,8 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                             alignItems: 'center',
                             gap: '0.35rem',
                             padding: '0.45rem 0.85rem',
-                            backgroundColor: '#F1F5F9',
+                            backgroundColor: '#F3F4F6',
+                            border: '1px solid #E5E7EB',
                             color: '#334155',
                             borderRadius: '8px',
                             fontSize: '0.875rem',
@@ -468,7 +470,8 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                 style={{
                   backgroundColor: '#FFFFFF',
                   borderRadius: 'var(--radius-lg, 16px)',
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid #E5E7EB',
+                  boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
                   padding: '2rem',
                   display: 'flex',
                   flexDirection: 'column'
@@ -491,8 +494,9 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         padding: '0.85rem 1rem',
-                        backgroundColor: '#F8FAFC',
-                        border: '1px solid #E2E8F0',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #E5E7EB',
+                        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
                         borderRadius: '10px',
                         textDecoration: 'none',
                         color: '#0F172A',
@@ -510,7 +514,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                 </div>
 
                 {/* Back to Hub / Category button */}
-                <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid #F1F5F9' }}>
+                <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px solid #E5E7EB' }}>
                   <Link
                     href={parentHubHref}
                     style={{
@@ -568,14 +572,14 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                         backgroundColor: '#FFFFFF',
                         borderRadius: 'var(--radius-lg, 12px)',
                         overflow: 'hidden',
-                        border: '1px solid #E2E8F0',
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.04)',
+                        border: '1px solid #E5E7EB',
+                        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
                         display: 'flex',
                         flexDirection: 'column'
                       }}
                     >
                       <Link href={relatedHref} style={{ textDecoration: 'none', color: 'inherit' }}>
-                        <div style={{ height: '180px', position: 'relative', backgroundColor: '#F1F5F9' }}>
+                        <div style={{ height: '180px', position: 'relative', backgroundColor: '#F3F4F6' }}>
                           <img
                             src={related.image}
                             alt={related.name}
@@ -605,7 +609,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                           {related.description.length > 90 ? `${related.description.substring(0, 90)}...` : related.description}
                         </p>
 
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: '0.75rem', borderTop: '1px solid #F1F5F9' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: '0.75rem', borderTop: '1px solid #E5E7EB' }}>
                           <div className="stay-price-box">
                             <span className="price-label">Tariff</span>
                             <span className="price-value" style={{ fontSize: '1.05rem' }}>{related.price}</span>

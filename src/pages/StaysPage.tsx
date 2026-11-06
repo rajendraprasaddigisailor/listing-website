@@ -30,7 +30,7 @@ export const StaysPage: React.FC = () => {
 
       <main style={{ minHeight: '80vh' }}>
         {/* Breadcrumb Bar */}
-        <div style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', padding: '0.85rem 0' }}>
+        <div style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #E5E7EB', padding: '0.85rem 0' }}>
           <div className="container" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: '#64748B' }}>
             <Link to="/" style={{ color: '#64748B', textDecoration: 'none' }}>Home</Link>
             <span>/</span>
@@ -72,8 +72,9 @@ export const StaysPage: React.FC = () => {
                     display: 'flex',
                     flexDirection: 'column',
                     padding: '1.25rem',
-                    backgroundColor: '#F8FAFC',
-                    border: '1px solid #E2E8F0',
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #E5E7EB',
+                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
                     borderRadius: 'var(--radius-md, 10px)',
                     textDecoration: 'none',
                     color: 'inherit',

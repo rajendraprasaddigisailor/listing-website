@@ -37,16 +37,24 @@
   --charcoal-700: #333B49;
   --charcoal-600: #4B5565;
   --charcoal-500: #64748B;
-  --charcoal-400: #94A3B8;
-  --charcoal-300: #CBD5E1;
-  --charcoal-200: #E2E8F0;
-  --charcoal-100: #F1F5F9;
+  --charcoal-400: #6B7280;
+  --charcoal-300: #D1D5DB;
+  --charcoal-200: #E5E7EB;
+  --charcoal-100: #F3F4F6;
 
-  /* Temple Warm Cream & Sandalwood */
-  --cream-50: #FCFAF6;
-  --cream-100: #F7F3E9;
-  --cream-200: #EDE5D2;
-  --cream-300: #DFD3BA;
+  /* Pure White Light Theme System */
+  --bg: #ffffff;
+  --bg-main: #ffffff;
+  --bg-alt: #ffffff;
+  --surface: #ffffff;
+  --section-bg: #ffffff;
+  --background: #ffffff;
+  --card-bg: #ffffff;
+  --border-light: #e5e7eb;
+  --cream-50: #ffffff;
+  --cream-100: #ffffff;
+  --cream-200: #E5E7EB;
+  --cream-300: #D1D5DB;
 
   /* Functional Accents */
   --emerald-500: #10B981;

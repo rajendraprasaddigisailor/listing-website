@@ -89,7 +89,7 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
 
         {/* Stays Grid */}
         {filteredStays.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '3rem 1rem', background: '#F8FAFC', borderRadius: 'var(--radius-lg)' }}>
+          <div style={{ textAlign: 'center', padding: '3rem 1rem', background: '#ffffff', border: '1px solid #E5E7EB', borderRadius: 'var(--radius-lg)', boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)' }}>
             <p style={{ color: 'var(--charcoal-600)', fontSize: '1rem', marginBottom: '1rem' }}>
               No stays matching this filter currently.
             </p>

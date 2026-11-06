@@ -8,13 +8,24 @@
   /* Active Theme Variables (Configured dynamically via Admin Theme Settings) */
   --color-primary: #173D32;
   --color-accent: #C59A42;
-  --color-background: #FBF6E9;
+  --color-background: #ffffff;
   --color-text: #14171E;
   --color-text-muted: #4B5565;
-  --color-surface: #FFFFFF;
-  --color-border: rgba(0, 0, 0, 0.09);
+  --color-surface: #ffffff;
+  --color-border: #E5E7EB;
   --color-primary-contrast: #FFFFFF;
   --color-accent-contrast: #FFFFFF;
+
+  /* Global Pure White Light-Theme Variables */
+  --bg: #ffffff;
+  --bg-main: #ffffff;
+  --bg-alt: #ffffff;
+  --surface: #ffffff;
+  --section-bg: #ffffff;
+  --background: #ffffff;
+  --card-bg: #ffffff;
+  --border-light: #e5e7eb;
+  --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.06);
 
   /* Saffron & Temple Ochre Palette */
   --saffron-50: #FFF7ED;
@@ -45,16 +56,16 @@
   --charcoal-700: #333B49;
   --charcoal-600: #4B5565;
   --charcoal-500: #64748B;
-  --charcoal-400: #94A3B8;
-  --charcoal-300: #CBD5E1;
-  --charcoal-200: #E2E8F0;
-  --charcoal-100: #F1F5F9;
+  --charcoal-400: #6B7280;
+  --charcoal-300: #D1D5DB;
+  --charcoal-200: #E5E7EB;
+  --charcoal-100: #F3F4F6;
 
-  /* Temple Warm Cream & Sandalwood */
-  --cream-50: #FCFAF6;
-  --cream-100: #F7F3E9;
-  --cream-200: #EDE5D2;
-  --cream-300: #DFD3BA;
+  /* Pure White Light Theme System (Replaced warm cream tints with pure white/neutral borders) */
+  --cream-50: #ffffff;
+  --cream-100: #ffffff;
+  --cream-200: #E5E7EB;
+  --cream-300: #D1D5DB;
 
   /* Functional Accents */
   --emerald-500: #10B981;
@@ -66,12 +77,12 @@
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Elevation Shadows (Restrained, natural elevation) */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
   --shadow-lg: 0 10px 20px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.03);
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.03);
-  --shadow-hover: 0 6px 16px -2px rgba(20, 23, 30, 0.08), 0 2px 4px -1px rgba(20, 23, 30, 0.03);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
 
   /* Border Radii (Architectural & Human-Crafted) */
   --radius-xs: 4px;
@@ -921,7 +932,9 @@ section[id],
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--cream-100);
+  background: #ffffff;
+  border: 1px solid var(--charcoal-200);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   border-radius: var(--radius-md);
   padding: 1rem 1.5rem;
   gap: 1.5rem;
@@ -1253,7 +1266,7 @@ section[id],
 }
 
 .route-card {
-  background: var(--cream-50);
+  background: #ffffff;
   border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--charcoal-200);
@@ -1684,7 +1697,9 @@ section[id],
    ========================================================================== */
 .ashta-lingam-section {
   padding: 5rem 0;
-  background-color: var(--cream-100);
+  background-color: #ffffff;
+  border-top: 1px solid var(--charcoal-200);
+  border-bottom: 1px solid var(--charcoal-200);
 }
 
 .zodiac-selector-container {
@@ -1739,8 +1754,9 @@ section[id],
 .zodiac-chip {
   padding: 0.45rem 0.5rem;
   border-radius: var(--radius-xs);
-  background: var(--cream-50);
+  background: #ffffff;
   border: 1px solid var(--charcoal-200);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--charcoal-700);
@@ -1910,8 +1926,9 @@ section[id],
    ========================================================================== */
 .annual-pass-section {
   padding: 5rem 0;
-  background-color: var(--cream-100);
+  background-color: #ffffff;
   border-top: 1px solid var(--charcoal-200);
+  border-bottom: 1px solid var(--charcoal-200);
 }
 
 .annual-pass-card {
@@ -1974,12 +1991,13 @@ section[id],
 }
 
 .annual-service-card {
-  background: var(--cream-50);
+  background: #ffffff;
   border: 1px solid var(--charcoal-200);
   border-radius: var(--radius-lg);
   padding: 1.75rem 1.5rem;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   transition: all var(--transition-normal);
 }
 
@@ -2103,8 +2121,9 @@ section[id],
 .trust-pillar-card {
   padding: 2.25rem 1.75rem;
   border-radius: var(--radius-lg);
-  background: var(--cream-50);
+  background: #ffffff;
   border: 1px solid var(--charcoal-200);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   transition: all var(--transition-normal);
   display: flex;
   flex-direction: column;
@@ -2154,11 +2173,11 @@ section[id],
 
 /* Essential Pilgrim Guidelines Panel */
 .pilgrim-guidelines-panel {
-  background: #FFFDF9;
-  border: 1.5px solid rgba(234, 88, 12, 0.25);
+  background: #ffffff;
+  border: 1px solid var(--charcoal-200);
   border-radius: var(--radius-xl);
   padding: 2.5rem;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 .guidelines-header {
@@ -2207,8 +2226,9 @@ section[id],
 .benefit-card {
   padding: 2rem 1.5rem;
   border-radius: var(--radius-lg);
-  background: var(--cream-50);
+  background: #ffffff;
   border: 1px solid var(--charcoal-200);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   transition: all var(--transition-normal);
   text-align: center;
   display: flex;
@@ -2260,7 +2280,7 @@ section[id],
    ========================================================================== */
 .faq-section {
   padding: 5rem 0;
-  background-color: var(--cream-50);
+  background-color: #ffffff;
   border-top: 1px solid var(--charcoal-200);
 }
 
@@ -2297,7 +2317,9 @@ section[id],
   width: 38px;
   height: 38px;
   border-radius: var(--radius-sm);
-  background: var(--cream-100);
+  background: #ffffff;
+  border: 1px solid var(--charcoal-200);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   color: var(--saffron-600);
   display: flex;
   align-items: center;

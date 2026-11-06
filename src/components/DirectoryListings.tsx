@@ -80,7 +80,7 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
   ];
 
   return (
-    <section className="directory-listings-section" id="listings" style={{ padding: '4.5rem 0', background: '#F8FAFC' }}>
+    <section className="directory-listings-section" id="listings" style={{ padding: '4.5rem 0', background: '#ffffff', borderTop: '1px solid #E5E7EB', borderBottom: '1px solid #E5E7EB' }}>
       <div className="container">
         
         <div className="section-header">
@@ -186,7 +186,7 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
                   <p style={{ fontSize: '0.8125rem', color: 'var(--charcoal-600)', lineHeight: '1.5', margin: '0.6rem 0 1rem 0', flexGrow: 1 }}>
                     {listing.description.length > 110 ? `${listing.description.substring(0, 110)}...` : listing.description}
                   </p>
-                  <div className="stay-card-footer" style={{ marginTop: 'auto', paddingTop: '0.75rem', borderTop: '1px solid #F1F5F9', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                  <div className="stay-card-footer" style={{ marginTop: 'auto', paddingTop: '0.75rem', borderTop: '1px solid #E5E7EB', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: '1.25rem' }}>
                       <div className="stay-price-box" style={{ flexShrink: 0 }}>
                         <span className="price-label">Tariff / Fee</span>

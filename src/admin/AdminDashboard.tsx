@@ -876,7 +876,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                               <small style={{ color: 'var(--admin-text-muted)' }}>ID: {item.id}</small>
                             </td>
                             <td>
-                              <span style={{ fontSize: '0.8rem', fontWeight: 600, padding: '0.2rem 0.55rem', background: '#F1F5F9', borderRadius: '6px', color: '#334155' }}>
+                              <span style={{ fontSize: '0.8rem', fontWeight: 600, padding: '0.2rem 0.55rem', background: '#F3F4F6', border: '1px solid #E5E7EB', borderRadius: '6px', color: '#334155' }}>
                                 {item.category}
                               </span>
                             </td>
@@ -2136,7 +2136,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                                     borderRadius: '6px',
                                     fontWeight: 800,
                                     fontSize: '0.9rem',
-                                    backgroundColor: cur.total > 0 ? '#FEF3C7' : '#F1F5F9',
+                                    backgroundColor: cur.total > 0 ? '#FEF3C7' : '#F3F4F6',
                                     color: cur.total > 0 ? '#B45309' : '#64748B'
                                   }}>
                                     {cur.total}
@@ -2144,13 +2144,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                                 </td>
                                 <td style={{ textAlign: 'center' }}>
                                   <div style={{ display: 'inline-flex', gap: '0.35rem', fontSize: '0.75rem', fontWeight: 600 }}>
-                                    <span style={{ background: '#F8FAFC', padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid #E2E8F0' }} title="Today">
+                                    <span style={{ background: '#FFFFFF', padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid #E5E7EB' }} title="Today">
                                       T: <strong>{stat.today.total}</strong>
                                     </span>
-                                    <span style={{ background: '#F8FAFC', padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid #E2E8F0' }} title="Last 7 Days">
+                                    <span style={{ background: '#FFFFFF', padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid #E5E7EB' }} title="Last 7 Days">
                                       7D: <strong>{stat.last7Days.total}</strong>
                                     </span>
-                                    <span style={{ background: '#F8FAFC', padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid #E2E8F0' }} title="Last 30 Days">
+                                    <span style={{ background: '#FFFFFF', padding: '0.15rem 0.45rem', borderRadius: '4px', border: '1px solid #E5E7EB' }} title="Last 30 Days">
                                       30D: <strong>{stat.last30Days.total}</strong>
                                     </span>
                                   </div>

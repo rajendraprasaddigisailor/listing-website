@@ -36,7 +36,7 @@ export const PREDEFINED_PRESETS: ThemePreset[] = [
     description: 'Inspired by ancient sacred groves, bilateral temple tanks, and auspicious bilva leaves of Arunachala.',
     primaryColor: '#173D32',
     accentColor: '#C59A42',
-    backgroundColor: '#FBF6E9'
+    backgroundColor: '#FFFFFF'
   },
   {
     id: 'royal-black-gold',
@@ -44,7 +44,7 @@ export const PREDEFINED_PRESETS: ThemePreset[] = [
     description: 'Deep stone basalt of the sanctum sanctorum paired with luminous polished brass and golden lamps.',
     primaryColor: '#171715',
     accentColor: '#C6A66B',
-    backgroundColor: '#F6F1E8'
+    backgroundColor: '#FFFFFF'
   },
   {
     id: 'premium-blue',
@@ -52,7 +52,7 @@ export const PREDEFINED_PRESETS: ThemePreset[] = [
     description: 'Serene dusk sky over Mount Arunachala during auspicious Pournami full moon pradakshina.',
     primaryColor: '#17365D',
     accentColor: '#D2AA62',
-    backgroundColor: '#F3F6FA'
+    backgroundColor: '#FFFFFF'
   },
   {
     id: 'terracotta-heritage',
@@ -60,7 +60,7 @@ export const PREDEFINED_PRESETS: ThemePreset[] = [
     description: 'Warm earthen courtyard tiles, agni lingam fire element, and heritage Chettinad architecture.',
     primaryColor: '#6B3828',
     accentColor: '#B98A58',
-    backgroundColor: '#F7F0E6'
+    backgroundColor: '#FFFFFF'
   }
 ];
 
@@ -68,7 +68,7 @@ export const DEFAULT_THEME: ThemeSettings = {
   presetId: 'temple-green',
   primaryColor: '#173D32',
   accentColor: '#C59A42',
-  backgroundColor: '#FBF6E9'
+  backgroundColor: '#FFFFFF'
 };
 
 /**
@@ -163,15 +163,19 @@ export function getAccessibleTextColor(bgHex: string): string {
 export function deriveThemeTokens(theme: ThemeSettings) {
   const primary = normalizeHex(theme.primaryColor);
   const accent = normalizeHex(theme.accentColor);
-  const bg = normalizeHex(theme.backgroundColor);
+  let bg = normalizeHex(theme.backgroundColor);
 
   const bgLum = getLuminance(bg);
   const isLightBg = bgLum > 0.45;
 
+  if (isLightBg) {
+    bg = '#FFFFFF';
+  }
+
   const textColor = isLightBg ? '#14171E' : '#FFFFFF';
   const textMuted = isLightBg ? '#4B5565' : '#94A3B8';
   const surfaceColor = isLightBg ? '#FFFFFF' : '#1B1F27';
-  const borderColor = isLightBg ? 'rgba(0, 0, 0, 0.09)' : 'rgba(255, 255, 255, 0.12)';
+  const borderColor = isLightBg ? '#E5E7EB' : 'rgba(255, 255, 255, 0.12)';
 
   const primaryContrast = getAccessibleTextColor(primary);
   const accentContrast = getAccessibleTextColor(accent);

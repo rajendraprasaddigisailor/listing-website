@@ -222,7 +222,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({ onNotify, 
           <button 
             type="button" 
             className="btn-admin-action"
-            style={{ backgroundColor: '#F1F5F9', color: '#475569', border: '1px solid #CBD5E1' }}
+            style={{ backgroundColor: '#F3F4F6', color: '#475569', border: '1px solid #E5E7EB' }}
             onClick={() => setConfirmResetOpen(true)}
             disabled={isSaving}
             title="Restore default Temple Green palette"
@@ -487,8 +487,8 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({ onNotify, 
               <div style={{
                 padding: '1rem',
                 borderRadius: '8px',
-                backgroundColor: '#F8FAFC',
-                border: '1px solid #E2E8F0'
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E5E7EB'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                   <label style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--admin-navy-900)' }}>
@@ -543,8 +543,8 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({ onNotify, 
               <div style={{
                 padding: '1rem',
                 borderRadius: '8px',
-                backgroundColor: '#F8FAFC',
-                border: '1px solid #E2E8F0'
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E5E7EB'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                   <label style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--admin-navy-900)' }}>
@@ -599,8 +599,8 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({ onNotify, 
               <div style={{
                 padding: '1rem',
                 borderRadius: '8px',
-                backgroundColor: '#F8FAFC',
-                border: '1px solid #E2E8F0'
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E5E7EB'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                   <label style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--admin-navy-900)' }}>
@@ -613,7 +613,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({ onNotify, 
                 <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
                   <input 
                     type="color" 
-                    value={isBackgroundValid ? normalizeHex(draftBackground) : '#FBF6E9'}
+                    value={isBackgroundValid ? normalizeHex(draftBackground) : '#FFFFFF'}
                     onChange={(e) => handleColorChange('background', e.target.value)}
                     style={{
                       width: '44px',
@@ -630,7 +630,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({ onNotify, 
                     className="admin-form-input"
                     value={draftBackground}
                     onChange={(e) => handleColorChange('background', e.target.value)}
-                    placeholder="#FBF6E9"
+                    placeholder="#FFFFFF"
                     style={{
                       fontFamily: 'monospace',
                       fontWeight: 700,
@@ -646,7 +646,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({ onNotify, 
                 </div>
                 {!isBackgroundValid && (
                   <div style={{ fontSize: '0.75rem', color: '#DC2626', marginTop: '0.35rem' }}>
-                    Must be a 6-character hex color (e.g. #FBF6E9).
+                    Must be a 6-character hex color (e.g. #FFFFFF).
                   </div>
                 )}
               </div>
@@ -657,9 +657,9 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({ onNotify, 
             <div style={{
               marginTop: '1.5rem',
               padding: '1rem',
-              backgroundColor: '#F1F5F9',
+              backgroundColor: '#FFFFFF',
               borderRadius: '8px',
-              border: '1px solid #E2E8F0'
+              border: '1px solid #E5E7EB'
             }}>
               <div style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--admin-navy-900)', marginBottom: '0.5rem' }}>
                 WCAG 2.1 Color Contrast Diagnostics:
@@ -1025,14 +1025,14 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({ onNotify, 
                 marginTop: '1rem',
                 padding: '0.75rem',
                 borderRadius: '8px',
-                backgroundColor: '#F8FAFC',
-                border: '1px solid #E2E8F0',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E5E7EB',
                 fontSize: '0.8125rem',
                 color: '#64748B'
               }}>
                 • Primary: <code>#173D32</code><br />
                 • Accent: <code>#C59A42</code><br />
-                • Background: <code>#FBF6E9</code>
+                • Background: <code>#FFFFFF</code>
               </div>
               <p style={{ color: '#64748B', fontSize: '0.8125rem', marginTop: '0.75rem' }}>
                 Note: This will update the editor and live preview. You will still need to click <strong>"Save Changes"</strong> to publish the reset to visitors.
