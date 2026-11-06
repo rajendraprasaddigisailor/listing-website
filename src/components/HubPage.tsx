@@ -317,14 +317,7 @@ export const HubPage: React.FC<HubPageProps> = ({
               </div>
             ) : (
               /* Common Card Grid combining StayItem and ListingItem */
-              <div
-                className="stays-grid"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-                  gap: '1.75rem',
-                }}
-              >
+              <div className="stays-grid">
                 {sortedListings.map((item) => (
                   <ExpandableListingCard
                     key={item.id}

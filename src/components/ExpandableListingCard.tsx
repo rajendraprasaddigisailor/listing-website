@@ -64,6 +64,37 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
   const effectivePhone = listing.phone || defaultPhone;
   const effectiveWhatsApp = listing.whatsappNumber || listing.phone || defaultPhone;
 
+  const rawAmenities = (listing.amenities && listing.amenities.length > 0)
+    ? listing.amenities
+    : (listing.vehicleTypes || []);
+  const visibleAmenities = rawAmenities.slice(0, 3);
+  const remainingAmenitiesCount = rawAmenities.length - 3;
+
+  const priceAlreadyHasSuffix = Boolean(
+    listing.price && (
+      listing.price.toLowerCase().includes('/ night') ||
+      listing.price.toLowerCase().includes('/night') ||
+      listing.price.toLowerCase().includes('one-way') ||
+      listing.price.toLowerCase().includes('per night')
+    )
+  );
+
+  let priceSuffix = '';
+  if (!priceAlreadyHasSuffix) {
+    if (isCab) {
+      priceSuffix = listing.priceSubtitle && !listing.priceSubtitle.toLowerCase().includes('estimated')
+        ? listing.priceSubtitle
+        : 'one-way';
+    } else {
+      priceSuffix = listing.priceSubtitle || '/ night';
+    }
+  }
+
+  const priceLabel = isCab
+    ? (listing.priceSubtitle?.toLowerCase().includes('estimated') ? 'ESTIMATED' : 'ONE-WAY FARE')
+    : 'FROM';
+  const detailsBtnLabel = listing.detailsLabel || (isCab ? 'Explore Route' : 'Book / Details');
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -157,334 +188,156 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={`${listing.name}. Click to view quick details.`}
-        className={`${cardStyle === 'route' ? 'route-card' : 'stay-card'} expandable-card-clickable ${className}`}
+        className={`stay-card ${isCab || cardStyle === 'route' ? 'route-card' : ''} expandable-card-clickable ${className}`}
         style={style}
       >
-        {cardStyle === 'route' ? (
-          /* Route Card Collapsed Style */
-          <>
-            <motion.div layoutId={imageLayoutId} className="route-card-media">
-              <img src={listing.image} alt={listing.name} loading="lazy" decoding="async" />
-              {listing.badge && <span className="route-badge">{listing.badge}</span>}
-            </motion.div>
-            <div className="route-card-body">
-              <motion.h3 layoutId={titleLayoutId} className="route-name">
-                <Link
-                  to={detailHref}
-                  onClick={(e) => e.stopPropagation()}
-                  style={{ color: 'inherit', textDecoration: 'none' }}
-                >
-                  {listing.name}
-                </Link>
-              </motion.h3>
+        <motion.div layoutId={imageLayoutId} className="stay-card-media">
+          <img src={listing.image} alt={listing.name} loading="lazy" decoding="async" />
+          <span className={isCab ? 'route-badge' : 'stay-category-badge'}>
+            {listing.badge || listing.category}
+          </span>
+          {listing.verified && (
+            <span className="verified-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Verified
+            </span>
+          )}
+        </motion.div>
 
-              <ul className="route-details-list">
-                {listing.distance && (
-                  <li>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                    {listing.distance}
-                  </li>
-                )}
-                {listing.highlight && (
-                  <li>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    </svg>
-                    {listing.highlight}
-                  </li>
-                )}
-                <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  Toll, parking, and driver allowances transparently quoted
-                </li>
-              </ul>
-
-              {listing.vehicleTypes && listing.vehicleTypes.length > 0 && (
-                <div className="vehicle-types-chip">
-                  {listing.vehicleTypes.map((type, idx) => (
-                    <span key={idx} className="vehicle-chip">
-                      {type}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              <div className="route-card-footer" style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                  <div className="route-fare-est">
-                    {listing.priceSubtitle || 'Estimated One-Way'}
-                    <strong>{listing.price}</strong>
-                  </div>
-                  <Link
-                    to={detailHref}
-                    className="btn-route-action"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      trackClickEvent({
-                        listing_id: listing.id,
-                        listing_name: listing.name,
-                        listing_type: 'cab',
-                        event_type: 'book_click',
-                      });
-                    }}
-                    style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-                  >
-                    {listing.detailsLabel || 'Explore Route'}
-                  </Link>
-                </div>
-
-                {/* Call + WhatsApp Action Row */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed #E2E8F0', width: '100%' }}>
-                  <a
-                    href={buildTelLink(effectivePhone)}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      trackClickEvent({
-                        listing_id: listing.id,
-                        listing_name: listing.name,
-                        listing_type: 'cab',
-                        event_type: 'call_click',
-                      });
-                    }}
-                    className="btn-listing-action btn-listing-call"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '0.35rem',
-                      padding: '0.45rem 0.6rem',
-                      borderRadius: 'var(--radius-sm)',
-                      fontSize: '0.8125rem',
-                      fontWeight: 700,
-                      backgroundColor: '#EFF6FF',
-                      color: '#1D4ED8',
-                      border: '1px solid #BFDBFE',
-                      textDecoration: 'none',
-                      cursor: 'pointer',
-                    }}
-                    title={`Call for ${listing.name}`}
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                    </svg>
-                    <span>Call</span>
-                  </a>
-
-                  <a
-                    href={buildWhatsAppLink(effectiveWhatsApp, listing.name)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      trackClickEvent({
-                        listing_id: listing.id,
-                        listing_name: listing.name,
-                        listing_type: 'cab',
-                        event_type: 'whatsapp_click',
-                      });
-                    }}
-                    className="btn-listing-action btn-listing-whatsapp"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '0.35rem',
-                      padding: '0.45rem 0.6rem',
-                      borderRadius: 'var(--radius-sm)',
-                      fontSize: '0.8125rem',
-                      fontWeight: 700,
-                      backgroundColor: '#F0FDF4',
-                      color: '#15803D',
-                      border: '1px solid #BBF7D0',
-                      textDecoration: 'none',
-                      cursor: 'pointer',
-                    }}
-                    title={`WhatsApp enquiry for ${listing.name}`}
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                    </svg>
-                    <span>WhatsApp</span>
-                  </a>
-                </div>
-              </div>
+        <div className="stay-card-body">
+          {listing.locality && (
+            <div className="stay-locality" title={listing.locality}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>{listing.locality}</span>
             </div>
-          </>
-        ) : (
-          /* Stay Card Collapsed Style */
-          <>
-            <motion.div layoutId={imageLayoutId} className="stay-card-media">
-              <img src={listing.image} alt={listing.name} loading="lazy" decoding="async" />
-              <span className="stay-category-badge">{listing.badge || listing.category}</span>
-              {listing.verified && (
-                <span className="verified-badge">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  Verified Directory
+          )}
+
+          <motion.h3 layoutId={titleLayoutId} className="stay-title" title={listing.name}>
+            <Link
+              to={detailHref}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {listing.name}
+            </Link>
+          </motion.h3>
+
+          {listing.distance && (
+            <div className="stay-distance" title={listing.distance}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+              </svg>
+              <span>{listing.distance}</span>
+            </div>
+          )}
+
+          {visibleAmenities.length > 0 && (
+            <div className="stay-amenities">
+              {visibleAmenities.map((amenity, idx) => (
+                <span key={idx} className="amenity-tag">
+                  {amenity}
+                </span>
+              ))}
+              {remainingAmenitiesCount > 0 && (
+                <span
+                  className="amenity-tag amenity-more"
+                  title={`${remainingAmenitiesCount} more: ${rawAmenities.slice(3).join(', ')}`}
+                >
+                  +{remainingAmenitiesCount} more
                 </span>
               )}
-            </motion.div>
-
-            <div className="stay-card-body">
-              {listing.locality && (
-                <div className="stay-locality">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                  </svg>
-                  {listing.locality}
-                </div>
-              )}
-
-              <motion.h3 layoutId={titleLayoutId} className="stay-title">
-                <Link
-                  to={detailHref}
-                  onClick={(e) => e.stopPropagation()}
-                  style={{ color: 'inherit', textDecoration: 'none' }}
-                >
-                  {listing.name}
-                </Link>
-              </motion.h3>
-
-              {listing.distance && (
-                <div className="stay-distance">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
-                  </svg>
-                  {listing.distance}
-                </div>
-              )}
-
-              {listing.amenities && listing.amenities.length > 0 && (
-                <div className="stay-amenities">
-                  {listing.amenities.slice(0, 4).map((amenity, idx) => (
-                    <span key={idx} className="amenity-tag">
-                      {amenity}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {listing.description && (
-                <p style={{ fontSize: '0.8125rem', color: 'var(--charcoal-600)', lineHeight: '1.5', margin: '0.5rem 0 0.85rem 0', flexGrow: 1 }}>
-                  {listing.description.length > 105 ? `${listing.description.substring(0, 105)}...` : listing.description}
-                </p>
-              )}
-
-              <div className="stay-card-footer" style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                  <div className="stay-price-box">
-                    <span className="price-label">{listing.priceSubtitle ? 'Pricing / Tariff' : 'Tariff From'}</span>
-                    <span className="price-value">
-                      {listing.price} {listing.priceSubtitle && <span>{listing.priceSubtitle}</span>}
-                    </span>
-                  </div>
-
-                  <Link
-                    to={detailHref}
-                    className="btn-stay-details"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      trackClickEvent({
-                        listing_id: listing.id,
-                        listing_name: listing.name,
-                        listing_type: listing.type,
-                        event_type: 'book_click',
-                      });
-                    }}
-                    aria-label={`View Details for ${listing.name}`}
-                    style={{ padding: '0.55rem 0.95rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
-                  >
-                    <span>{listing.detailsLabel || 'Book / Details'}</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <polyline points="9 18 15 12 9 6"></polyline>
-                    </svg>
-                  </Link>
-                </div>
-
-                {/* Call + WhatsApp Action Row */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed #E2E8F0', width: '100%' }}>
-                  <a
-                    href={buildTelLink(effectivePhone)}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      trackClickEvent({
-                        listing_id: listing.id,
-                        listing_name: listing.name,
-                        listing_type: listing.type,
-                        event_type: 'call_click',
-                      });
-                    }}
-                    className="btn-listing-action btn-listing-call"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '0.35rem',
-                      padding: '0.45rem 0.6rem',
-                      borderRadius: 'var(--radius-sm)',
-                      fontSize: '0.8125rem',
-                      fontWeight: 700,
-                      backgroundColor: '#EFF6FF',
-                      color: '#1D4ED8',
-                      border: '1px solid #BFDBFE',
-                      textDecoration: 'none',
-                      cursor: 'pointer',
-                    }}
-                    title={`Call ${listing.name}`}
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                    </svg>
-                    <span>Call</span>
-                  </a>
-
-                  <a
-                    href={buildWhatsAppLink(effectiveWhatsApp, listing.name)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      trackClickEvent({
-                        listing_id: listing.id,
-                        listing_name: listing.name,
-                        listing_type: listing.type,
-                        event_type: 'whatsapp_click',
-                      });
-                    }}
-                    className="btn-listing-action btn-listing-whatsapp"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '0.35rem',
-                      padding: '0.45rem 0.6rem',
-                      borderRadius: 'var(--radius-sm)',
-                      fontSize: '0.8125rem',
-                      fontWeight: 700,
-                      backgroundColor: '#F0FDF4',
-                      color: '#15803D',
-                      border: '1px solid #BBF7D0',
-                      textDecoration: 'none',
-                      cursor: 'pointer',
-                    }}
-                    title={`WhatsApp enquiry for ${listing.name}`}
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                    </svg>
-                    <span>WhatsApp</span>
-                  </a>
-                </div>
-              </div>
             </div>
-          </>
-        )}
+          )}
+
+          {listing.description && (
+            <p className="stay-card-desc">
+              {listing.description}
+            </p>
+          )}
+
+          <div className="stay-card-footer">
+            <div className="stay-card-footer-top">
+              <div className="stay-price-box">
+                <span className="price-label">{priceLabel}</span>
+                <span className="price-value">
+                  {listing.price}{' '}
+                  {priceSuffix && <span>{priceSuffix}</span>}
+                </span>
+              </div>
+
+              <Link
+                to={detailHref}
+                className={isCab ? 'btn-route-action' : 'btn-stay-details'}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  trackClickEvent({
+                    listing_id: listing.id,
+                    listing_name: listing.name,
+                    listing_type: listing.type,
+                    event_type: 'book_click',
+                  });
+                }}
+                aria-label={`${detailsBtnLabel} for ${listing.name}`}
+              >
+                <span>{detailsBtnLabel}</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </Link>
+            </div>
+
+            {/* Call + WhatsApp Action Row */}
+            <div className="card-action-row">
+              <a
+                href={buildTelLink(effectivePhone)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  trackClickEvent({
+                    listing_id: listing.id,
+                    listing_name: listing.name,
+                    listing_type: listing.type,
+                    event_type: 'call_click',
+                  });
+                }}
+                className="btn-listing-action btn-listing-call"
+                title={`Call ${listing.name}`}
+                aria-label={`Call ${listing.name}`}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+                <span>Call</span>
+              </a>
+
+              <a
+                href={buildWhatsAppLink(effectiveWhatsApp, listing.name)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  trackClickEvent({
+                    listing_id: listing.id,
+                    listing_name: listing.name,
+                    listing_type: listing.type,
+                    event_type: 'whatsapp_click',
+                  });
+                }}
+                className="btn-listing-action btn-listing-whatsapp"
+                title={`WhatsApp enquiry for ${listing.name}`}
+                aria-label={`WhatsApp enquiry for ${listing.name}`}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                </svg>
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>
       </motion.article>
 
       {/* =========================================================================

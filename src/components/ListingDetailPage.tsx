@@ -549,13 +549,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                 </p>
               </div>
 
-              <div 
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-                  gap: '1.5rem'
-                }}
-              >
+              <div className="stays-grid">
                 {relatedListings.map((related) => (
                   <ExpandableListingCard
                     key={related.id}
