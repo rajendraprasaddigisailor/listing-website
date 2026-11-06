@@ -9,6 +9,7 @@
  */
 
 import { logClickToFirestore, getFirestoreClicks } from './firebaseService';
+import { getEnv, isDev } from '../utils/envUtils';
 import type { 
   ClickEventType, 
   ListingType, 
@@ -50,11 +51,11 @@ export function sendGAEvent(eventName: string, eventParams?: Record<string, unkn
     window.gtag('event', eventName, eventParams);
 
     // Dev-only console log
-    if (import.meta.env.DEV) {
+    if (isDev) {
       console.log(`[GA4] Event sent: ${eventName}`, eventParams);
     }
   } catch (err) {
-    if (import.meta.env.DEV) {
+    if (isDev) {
       console.error(`[GA4] Error sending event "${eventName}":`, err);
     }
   }
@@ -68,8 +69,8 @@ export function initAnalytics(): void {
   if (typeof window === 'undefined') return;
   if (isAnalyticsInitialized) return; // Prevent loading twice
 
-  const gaId = (import.meta.env.VITE_GA_ID || import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || '').trim();
-  const clarityId = (import.meta.env.VITE_CLARITY_ID || '').trim();
+  const gaId = (getEnv('VITE_GA_ID') || getEnv('VITE_FIREBASE_MEASUREMENT_ID') || '').trim();
+  const clarityId = (getEnv('VITE_CLARITY_ID') || '').trim();
 
   // 1. Initialize Google Analytics 4
   if (gaId && gaId !== '' && gaId !== 'G-PLACEHOLDER123') {
@@ -99,10 +100,10 @@ export function initAnalytics(): void {
       document.head.appendChild(script);
     }
 
-    if (import.meta.env.DEV) {
+    if (isDev) {
       console.log('[GA4] Initialized gtag.js once with Measurement ID:', gaId);
     }
-  } else if (import.meta.env.DEV) {
+  } else if (isDev) {
     console.warn('[GA4] No valid VITE_GA_ID found in environment (currently set to:', gaId, ')');
   }
 
@@ -197,7 +198,7 @@ export async function trackClick(params: {
     }
     localStorage.setItem(LOCAL_CLICKS_STORAGE_KEY, JSON.stringify(cached));
   } catch (err) {
-    if (import.meta.env.DEV) {
+    if (isDev) {
       console.warn('Local click cache write notice:', err);
     }
   }
@@ -214,7 +215,7 @@ export async function trackClick(params: {
       timestamp_ms
     });
   } catch (err) {
-    if (import.meta.env.DEV) {
+    if (isDev) {
       console.warn('Firestore click log notice (GA4 event was already dispatched):', err);
     }
   }

@@ -1,29 +1,27 @@
-'use client';
-
 import React, { useState, useEffect } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { auth, verifyAdminAuthorization } from '@/firebase';
-import { usePortalContext } from '@/context/PortalContext';
-import { Header } from '@/components/Header';
-import { Hero } from '@/components/Hero';
-import { DiscoveryPanel } from '@/components/DiscoveryPanel';
-import { DirectoryListings } from '@/components/DirectoryListings';
-import { Accommodations } from '@/components/Accommodations';
-import { CabServices } from '@/components/CabServices';
-import { GirivalamCalendar } from '@/components/GirivalamCalendar';
-import { AshtaLingam } from '@/components/AshtaLingam';
-import { AnnualPournamiPass } from '@/components/AnnualPournamiPass';
-import { WhyChoose } from '@/components/WhyChoose';
-import { TravelGuideFaq } from '@/components/TravelGuideFaq';
-import { Footer } from '@/components/Footer';
-import { Modals } from '@/components/Modals';
-import { Toast } from '@/components/Toast';
-import { DockNavigation } from '@/components/DockNavigation';
-import { trackPageView } from '@/services/analyticsService';
-import { scrollToSection, handleInitialScrollTarget } from '@/utils/navigation';
-import type { StayItem, CabRoute, ListingItem } from '@/types';
+import { auth, verifyAdminAuthorization } from '../firebase';
+import { usePortalContext } from '../context/PortalContext';
+import { Header } from '../components/Header';
+import { Hero } from '../components/Hero';
+import { DiscoveryPanel } from '../components/DiscoveryPanel';
+import { DirectoryListings } from '../components/DirectoryListings';
+import { Accommodations } from '../components/Accommodations';
+import { CabServices } from '../components/CabServices';
+import { GirivalamCalendar } from '../components/GirivalamCalendar';
+import { AshtaLingam } from '../components/AshtaLingam';
+import { AnnualPournamiPass } from '../components/AnnualPournamiPass';
+import { WhyChoose } from '../components/WhyChoose';
+import { TravelGuideFaq } from '../components/TravelGuideFaq';
+import { Footer } from '../components/Footer';
+import { Modals } from '../components/Modals';
+import { Toast } from '../components/Toast';
+import { DockNavigation } from '../components/DockNavigation';
+import { trackPageView } from '../services/analyticsService';
+import { scrollToSection, handleInitialScrollTarget } from '../utils/navigation';
+import type { StayItem, CabRoute, ListingItem } from '../types';
 
-export function HomeClient() {
+export const HomePage: React.FC = () => {
   const { cabs } = usePortalContext();
   const [, setCurrentUser] = useState<User | null>(null);
   const [isAuthorizedAdmin, setIsAuthorizedAdmin] = useState(false);
@@ -39,6 +37,7 @@ export function HomeClient() {
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
+    document.title = 'TVM Yatri - Tiruvannamalai Stays, Cabs & Darshan Portal';
     trackPageView('/', 'TVM Yatri - Tiruvannamalai Stays, Cabs & Darshan Portal');
     handleInitialScrollTarget();
 
@@ -211,5 +210,7 @@ export function HomeClient() {
       )}
     </div>
   );
-}
+};
+
+export default HomePage;
 

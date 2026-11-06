@@ -1,26 +1,34 @@
-'use client';
-
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { Accommodations } from '@/components/Accommodations';
-import { Modals } from '@/components/Modals';
-import { Toast } from '@/components/Toast';
-import { DockNavigation } from '@/components/DockNavigation';
-import { STAY_HUBS } from '@/data/hubConfig';
-import { trackPageView } from '@/services/analyticsService';
-import type { StayItem } from '@/types';
+import { Link } from '../components/Link';
+import { Header } from '../components/Header';
+import { Footer } from '../components/Footer';
+import { CabServices } from '../components/CabServices';
+import { Modals } from '../components/Modals';
+import { Toast } from '../components/Toast';
+import { DockNavigation } from '../components/DockNavigation';
+import { CAB_HUBS } from '../data/hubConfig';
+import { usePortalContext } from '../context/PortalContext';
+import { trackPageView } from '../services/analyticsService';
+import { cleanLegacyHash } from '../utils/navigation';
+import type { CabRoute } from '../types';
 
-export function StaysClient() {
+export const CabsPage: React.FC = () => {
+  const { cabs } = usePortalContext();
   const [isPournamiOpen, setIsPournamiOpen] = useState(false);
-  const [selectedStay, setSelectedStay] = useState<StayItem | null>(null);
+  const [selectedRoute, setSelectedRoute] = useState<CabRoute | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [filter, setFilter] = useState('all');
 
   useEffect(() => {
-    trackPageView('/stays/', 'Accommodations & Stays in Tiruvannamalai | TVM Yatri');
+    document.title = 'Cab Services & Taxi Booking in Tiruvannamalai | TVM Yatri';
+    cleanLegacyHash();
+    trackPageView('/cabs/', 'Cab Services & Taxi Booking in Tiruvannamalai | TVM Yatri');
   }, []);
+
+  const handleOpenGeneralCabModal = () => {
+    if (cabs.length > 0) {
+      setSelectedRoute(cabs[0]);
+    }
+  };
 
   return (
     <div className="app-root">
@@ -31,26 +39,28 @@ export function StaysClient() {
         {/* Breadcrumb Bar */}
         <div style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0', padding: '0.85rem 0' }}>
           <div className="container" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: '#64748B' }}>
-            <Link href="/" style={{ color: '#64748B', textDecoration: 'none' }}>Home</Link>
+            <Link to="/" style={{ color: '#64748B', textDecoration: 'none' }}>Home</Link>
             <span>/</span>
-            <span style={{ color: '#0F172A', fontWeight: 600 }}>Stays</span>
+            <span style={{ color: '#0F172A', fontWeight: 600 }}>Cabs</span>
           </div>
         </div>
 
-        {/* 2. Browse By Area Section */}
+        {/* 2. Browse By Route & Area Section */}
         <section style={{ padding: '3.5rem 0 2rem', backgroundColor: '#FFFFFF' }}>
           <div className="container">
             <div className="section-header">
               <span className="section-tag">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                  <circle cx="12" cy="10" r="3"></circle>
+                  <rect x="1" y="3" width="15" height="13"></rect>
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon>
+                  <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                  <circle cx="18.5" cy="18.5" r="2.5"></circle>
                 </svg>
-                Browse By Area & Zone
+                Browse Cabs By Route & Service
               </span>
-              <h1 className="section-title">Pilgrim Accommodations in Tiruvannamalai</h1>
+              <h1 className="section-title">Verified Cab & Taxi Services in Tiruvannamalai</h1>
               <p className="section-subtitle">
-                Explore dedicated area hubs to find verified stays near the temple, along the sacred Girivalam path, or peaceful ashrams.
+                Explore dedicated route hubs for airport taxi transfers, interstate highway cabs, local auto rides, and Girivalam tours.
               </p>
             </div>
 
@@ -63,10 +73,10 @@ export function StaysClient() {
                 marginBottom: '3rem',
               }}
             >
-              {Object.values(STAY_HUBS).map((hub) => (
+              {Object.values(CAB_HUBS).map((hub) => (
                 <Link
                   key={hub.slug}
-                  href={`/stays/${hub.slug}/`}
+                  to={`/cabs/${hub.slug}/`}
                   style={{
                     display: 'flex',
                     flexDirection: 'column',
@@ -85,16 +95,16 @@ export function StaysClient() {
                         width: '8px',
                         height: '8px',
                         borderRadius: '50%',
-                        backgroundColor: 'var(--primary-color, #E11D48)',
+                        backgroundColor: '#16A34A',
                       }}
                     />
                     <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>
-                      Stay Hub
+                      Route Hub
                     </span>
                   </div>
 
                   <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0F172A', marginBottom: '0.45rem', lineHeight: 1.35 }}>
-                    {hub.h1.replace(/^Stays\s*Near\s*/i, '').replace(/^Hotels\s*&?\s*Resorts\s*on\s*/i, '')}
+                    {hub.h1.replace(/^Cabs\s*from\s*/i, '').replace(/^Tiruvannamalai\s*to\s*/i, 'To ')}
                   </h3>
 
                   <p style={{ fontSize: '0.825rem', color: '#64748B', lineHeight: 1.5, marginBottom: '0.85rem' }}>
@@ -106,13 +116,13 @@ export function StaysClient() {
                       marginTop: 'auto',
                       fontSize: '0.85rem',
                       fontWeight: 700,
-                      color: 'var(--primary-color, #E11D48)',
+                      color: '#16A34A',
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '0.3rem',
                     }}
                   >
-                    <span>Explore Area</span>
+                    <span>View Cabs & Fares</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                       <polyline points="9 18 15 12 9 6"></polyline>
                     </svg>
@@ -123,27 +133,26 @@ export function StaysClient() {
           </div>
         </section>
 
-        {/* 3. Accommodations Grid */}
-        <Accommodations
-          selectedFilter={filter}
-          onSelectStay={(stay) => setSelectedStay(stay)}
-          onOpenPournamiModal={() => setIsPournamiOpen(true)}
+        {/* 3. Cab Services Component */}
+        <CabServices
+          onSelectRoute={(route) => setSelectedRoute(route)}
+          onOpenGeneralCabModal={handleOpenGeneralCabModal}
         />
       </main>
 
-      {/* 4. Footer */}
+      {/* Footer */}
       <Footer onNotify={(msg) => setToastMessage(msg)} />
 
-      {/* 5. Modals Layer */}
+      {/* Modals Layer */}
       <Modals
         isPournamiOpen={isPournamiOpen}
         onClosePournami={() => setIsPournamiOpen(false)}
-        selectedStay={selectedStay}
-        onCloseStay={() => setSelectedStay(null)}
+        selectedStay={null}
+        onCloseStay={() => {}}
         selectedListing={null}
         onCloseListing={() => {}}
-        selectedRoute={null}
-        onCloseRoute={() => {}}
+        selectedRoute={selectedRoute}
+        onCloseRoute={() => setSelectedRoute(null)}
         selectedLingam={null}
         onCloseLingam={() => {}}
         isPassOpen={false}
@@ -151,12 +160,14 @@ export function StaysClient() {
         onSubmitSuccess={(msg) => setToastMessage(msg)}
       />
 
-      {/* 6. Toast */}
+      {/* Toast Feedback */}
       <Toast message={toastMessage} onClose={() => setToastMessage(null)} />
 
-      {/* 7. Dock Navigation */}
+      {/* Floating Animated Dock Navigation */}
       <DockNavigation onOpenPournamiModal={() => setIsPournamiOpen(true)} />
     </div>
   );
-}
+};
+
+export default CabsPage;
 

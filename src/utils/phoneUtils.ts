@@ -82,7 +82,7 @@ export function validateAndFormatOptionalWhatsApp(input: string): PhoneValidatio
 /**
  * Generates a clean tel: URI for direct calling.
  */
-export function buildTelLink(phone: string): string {
+export function buildTelLink(phone?: string): string {
   if (!phone) return 'tel:';
   // Strip spaces, dashes, parentheses but keep leading + if present
   const cleaned = phone.trim().replace(/[^\d+]/g, '');
@@ -93,7 +93,7 @@ export function buildTelLink(phone: string): string {
  * Generates a WhatsApp wa.me link with a pre-filled enquiry message.
  * wa.me requires country code without '+' or special symbols: e.g. 91XXXXXXXXXX
  */
-export function buildWhatsAppLink(number: string, hotelOrListingName: string): string {
+export function buildWhatsAppLink(number?: string, hotelOrListingName?: string): string {
   if (!number) return '#';
 
   // Extract all digits

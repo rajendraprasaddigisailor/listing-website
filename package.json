@@ -4,11 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "next start",
+    "preview": "vite preview",
     "test": "node scripts/test-security-rules.js",
     "test:rules": "node scripts/test-security-rules.js",
     "set-admin": "node scripts/set-admin-claim.js",
@@ -17,10 +16,9 @@
   "dependencies": {
     "firebase": "^13.0.0",
     "framer-motion": "^14.5.0",
-    "next": "^16.4.5",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "serve": "^14.2.6"
+    "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

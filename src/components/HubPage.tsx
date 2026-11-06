@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { Link } from './Link';
 import type { HubListingCard, StayItem, ListingItem, CabRoute } from '../types';
 import type { HubConfig } from '../data/hubConfig';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
 import { trackClick, trackPageView } from '../services/analyticsService';
+import { cleanLegacyHash } from '../utils/navigation';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { Modals } from './Modals';
@@ -34,6 +35,7 @@ export const HubPage: React.FC<HubPageProps> = ({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    cleanLegacyHash();
     trackPageView(
       hubType === 'stay' ? `/stays/${hub.slug}/` : `/cabs/${hub.slug}/`,
       hub.metaTitle
@@ -64,7 +66,7 @@ export const HubPage: React.FC<HubPageProps> = ({
     trackClick({
       listing_id: item.id,
       listing_name: item.name,
-      listing_type: item.type,
+      listing_type: item.type || hubType,
       event_type: 'book_click',
     });
 
@@ -76,7 +78,7 @@ export const HubPage: React.FC<HubPageProps> = ({
         name: item.name,
         category: item.category,
         categoryType: 'temple',
-        locality: item.locality,
+        locality: item.locality || '',
         distance: item.distanceOrAddress,
         price: item.price,
         image: item.image,
@@ -92,7 +94,7 @@ export const HubPage: React.FC<HubPageProps> = ({
         id: item.id,
         slug: item.slug,
         title: item.name,
-        pickup: item.locality,
+        pickup: item.locality || 'Tiruvannamalai',
         distance: item.distanceOrAddress.split('•')[0]?.trim() || item.distanceOrAddress,
         duration: item.distanceOrAddress.split('•')[1]?.trim() || 'Direct Highway Transfer',
         highway: 'Highway Route',
@@ -506,7 +508,7 @@ export const HubPage: React.FC<HubPageProps> = ({
                               trackClick({
                                 listing_id: item.id,
                                 listing_name: item.name,
-                                listing_type: item.type,
+                                listing_type: item.type || hubType,
                                 event_type: 'call_click',
                               })
                             }
@@ -542,7 +544,7 @@ export const HubPage: React.FC<HubPageProps> = ({
                               trackClick({
                                 listing_id: item.id,
                                 listing_name: item.name,
-                                listing_type: item.type,
+                                listing_type: item.type || hubType,
                                 event_type: 'whatsapp_click',
                               })
                             }

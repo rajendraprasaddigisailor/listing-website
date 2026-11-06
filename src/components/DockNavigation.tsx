@@ -214,6 +214,7 @@ export const DockNavigation: React.FC<DockNavigationProps> = ({ onOpenPournamiMo
       {/* 1 to 7: Primary Section Navigation Links with Image Thumbnails */}
       {navItems.map((item) => {
         const isActive = activeSection === item.id;
+
         return (
           <DockTooltip key={item.id} label={item.label}>
             <DockIcon size={iconSize} magnification={dockMagnification} distance={dockDistance}>

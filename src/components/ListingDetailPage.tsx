@@ -1,14 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
+import React, { useState, useEffect } from 'react';
+import { Link } from './Link';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { DockNavigation } from './DockNavigation';
 import { Modals } from './Modals';
 import { Toast } from './Toast';
 import { buildTelLink, buildWhatsAppLink, formatPhoneDisplay } from '../utils/phoneUtils';
-import { trackClickEvent } from '../services/analyticsService';
+import { trackClickEvent, trackPageView } from '../services/analyticsService';
+import { cleanLegacyHash } from '../utils/navigation';
 import type { ListingDetail } from '../data/listingDetails';
 import type { HubConfig } from '../data/hubConfig';
 import type { StayItem, CabRoute } from '../types';
@@ -32,6 +33,13 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const isStay = listing.type === 'stay';
+
+  useEffect(() => {
+    cleanLegacyHash();
+    const pagePath = isStay ? `/hotels/${listing.slug}/` : `/travels/${listing.slug}/`;
+    trackPageView(pagePath, `${listing.name} - ${listing.locality}, Tiruvannamalai | TVM Yatri`);
+  }, [listing.slug, listing.name, listing.locality, isStay]);
+
   const parentHubHref = primaryHub 
     ? (isStay ? `/stays/${primaryHub.slug}/` : `/cabs/${primaryHub.slug}/`) 
     : (isStay ? '/stays/' : '/cabs/');

@@ -1,6 +1,7 @@
-import Link from 'next/link';
+import React from 'react';
+import { Link } from '../components/Link';
 
-export default function NotFound() {
+export const NotFoundPage: React.FC = () => {
   return (
     <div
       style={{
@@ -37,7 +38,7 @@ export default function NotFound() {
       </p>
       <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
         <Link
-          href="/"
+          to="/"
           style={{
             padding: '0.75rem 1.5rem',
             backgroundColor: 'var(--primary-color, #E11D48)',
@@ -50,7 +51,7 @@ export default function NotFound() {
           Return Home
         </Link>
         <Link
-          href="/stays/"
+          to="/stays/"
           style={{
             padding: '0.75rem 1.5rem',
             backgroundColor: '#FFFFFF',
@@ -64,7 +65,7 @@ export default function NotFound() {
           Browse Stays
         </Link>
         <Link
-          href="/cabs/"
+          to="/cabs/"
           style={{
             padding: '0.75rem 1.5rem',
             backgroundColor: '#FFFFFF',
@@ -80,5 +81,7 @@ export default function NotFound() {
       </div>
     </div>
   );
-}
+};
+
+export default NotFoundPage;
 

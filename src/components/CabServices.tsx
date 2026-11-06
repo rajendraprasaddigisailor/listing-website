@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import { Link } from './Link';
 import type { CabRoute } from '../types';
 import { usePortalContext } from '../context/PortalContext';
 import { trackClickEvent } from '../services/analyticsService';

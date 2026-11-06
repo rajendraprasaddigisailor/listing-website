@@ -1,5 +1,6 @@
 import { type User, signOut as firebaseSignOut } from 'firebase/auth';
 import { auth } from './config';
+import { getEnv } from '../utils/envUtils';
 
 /**
  * Designated authorized administrator email for Tiruvannamalai Portal.
@@ -11,7 +12,7 @@ export const AUTHORIZED_ADMIN_EMAIL = 'tvmyatri@gmail.com';
  * Default and primary fallback is 'tvmyatri@gmail.com'.
  */
 export function getDesignatedAdminEmails(): string[] {
-  const envAdmin = import.meta.env.VITE_ADMIN_EMAIL || AUTHORIZED_ADMIN_EMAIL;
+  const envAdmin = getEnv('VITE_ADMIN_EMAIL') || AUTHORIZED_ADMIN_EMAIL;
   return envAdmin
     .split(',')
     .map((e: string) => e.toLowerCase().trim())

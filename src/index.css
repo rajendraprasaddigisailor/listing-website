@@ -198,6 +198,22 @@ input, select, textarea {
 /* ==========================================================================
    1. HEADER AND NAVIGATION
    ========================================================================== */
+/* Section scroll targets offset to preserve sticky header visibility */
+section[id],
+#hero,
+#discovery,
+#listings,
+#stays,
+#cabs,
+#girivalam,
+#ashta-lingam,
+#annual-pass,
+#about,
+#faq,
+#contact {
+  scroll-margin-top: 90px;
+}
+
 .site-header {
   position: sticky;
   top: 0;

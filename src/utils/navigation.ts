@@ -7,7 +7,8 @@
  */
 
 /**
- * Scrolls smoothly to a target section on the current page.
+ * Scrolls smoothly to a target section on the current page while
+ * strictly preserving the sticky header offset.
  */
 export function scrollToSection(sectionId: string, smooth = true): void {
   if (typeof window === 'undefined') return;
@@ -19,7 +20,15 @@ export function scrollToSection(sectionId: string, smooth = true): void {
 
   const el = document.getElementById(sectionId);
   if (el) {
-    el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
+    const header = document.getElementById('siteHeader') || document.querySelector('.site-header');
+    const headerOffset = header ? (header as HTMLElement).offsetHeight + 14 : 90;
+    const elementTop = el.getBoundingClientRect().top + window.scrollY;
+    const targetY = Math.max(0, elementTop - headerOffset);
+
+    window.scrollTo({
+      top: targetY,
+      behavior: smooth ? 'smooth' : 'auto'
+    });
   }
 }
 
@@ -51,43 +60,70 @@ export function navigateToSection(sectionId: string, e?: React.MouseEvent): void
 }
 
 /**
+ * Cleans legacy hash on non-home pages (e.g. /stays/#cabs or /stays/#stays).
+ * Redirects #cabs -> /cabs/, #stays -> /stays/, or cleans the hash with replaceState.
+ */
+export function cleanLegacyHash(): void {
+  if (typeof window === 'undefined') return;
+  if (!window.location.hash) return;
+
+  const rawHash = window.location.hash.replace(/^#/, '').toLowerCase();
+  if (rawHash === 'stays') {
+    if (window.location.pathname !== '/stays/' && window.location.pathname !== '/stays') {
+      window.location.replace('/stays/');
+      return;
+    }
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    return;
+  }
+
+  if (rawHash === 'cabs') {
+    if (window.location.pathname !== '/cabs/' && window.location.pathname !== '/cabs') {
+      window.location.replace('/cabs/');
+      return;
+    }
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    return;
+  }
+
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
+}
+
+/**
  * Executed on Home page mount:
- * 1. Checks if a cross-page navigation requested a target section via sessionStorage ('scrollTarget').
- * 2. Checks if the page loaded with a legacy hash link (e.g. /#cabs or /#hero from an old shared link),
- *    scrolls to the target, and immediately removes the hash using history.replaceState.
+ * 1. Checks if the page loaded with an existing hash (e.g. /#stays, /#cabs, /#ashta-lingam, /#annual-pass, /#contact from an old link):
+ *    - Immediately cleans the URL to path only ('/') with no hash via history.replaceState
+ *    - Smoothly scrolls to that section once
+ * 2. Checks if a cross-page navigation requested a target section via sessionStorage ('scrollTarget'),
+ *    scrolls to the target, and removes it from sessionStorage. Final URL is strictly '/' with no hash.
  */
 export function handleInitialScrollTarget(): void {
   if (typeof window === 'undefined') return;
 
-  let targetSection: string | null = null;
+  // 1. Check and handle hash if page loaded with one
+  if (window.location.hash) {
+    const rawHash = window.location.hash.replace(/^#/, '').toLowerCase();
 
-  // 1. Check sessionStorage for cross-page navigation
+    // Immediately clean the URL to path only with no hash
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+
+    // Scroll to the targeted section once
+    setTimeout(() => {
+      scrollToSection(rawHash, true);
+    }, 120);
+    return;
+  }
+
+  // 2. Check sessionStorage for cross-page navigation ('scrollTarget')
   try {
     const storedTarget = sessionStorage.getItem('scrollTarget');
     if (storedTarget) {
-      targetSection = storedTarget;
       sessionStorage.removeItem('scrollTarget');
+      setTimeout(() => {
+        scrollToSection(storedTarget, true);
+      }, 120);
     }
   } catch {
     // Ignore storage restrictions
   }
-
-  // 2. Check and clean up legacy hash from shared URL
-  if (window.location.hash) {
-    const rawHash = window.location.hash.replace(/^#/, '');
-    if (!targetSection && rawHash) {
-      targetSection = rawHash;
-    }
-    // Clean URL to path only without hash
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
-  }
-
-  // Scroll to target after initial DOM render
-  if (targetSection) {
-    const target = targetSection;
-    setTimeout(() => {
-      scrollToSection(target, true);
-    }, 120);
-  }
 }
-

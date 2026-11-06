@@ -25,6 +25,7 @@
 
 import { initializeAppCheck, ReCaptchaV3Provider, type AppCheck } from 'firebase/app-check';
 import { app } from './config';
+import { getEnv } from '../utils/envUtils';
 
 let appCheckInstance: AppCheck | null = null;
 
@@ -39,7 +40,7 @@ export function initAppCheck(): AppCheck | null {
     return null;
   }
 
-  const siteKey = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY;
+  const siteKey = getEnv('VITE_FIREBASE_APPCHECK_SITE_KEY');
   const isLocalhost = 
     window.location.hostname === 'localhost' || 
     window.location.hostname === '127.0.0.1' ||
@@ -48,7 +49,7 @@ export function initAppCheck(): AppCheck | null {
   // Automatic Local Development Debug Token
   if (isLocalhost) {
     (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN = 
-      import.meta.env.VITE_APPCHECK_DEBUG_TOKEN || true;
+      getEnv('VITE_APPCHECK_DEBUG_TOKEN') || true;
   }
 
   if (!siteKey) {
