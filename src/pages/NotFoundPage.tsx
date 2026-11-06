@@ -15,6 +15,15 @@ export const NotFoundPage: React.FC = () => {
         backgroundColor: '#F8FAFC',
       }}
     >
+      <Link href="/" aria-label="TVM Yatri home" style={{ display: 'inline-block', marginBottom: '1.5rem' }}>
+        <img
+          src="/tvm-yatri-logo.png"
+          alt="TVM Yatri - Tiruvannamalai Stays & Travel Desk"
+          width={64}
+          height={66}
+          style={{ height: '64px', width: 'auto', objectFit: 'contain' }}
+        />
+      </Link>
       <h1
         style={{
           fontSize: '3rem',

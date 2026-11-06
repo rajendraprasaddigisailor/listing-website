@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from '../components/Link';
 import './login.css';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { auth, verifyAdminAuthorization } from '../firebase';
@@ -131,12 +132,15 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onBackToHome, onLoginSuc
       <div className="admin-login-card">
         {/* Brand Header */}
         <div className="login-brand-header">
-          <div className="login-brand-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
-            </svg>
-          </div>
-          <span className="login-brand-title">Tiruvannamalai Portal</span>
+          <Link href="/" aria-label="TVM Yatri home" style={{ display: 'inline-block', marginBottom: '0.75rem', textDecoration: 'none' }}>
+            <img 
+              src="/tvm-yatri-logo.png" 
+              alt="TVM Yatri - Tiruvannamalai Stays & Travel Desk" 
+              width={64}
+              height={66}
+              style={{ height: '64px', width: 'auto', margin: '0 auto', display: 'block', borderRadius: '8px' }}
+            />
+          </Link>
           <span className="login-brand-subtitle">Spiritual Directory • Admin Gateway</span>
 
           <div className="login-heading-area">

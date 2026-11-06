@@ -247,6 +247,49 @@ section[id],
   flex-shrink: 0;
 }
 
+.brand-logo-img {
+  height: 56px;
+  width: auto;
+  max-height: 64px;
+  object-fit: contain;
+  display: block;
+  transition: transform var(--transition-normal);
+}
+
+.brand-link:hover .brand-logo-img {
+  transform: scale(1.02);
+}
+
+.footer-brand-logo-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  margin-bottom: 1.25rem;
+  transition: transform var(--transition-normal);
+  text-decoration: none;
+}
+
+.footer-brand-logo-card:hover {
+  transform: translateY(-2px);
+}
+
+.footer-brand-logo-card .brand-logo-img {
+  height: 52px;
+  width: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  .brand-logo-img {
+    height: 44px;
+    max-height: 48px;
+  }
+}
+
 .brand-emblem {
   width: 44px;
   height: 44px;

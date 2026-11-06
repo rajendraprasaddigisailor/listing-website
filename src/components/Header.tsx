@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from './Link';
 import { navigateToSection } from '../utils/navigation';
 
 interface HeaderProps {
@@ -79,17 +80,15 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
         <div className="container header-container">
           
           {/* Brand Logo */}
-          <a href="/" className="brand-link" onClick={(e) => handleNavClick('hero', e)} aria-label="Tiruvannamalai Portal Home">
-            <div className="brand-emblem">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
-              </svg>
-            </div>
-            <div className="brand-text">
-              <span className="brand-title">TIRUVANNAMALAI</span>
-              <span className="brand-subtitle">Spiritual & Travel Portal</span>
-            </div>
-          </a>
+          <Link href="/" className="brand-link" onClick={(e) => handleNavClick('hero', e)} aria-label="TVM Yatri home">
+            <img 
+              src="/tvm-yatri-logo-transparent.png" 
+              alt="TVM Yatri - Tiruvannamalai Stays & Travel Desk" 
+              className="brand-logo-img"
+              width={56}
+              height={58}
+            />
+          </Link>
 
           {/* Desktop Navigation */}
           <nav className="desktop-nav" aria-label="Main Navigation">
@@ -192,10 +191,15 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
       <div className={`mobile-nav-overlay ${mobileMenuOpen ? 'open' : ''}`} onClick={closeMobileMenu} aria-hidden={!mobileMenuOpen}>
         <div className="mobile-nav-drawer" onClick={(e) => e.stopPropagation()}>
           <div className="mobile-nav-header">
-            <div className="brand-text">
-              <span className="brand-title">Tiruvannamalai</span>
-              <span className="brand-subtitle">Directory Portal</span>
-            </div>
+            <Link href="/" className="brand-link" onClick={(e) => { closeMobileMenu(); handleNavClick('hero', e); }} aria-label="TVM Yatri home">
+              <img 
+                src="/tvm-yatri-logo-transparent.png" 
+                alt="TVM Yatri - Tiruvannamalai Stays & Travel Desk" 
+                className="brand-logo-img mobile-brand-logo"
+                width={44}
+                height={45}
+              />
+            </Link>
             <button className="mobile-close-btn" onClick={closeMobileMenu} aria-label="Close menu">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="18" y1="6" x2="6" y2="18"></line>

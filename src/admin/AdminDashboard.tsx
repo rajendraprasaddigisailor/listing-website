@@ -328,17 +328,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
           ======================================================================== */}
       <aside className={`admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="admin-sidebar-header">
-          <div className="admin-brand">
-            <div className="admin-brand-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
-              </svg>
-            </div>
-            <div className="admin-brand-text">
-              <span className="admin-brand-title">TIRUVANNAMALAI</span>
-              <span className="admin-brand-subtitle">Portal Admin</span>
-            </div>
-          </div>
+          <a href="/" className="admin-brand-link" aria-label="TVM Yatri home" style={{ display: 'flex', alignItems: 'center', background: '#ffffff', padding: '4px 8px', borderRadius: '6px', textDecoration: 'none' }}>
+            <img 
+              src="/tvm-yatri-logo.png" 
+              alt="TVM Yatri - Tiruvannamalai Stays & Travel Desk" 
+              style={{ height: '40px', width: 'auto', objectFit: 'contain' }}
+            />
+          </a>
           <button 
             className="admin-sidebar-close" 
             onClick={() => setMobileMenuOpen(false)}

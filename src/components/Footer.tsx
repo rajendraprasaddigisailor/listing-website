@@ -142,17 +142,15 @@ export const Footer: React.FC<FooterProps> = ({ onNotify }) => {
           
           {/* Column 1: Brand & Purpose */}
           <div className="footer-brand-col">
-            <a href="/" className="brand-link" onClick={(e) => navigateToSection('hero', e)} style={{ marginBottom: '1rem' }} aria-label="Tiruvannamalai Portal Home">
-              <div className="brand-emblem">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
-                </svg>
-              </div>
-              <div className="brand-text">
-                <span className="brand-title" style={{ color: '#ffffff' }}>TIRUVANNAMALAI</span>
-                <span className="brand-subtitle" style={{ color: 'var(--saffron-300)' }}>Spiritual & Travel Directory</span>
-              </div>
-            </a>
+            <Link href="/" className="footer-brand-logo-card" onClick={(e) => navigateToSection('hero', e)} aria-label="TVM Yatri home">
+              <img 
+                src="/tvm-yatri-logo.png" 
+                alt="TVM Yatri - Tiruvannamalai Stays & Travel Desk" 
+                className="brand-logo-img"
+                width={56}
+                height={58}
+              />
+            </Link>
             <p className="footer-brand-desc">
               A community-supported pilgrimage information directory established to help devotees, meditators, and travelers find verified accommodations, reliable transport, and authentic Girivalam timings around holy Mount Arunachala.
             </p>

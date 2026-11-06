@@ -9,7 +9,10 @@
 
 export const siteConfig = {
   name: 'TVM Yatri',
-  portalTitle: 'Tiruvannamalai Spiritual & Travel Directory',
+  portalTitle: 'TVM Yatri | Tiruvannamalai Stays & Travel Desk',
+  tagline: 'Tiruvannamalai Stays & Travel Desk',
+  logo: '/tvm-yatri-logo.png',
+  logoTransparent: '/tvm-yatri-logo-transparent.png',
   supportPhone: '+91 98400 12345',
   email: 'tvmyatri@gmail.com',
   officeAddress: {

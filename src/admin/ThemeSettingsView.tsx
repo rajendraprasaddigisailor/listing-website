@@ -762,29 +762,11 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({ onNotify, 
                 transition: 'background-color 0.25s ease, border-color 0.25s ease'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <div style={{
-                    width: '22px',
-                    height: '22px',
-                    borderRadius: '4px',
-                    backgroundColor: previewTokens.accent,
-                    color: previewTokens.accentContrast,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontWeight: 800,
-                    fontSize: '11px'
-                  }}>
-                    ॐ
-                  </div>
-                  <span style={{
-                    fontWeight: 800,
-                    fontFamily: 'Cinzel, serif',
-                    letterSpacing: '0.05em',
-                    color: previewTokens.primary,
-                    fontSize: '11px'
-                  }}>
-                    TIRUVANNAMALAI
-                  </span>
+                  <img 
+                    src="/tvm-yatri-logo-transparent.png" 
+                    alt="TVM Yatri" 
+                    style={{ height: '24px', width: 'auto', objectFit: 'contain' }} 
+                  />
                 </div>
                 
                 <div style={{ display: 'flex', gap: '0.65rem', fontWeight: 600, color: previewTokens.textColor, fontSize: '10px' }}>
@@ -991,7 +973,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({ onNotify, 
                 transition: 'background-color 0.25s ease'
               }}>
                 <div>
-                  © {new Date().getFullYear()} Tiruvannamalai Portal
+                  © {new Date().getFullYear()} TVM Yatri
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', opacity: 0.85 }}>
                   <span>Guidelines</span>
