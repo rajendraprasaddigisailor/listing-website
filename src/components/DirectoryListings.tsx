@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { Link } from './Link';
 import type { ListingItem, ListingType } from '../types';
 import { usePortalContext } from '../context/PortalContext';
-import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
 import { trackClickEvent } from '../services/analyticsService';
+import { ExpandableListingCard } from './ExpandableListingCard';
 
 interface DirectoryListingsProps {
   onSelectListing: (listing: ListingItem) => void;
@@ -147,133 +146,32 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
           </div>
         ) : (
           <div className="stays-grid">
-            {displayedListings.map(listing => {
+            {displayedListings.map((listing) => {
               const isCab = listing.category === 'Taxi / Cab Services';
-              const detailHref = isCab ? `/travels/${listing.slug}/` : `/hotels/${listing.slug}/`;
 
               return (
-              <article key={listing.id} className="stay-card" style={{ display: 'flex', flexDirection: 'column' }}>
-                <Link href={detailHref} className="stay-card-media" style={{ height: '200px', display: 'block', textDecoration: 'none' }}>
-                  <img 
-                    src={listing.image} 
-                    alt={listing.name} 
-                    loading="lazy" 
-                    decoding="async" 
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
-                  />
-                  <span className="stay-category-badge">{listing.category}</span>
-                  <span className="verified-badge">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    Direct Listing
-                  </span>
-                </Link>
-                <div className="stay-card-body" style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-                  <div className="stay-locality">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path></svg>
-                    {listing.location}
-                  </div>
-                  <h3 className="stay-title" style={{ fontSize: '1.15rem' }}>
-                    <Link href={detailHref} style={{ color: 'inherit', textDecoration: 'none' }}>
-                      {listing.name}
-                    </Link>
-                  </h3>
-                  <div className="stay-distance">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
-                    {listing.address}
-                  </div>
-                  <p style={{ fontSize: '0.8125rem', color: 'var(--charcoal-600)', lineHeight: '1.5', margin: '0.6rem 0 1rem 0', flexGrow: 1 }}>
-                    {listing.description.length > 110 ? `${listing.description.substring(0, 110)}...` : listing.description}
-                  </p>
-                  <div className="stay-card-footer" style={{ marginTop: 'auto', paddingTop: '0.75rem', borderTop: '1px solid #F1F5F9', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div className="stay-price-box">
-                        <span className="price-label">Tariff / Fee</span>
-                        <span className="price-value" style={{ fontSize: '1.05rem' }}>{listing.price}</span>
-                      </div>
-                      <Link 
-                        href={detailHref}
-                        className="btn-stay-details"
-                        onClick={() => {
-                          trackClickEvent({
-                            listing_id: listing.id,
-                            listing_name: listing.name,
-                            listing_type: getListingType(listing),
-                            event_type: 'book_click'
-                          });
-                        }}
-                        aria-label={`View details and book ${listing.name}`}
-                        style={{ padding: '0.55rem 0.95rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
-                      >
-                        <span>Book / Details</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                      </Link>
-                    </div>
-
-                    {/* Quick Call & WhatsApp Action Buttons */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed #E2E8F0' }}>
-                      <a
-                        href={buildTelLink(listing.phone || listing.contactNumber)}
-                        onClick={() => handleCallClick(listing)}
-                        className="btn-listing-action btn-listing-call"
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '0.35rem',
-                          padding: '0.45rem 0.6rem',
-                          borderRadius: 'var(--radius-sm)',
-                          fontSize: '0.8125rem',
-                          fontWeight: 700,
-                          backgroundColor: '#EFF6FF',
-                          color: '#1D4ED8',
-                          border: '1px solid #BFDBFE',
-                          textDecoration: 'none',
-                          transition: 'all 0.2s',
-                          cursor: 'pointer'
-                        }}
-                        title={`Call ${listing.name}`}
-                      >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                        </svg>
-                        <span>Call</span>
-                      </a>
-
-                      <a
-                        href={buildWhatsAppLink(listing.whatsappNumber || listing.phone || listing.contactNumber, listing.name)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => handleWhatsAppClick(listing)}
-                        className="btn-listing-action btn-listing-whatsapp"
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '0.35rem',
-                          padding: '0.45rem 0.6rem',
-                          borderRadius: 'var(--radius-sm)',
-                          fontSize: '0.8125rem',
-                          fontWeight: 700,
-                          backgroundColor: '#F0FDF4',
-                          color: '#15803D',
-                          border: '1px solid #BBF7D0',
-                          textDecoration: 'none',
-                          transition: 'all 0.2s',
-                          cursor: 'pointer'
-                        }}
-                        title={`WhatsApp message for ${listing.name}`}
-                      >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                        </svg>
-                        <span>WhatsApp</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+                <ExpandableListingCard
+                  key={listing.id}
+                  sectionId="directory-listings"
+                  listing={{
+                    id: listing.id,
+                    slug: listing.slug,
+                    name: listing.name,
+                    type: isCab ? 'cab' : 'stay',
+                    category: listing.category,
+                    locality: listing.location,
+                    distance: listing.address,
+                    price: listing.price,
+                    image: listing.image,
+                    verified: true,
+                    description: listing.description,
+                    phone: listing.phone || listing.contactNumber,
+                    whatsappNumber: listing.whatsappNumber || listing.phone || listing.contactNumber,
+                    detailsLabel: 'Book / Details',
+                  }}
+                />
+              );
+            })}
           </div>
         )}
 
