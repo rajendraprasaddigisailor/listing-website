@@ -85,8 +85,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
               src="/tvm-yatri-logo-transparent.png" 
               alt="TVM Yatri - Tiruvannamalai Stays & Travel Desk" 
               className="brand-logo-img"
-              width={56}
-              height={58}
+              width={64}
+              height={66}
             />
           </Link>
 

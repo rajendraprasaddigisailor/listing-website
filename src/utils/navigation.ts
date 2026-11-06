@@ -21,7 +21,7 @@ export function scrollToSection(sectionId: string, smooth = true): void {
   const el = document.getElementById(sectionId);
   if (el) {
     const header = document.getElementById('siteHeader') || document.querySelector('.site-header');
-    const headerOffset = header ? (header as HTMLElement).offsetHeight + 14 : 90;
+    const headerOffset = header ? (header as HTMLElement).offsetHeight + 16 : 96;
     const elementTop = el.getBoundingClientRect().top + window.scrollY;
     const targetY = Math.max(0, elementTop - headerOffset);
 
