@@ -234,6 +234,7 @@ section[id],
 .header-container {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   height: 80px;
 }
 
@@ -259,10 +260,10 @@ section[id],
 }
 
 .desktop-nav {
-  margin-left: 36px;
+  flex: 1;
   display: flex;
   align-items: center;
-  flex-shrink: 0;
+  justify-content: center;
 }
 
 .footer-brand-logo-card {
@@ -341,7 +342,8 @@ section[id],
 .nav-menu {
   display: flex;
   align-items: center;
-  gap: clamp(0.5rem, 0.9vw, 1.1rem);
+  justify-content: center;
+  gap: 30px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -387,7 +389,6 @@ section[id],
   align-items: center;
   gap: 0.75rem;
   flex-shrink: 0;
-  margin-left: auto;
 }
 
 .btn-pournami {
@@ -2962,12 +2963,9 @@ section[id],
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1280px) {
-  .desktop-nav {
-    margin-left: 24px;
-  }
+@media (min-width: 1024px) and (max-width: 1200px) {
   .nav-menu {
-    gap: 0.45rem;
+    gap: 16px;
   }
   .nav-link {
     font-size: 0.8125rem;
