@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import './admin.css';
 import { verifyAdminAuthorization } from '../firebase';
 import { ThemeSettingsView } from './ThemeSettingsView';
@@ -14,6 +14,7 @@ import { slugify, isValidSlug, generateUniqueSlug } from '../utils/slugUtils';
 import { ALL_HUB_SLUGS } from '../data/hubConfig';
 import { app } from '../firebase/config';
 import { getAggregatedClickStats } from '../services/analyticsService';
+import { getFirestoreListingStats } from '../services/firebaseService';
 import type { 
   StayItem, 
   CabRoute, 
@@ -95,6 +96,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
 
   // Click Tracking Analytics State
   const [clickStats, setClickStats] = useState<ListingClickStats[]>([]);
+  const [listingStatsMap, setListingStatsMap] = useState<Record<string, { totalCalls: number; totalWhatsapp: number }>>({});
   const [isLoadingClicks, setIsLoadingClicks] = useState<boolean>(false);
   const [analyticsTimeframe, setAnalyticsTimeframe] = useState<'today' | '7days' | '30days' | 'all'>('7days');
   const [analyticsSearch, setAnalyticsSearch] = useState<string>('');
@@ -103,8 +105,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
   const refreshClickStats = async () => {
     setIsLoadingClicks(true);
     try {
-      const stats = await getAggregatedClickStats();
+      const [stats, dbStats] = await Promise.all([
+        getAggregatedClickStats().catch(() => []),
+        getFirestoreListingStats().catch(() => ({}))
+      ]);
       setClickStats(stats);
+      setListingStatsMap(dbStats);
     } catch (err) {
       console.warn('Error loading click stats:', err);
     } finally {
@@ -113,7 +119,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
   };
 
   useEffect(() => {
-    if (activeView === 'analytics' || activeView === 'dashboard') {
+    if (activeView === 'analytics' || activeView === 'dashboard' || activeView === 'listings' || activeView === 'stays') {
       refreshClickStats();
     }
   }, [activeView]);
@@ -121,7 +127,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
   // Search & Filter States
   const [listingSearch, setListingSearch] = useState('');
   const [listingCategoryFilter, setListingCategoryFilter] = useState('all');
+  const [listingZoneFilter, setListingZoneFilter] = useState('all');
+  const [listingTypeFilter, setListingTypeFilter] = useState('all');
   const [listingStatusFilter, setListingStatusFilter] = useState('all');
+  const [needsReviewOnly, setNeedsReviewOnly] = useState(false);
+  const [sortField, setSortField] = useState<'sno' | 'name' | 'tariff' | 'calls'>('sno');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [selectedListingIds, setSelectedListingIds] = useState<Set<string>>(new Set());
+
+  // CSV Import State
+  const [csvImportModal, setCsvImportModal] = useState<{
+    open: boolean;
+    rows: any[];
+    warnings: string[];
+    errors: string[];
+  }>({ open: false, rows: [], warnings: [], errors: [] });
+  const [isImporting, setIsImporting] = useState(false);
 
   const [staySearch, setStaySearch] = useState('');
   const [stayFilter, setStayFilter] = useState('all');
@@ -228,6 +250,633 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
     const matchesStatus = listingStatusFilter === 'all' || item.status === listingStatusFilter;
     return matchesSearch && matchesCategory && matchesStatus;
   });
+
+  // Directory Listings 40+ Upgrade Helpers & Logic
+  const snoMap = useMemo(() => {
+    const map = new Map<string, string>();
+    listings.forEach((item, idx) => {
+      map.set(item.id, `TVM-${String(idx + 1).padStart(3, '0')}`);
+    });
+    return map;
+  }, [listings]);
+
+  const getSno = (item: ListingItem) => snoMap.get(item.id) || 'TVM-001';
+
+  const phoneCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    listings.forEach(l => {
+      const raw = l.phone || l.contactNumber || '';
+      const digits = raw.replace(/\D/g, '').slice(-10);
+      if (digits.length >= 8) {
+        counts[digits] = (counts[digits] || 0) + 1;
+      }
+    });
+    return counts;
+  }, [listings]);
+
+  const getNeedsReviewInfo = (item: ListingItem) => {
+    const reasons: string[] = [];
+    const rawPhone = (item.phone || item.contactNumber || '').trim();
+    const digits = rawPhone.replace(/\D/g, '').slice(-10);
+
+    if (!rawPhone || digits.length < 8) {
+      reasons.push('No phone number');
+    } else if (phoneCounts[digits] > 1) {
+      reasons.push('Duplicate phone on another property');
+    }
+
+    if (!item.image || item.image.trim() === '' || item.image.includes('placeholder') || item.image.endsWith('placeholder.webp')) {
+      reasons.push('No real image');
+    }
+
+    if (!item.googleMapsUrl || item.googleMapsUrl.trim() === '') {
+      reasons.push('No Maps link');
+    }
+
+    return {
+      needsReview: reasons.length > 0,
+      reasons
+    };
+  };
+
+  const getListingCalls = (item: ListingItem): number => {
+    const statDoc = listingStatsMap[item.id] || listingStatsMap[item.slug];
+    if (statDoc && typeof statDoc.totalCalls === 'number') {
+      return statDoc.totalCalls;
+    }
+    const cStat = clickStats.find(c => c.listing_id === item.id || c.listing_id === item.slug);
+    return cStat?.allTime?.call ?? 0;
+  };
+
+  const getListingWhatsapp = (item: ListingItem): number => {
+    const statDoc = listingStatsMap[item.id] || listingStatsMap[item.slug];
+    if (statDoc && typeof statDoc.totalWhatsapp === 'number') {
+      return statDoc.totalWhatsapp;
+    }
+    const cStat = clickStats.find(c => c.listing_id === item.id || c.listing_id === item.slug);
+    return cStat?.allTime?.whatsapp ?? 0;
+  };
+
+  const formatZoneDisplay = (zoneKey: string) => {
+    switch (zoneKey) {
+      case 'near-temple': return 'Near Temple';
+      case 'near-ramanasramam': return 'Near Ramanasramam';
+      case 'girivalam-road': return 'Girivalam Road';
+      case 'near-transit': return 'Transit / Bus Stand';
+      case 'budget': return 'Transit / Budget';
+      default: return zoneKey;
+    }
+  };
+
+  const getPropertyZoneLabel = (item: ListingItem) => {
+    if (item.zones && item.zones.length > 0) {
+      return item.zones.map(formatZoneDisplay).join(', ');
+    }
+    const loc = ((item.location || '') + ' ' + (item.address || '')).toLowerCase();
+    if (loc.includes('temple') || loc.includes('gopuram') || loc.includes('car street')) return 'Near Temple';
+    if (loc.includes('ramana') || loc.includes('chengam')) return 'Near Ramanasramam';
+    if (loc.includes('girivalam')) return 'Girivalam Road';
+    if (loc.includes('railway') || loc.includes('bus stand') || loc.includes('transit')) return 'Transit / Bus Stand';
+    return item.location || 'Tiruvannamalai';
+  };
+
+  const isStayFeatured = (item: ListingItem): boolean => {
+    return stays.some(s => 
+      s.id === item.id || 
+      (s.slug && item.slug && s.slug === item.slug) || 
+      (s.name && item.name && s.name.toLowerCase().trim() === item.name.toLowerCase().trim())
+    );
+  };
+
+  const handleToggleFeatured = async (item: ListingItem) => {
+    const matchingStay = stays.find(s => 
+      s.id === item.id || 
+      (s.slug && item.slug && s.slug === item.slug) || 
+      (s.name && item.name && s.name.toLowerCase().trim() === item.name.toLowerCase().trim())
+    );
+
+    try {
+      if (matchingStay) {
+        await deleteStay(matchingStay.id);
+        showNotification(`"${item.name}" removed from homepage featured stays.`);
+      } else {
+        let categoryType: 'resort' | 'ashram' | 'temple' | 'girivalam' = 'temple';
+        const zoneStr = ((item.zones || []).join(' ') + ' ' + (item.location || '') + ' ' + (item.address || '')).toLowerCase();
+        if (zoneStr.includes('ashram') || zoneStr.includes('ramana')) categoryType = 'ashram';
+        else if (zoneStr.includes('girivalam')) categoryType = 'girivalam';
+        else if (zoneStr.includes('resort') || (item.category && item.category.toLowerCase().includes('resort'))) categoryType = 'resort';
+        else categoryType = 'temple';
+
+        const newStay: Omit<StayItem, 'id'> = {
+          slug: item.slug || slugify(item.name),
+          name: item.name,
+          category: item.category || 'Hotels',
+          categoryType,
+          locality: item.location || item.address || 'Tiruvannamalai',
+          distance: item.address || item.location || 'Near Temple',
+          price: item.price || '₹1,500 / night',
+          image: item.image || '/assets/images/placeholder.webp',
+          verified: item.verified ?? true,
+          amenities: item.amenities && item.amenities.length > 0 ? item.amenities : ['Hot Water', 'WiFi', 'Power Backup'],
+          description: item.shortDescription || item.description || '',
+          status: item.status || 'Active',
+          phone: item.phone || item.contactNumber,
+          whatsappNumber: item.whatsappNumber,
+          zones: item.zones || []
+        };
+        await addStay(newStay);
+        showNotification(`"${item.name}" is now featured on the homepage.`);
+      }
+    } catch (err: any) {
+      console.error('Error toggling featured stay:', err);
+      showNotification(`Database Error: Could not update featured status. ${err?.message || 'Access denied.'}`);
+    }
+  };
+
+  const existingTypes = useMemo(() => {
+    const types = new Set<string>();
+    listings.forEach(l => {
+      if (l.category) types.add(l.category);
+    });
+    ['Hotels', 'Lodges', 'Homestays', 'Resorts', 'Ashrams'].forEach(t => types.add(t));
+    return Array.from(types);
+  }, [listings]);
+
+  const filteredAndSortedListings = useMemo(() => {
+    const searchLower = listingSearch.toLowerCase().trim();
+
+    const filtered = listings.filter(item => {
+      // 1. Search filter: name, address, phone
+      if (searchLower) {
+        const nameMatch = item.name.toLowerCase().includes(searchLower);
+        const addressMatch = (item.address || '').toLowerCase().includes(searchLower) || (item.location || '').toLowerCase().includes(searchLower);
+        const phoneRaw = (item.phone || item.contactNumber || '').toLowerCase();
+        const phoneDigits = phoneRaw.replace(/\D/g, '');
+        const searchDigits = searchLower.replace(/\D/g, '');
+        const phoneMatch = phoneRaw.includes(searchLower) || (searchDigits.length >= 3 && phoneDigits.includes(searchDigits));
+        if (!nameMatch && !addressMatch && !phoneMatch) {
+          return false;
+        }
+      }
+
+      // 2. Zone filter
+      if (listingZoneFilter !== 'all') {
+        const zoneKey = listingZoneFilter;
+        const itemZones = item.zones || [];
+        const itemLoc = ((item.location || '') + ' ' + (item.address || '')).toLowerCase();
+        const inZones = itemZones.includes(zoneKey);
+        let inLoc = false;
+        if (zoneKey === 'near-temple' && (itemLoc.includes('temple') || itemLoc.includes('gopuram') || itemLoc.includes('car street'))) inLoc = true;
+        if (zoneKey === 'near-ramanasramam' && (itemLoc.includes('ramana') || itemLoc.includes('chengam') || itemLoc.includes('ashram'))) inLoc = true;
+        if (zoneKey === 'girivalam-road' && (itemLoc.includes('girivalam') || itemLoc.includes('outer ring'))) inLoc = true;
+        if (zoneKey === 'near-transit' && (itemLoc.includes('railway') || itemLoc.includes('bus stand') || itemLoc.includes('transit') || itemLoc.includes('station'))) inLoc = true;
+
+        if (!inZones && !inLoc) {
+          return false;
+        }
+      }
+
+      // 3. Type filter
+      if (listingTypeFilter !== 'all') {
+        if (item.category !== listingTypeFilter) {
+          return false;
+        }
+      }
+
+      // 4. Status filter
+      if (listingStatusFilter !== 'all') {
+        if (item.status !== listingStatusFilter) {
+          return false;
+        }
+      }
+
+      // 5. Needs Review Only toggle
+      if (needsReviewOnly) {
+        const reviewInfo = getNeedsReviewInfo(item);
+        if (!reviewInfo.needsReview) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+
+    return filtered.sort((a, b) => {
+      let comparison = 0;
+      if (sortField === 'sno') {
+        const snoA = parseInt((snoMap.get(a.id) || '0').replace(/\D/g, ''), 10);
+        const snoB = parseInt((snoMap.get(b.id) || '0').replace(/\D/g, ''), 10);
+        comparison = snoA - snoB;
+      } else if (sortField === 'name') {
+        comparison = a.name.localeCompare(b.name);
+      } else if (sortField === 'tariff') {
+        const numA = (a.price || '').match(/\d+([,.]\d+)?/);
+        const valA = numA ? parseFloat(numA[0].replace(/,/g, '')) : 0;
+        const numB = (b.price || '').match(/\d+([,.]\d+)?/);
+        const valB = numB ? parseFloat(numB[0].replace(/,/g, '')) : 0;
+        comparison = valA - valB;
+      } else if (sortField === 'calls') {
+        const callsA = getListingCalls(a);
+        const callsB = getListingCalls(b);
+        comparison = callsA - callsB;
+      }
+      return sortOrder === 'asc' ? comparison : -comparison;
+    });
+  }, [listings, listingSearch, listingZoneFilter, listingTypeFilter, listingStatusFilter, needsReviewOnly, sortField, sortOrder, snoMap, phoneCounts, listingStatsMap, clickStats]);
+
+  const ITEMS_PER_PAGE = 20;
+  const totalPages = Math.ceil(filteredAndSortedListings.length / ITEMS_PER_PAGE) || 1;
+  const safeCurrentPage = Math.min(Math.max(currentPage, 1), totalPages);
+  const paginatedListings = useMemo(() => {
+    const start = (safeCurrentPage - 1) * ITEMS_PER_PAGE;
+    return filteredAndSortedListings.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredAndSortedListings, safeCurrentPage]);
+
+  const handleSort = (field: 'sno' | 'name' | 'tariff' | 'calls') => {
+    if (sortField === field) {
+      setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortOrder('asc');
+    }
+    setCurrentPage(1);
+  };
+
+  const handleToggleSelectAllOnPage = () => {
+    const allSelected = paginatedListings.length > 0 && paginatedListings.every(l => selectedListingIds.has(l.id));
+    const next = new Set(selectedListingIds);
+    if (allSelected) {
+      paginatedListings.forEach(l => next.delete(l.id));
+    } else {
+      paginatedListings.forEach(l => next.add(l.id));
+    }
+    setSelectedListingIds(next);
+  };
+
+  const handleToggleSelectRow = (id: string) => {
+    const next = new Set(selectedListingIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelectedListingIds(next);
+  };
+
+  const handleBulkSetActive = async () => {
+    const count = selectedListingIds.size;
+    if (count === 0) return;
+    try {
+      for (const id of Array.from(selectedListingIds)) {
+        await updateListing(id, { status: 'Active' });
+      }
+      showNotification(`Updated ${count} properties to Active.`);
+      setSelectedListingIds(new Set());
+    } catch (err: any) {
+      showNotification(`Error updating status: ${err?.message || 'Access denied'}`);
+    }
+  };
+
+  const handleBulkSetInactive = async () => {
+    const count = selectedListingIds.size;
+    if (count === 0) return;
+    try {
+      for (const id of Array.from(selectedListingIds)) {
+        await updateListing(id, { status: 'Inactive' });
+      }
+      showNotification(`Updated ${count} properties to Inactive.`);
+      setSelectedListingIds(new Set());
+    } catch (err: any) {
+      showNotification(`Error updating status: ${err?.message || 'Access denied'}`);
+    }
+  };
+
+  const handleBulkDelete = () => {
+    const count = selectedListingIds.size;
+    if (count === 0) return;
+    setDeleteDialog({
+      open: true,
+      title: `${count} selected properties`,
+      itemType: 'Properties',
+      onConfirm: async () => {
+        try {
+          for (const id of Array.from(selectedListingIds)) {
+            await deleteListing(id);
+          }
+          setSelectedListingIds(new Set());
+          setDeleteDialog({ open: false, title: '', itemType: '', onConfirm: () => {} });
+          showNotification(`Permanently deleted ${count} properties.`);
+        } catch (err: any) {
+          showNotification(`Error deleting properties: ${err?.message || 'Access denied'}`);
+        }
+      }
+    });
+  };
+
+  const handleExportCsv = () => {
+    const headers = [
+      'S.No',
+      'Category / Zone',
+      'Property Name',
+      'Property Type',
+      'Landmark / Address',
+      'Indicative Tariff',
+      'Key Amenities',
+      'Direct Phone / Desk Number',
+      'Google Maps Link',
+      'Image Link / Asset URL',
+      'WhatsApp Pre-filled Message'
+    ];
+
+    const escapeCsv = (val: string | undefined | null) => {
+      const str = String(val ?? '');
+      if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
+
+    const rows = listings.map((item, idx) => {
+      const sno = snoMap.get(item.id) || `TVM-${String(idx + 1).padStart(3, '0')}`;
+      const zoneStr = item.zones && item.zones.length > 0 
+        ? item.zones.map(z => formatZoneDisplay(z)).join(', ')
+        : (item.location || 'Tiruvannamalai');
+      const name = item.name;
+      const type = item.category || 'Hotel';
+      const address = item.address || item.location || '';
+      const tariff = item.price || '';
+      const amenities = (item.amenities || []).join(', ');
+      const phone = item.phone || item.contactNumber || '';
+      const maps = item.googleMapsUrl || '';
+      const image = item.image || '';
+      const prefilledWhatsApp = `Vanakkam, I found ${item.name} on TVM Yatri. Please share room availability and tariff.`;
+
+      return [
+        escapeCsv(sno),
+        escapeCsv(zoneStr),
+        escapeCsv(name),
+        escapeCsv(type),
+        escapeCsv(address),
+        escapeCsv(tariff),
+        escapeCsv(amenities),
+        escapeCsv(phone),
+        escapeCsv(maps),
+        escapeCsv(image),
+        escapeCsv(prefilledWhatsApp)
+      ].join(',');
+    });
+
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `tvm-yatri-directory-listings-${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showNotification(`Exported ${listings.length} listings to CSV.`);
+  };
+
+  const parseCsvText = (text: string): string[][] => {
+    const rows: string[][] = [];
+    let currentRow: string[] = [];
+    let currentVal = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      const nextChar = text[i + 1];
+
+      if (inQuotes) {
+        if (char === '"' && nextChar === '"') {
+          currentVal += '"';
+          i++;
+        } else if (char === '"') {
+          inQuotes = false;
+        } else {
+          currentVal += char;
+        }
+      } else {
+        if (char === '"') {
+          inQuotes = true;
+        } else if (char === ',') {
+          currentRow.push(currentVal.trim());
+          currentVal = '';
+        } else if (char === '\r') {
+          if (nextChar === '\n') i++;
+          currentRow.push(currentVal.trim());
+          if (currentRow.some(col => col.length > 0)) {
+            rows.push(currentRow);
+          }
+          currentRow = [];
+          currentVal = '';
+        } else if (char === '\n') {
+          currentRow.push(currentVal.trim());
+          if (currentRow.some(col => col.length > 0)) {
+            rows.push(currentRow);
+          }
+          currentRow = [];
+          currentVal = '';
+        } else {
+          currentVal += char;
+        }
+      }
+    }
+
+    if (currentVal.length > 0 || currentRow.length > 0) {
+      currentRow.push(currentVal.trim());
+      if (currentRow.some(col => col.length > 0)) {
+        rows.push(currentRow);
+      }
+    }
+
+    return rows;
+  };
+
+  const handleCsvFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const text = event.target?.result as string;
+        if (!text) return;
+
+        const rawRows = parseCsvText(text);
+        if (rawRows.length < 2) {
+          showNotification('CSV file is empty or missing headers.');
+          return;
+        }
+
+        const headers = rawRows[0].map(h => h.toLowerCase().trim());
+        const findColIdx = (keywords: string[]) => headers.findIndex(h => keywords.some(k => h.includes(k)));
+
+        const nameIdx = findColIdx(['property name', 'name', 'title', 'hotel']);
+        const phoneIdx = findColIdx(['phone', 'contact', 'desk number', 'mobile']);
+        const zoneIdx = findColIdx(['category / zone', 'zone', 'area', 'locality']);
+        const typeIdx = findColIdx(['property type', 'type', 'category']);
+        const addressIdx = findColIdx(['landmark', 'address', 'location']);
+        const tariffIdx = findColIdx(['indicative tariff', 'tariff', 'price', 'rate']);
+        const amenitiesIdx = findColIdx(['amenities', 'facilities']);
+        const mapsIdx = findColIdx(['google maps', 'maps', 'map']);
+        const imageIdx = findColIdx(['image', 'asset', 'photo', 'url']);
+
+        if (nameIdx === -1) {
+          showNotification('Could not find "Property Name" column in CSV.');
+          return;
+        }
+
+        const parsedRows: any[] = [];
+        const warnings: string[] = [];
+        const errors: string[] = [];
+        const seenPhonesInCsv: Record<string, number> = {};
+
+        for (let i = 1; i < rawRows.length; i++) {
+          const row = rawRows[i];
+          if (row.length === 0 || row.every(cell => !cell.trim())) continue;
+
+          const name = (row[nameIdx] || '').trim();
+          const rawPhone = phoneIdx !== -1 ? (row[phoneIdx] || '').trim() : '';
+          const zone = zoneIdx !== -1 ? (row[zoneIdx] || '').trim() : '';
+          const type = typeIdx !== -1 ? (row[typeIdx] || '').trim() : 'Hotels';
+          const address = addressIdx !== -1 ? (row[addressIdx] || '').trim() : '';
+          const tariff = tariffIdx !== -1 ? (row[tariffIdx] || '').trim() : '₹1,500 / night';
+          const rawAmenities = amenitiesIdx !== -1 ? (row[amenitiesIdx] || '').trim() : '';
+          const amenities = rawAmenities ? rawAmenities.split(',').map(s => s.trim()).filter(Boolean) : ['Hot Water', 'WiFi', 'Power Backup'];
+          const maps = mapsIdx !== -1 ? (row[mapsIdx] || '').trim() : '';
+          const image = imageIdx !== -1 ? (row[imageIdx] || '').trim() : '';
+
+          const rowWarnings: string[] = [];
+          const rowErrors: string[] = [];
+
+          if (!name) {
+            rowErrors.push(`Row ${i + 1}: Missing property name.`);
+            errors.push(`Row ${i + 1}: Missing property name.`);
+          }
+
+          const phoneDigits = rawPhone.replace(/\D/g, '').slice(-10);
+          if (!rawPhone || phoneDigits.length < 8) {
+            rowWarnings.push('Missing contact phone number.');
+            warnings.push(`Row ${i + 1} ("${name || 'Unnamed'}"): Missing contact phone.`);
+          } else {
+            const existingWithPhone = listings.find(l => {
+              const p = (l.phone || l.contactNumber || '').replace(/\D/g, '').slice(-10);
+              return p.length >= 8 && p === phoneDigits;
+            });
+            if (existingWithPhone) {
+              rowWarnings.push(`Duplicate phone: matches existing property "${existingWithPhone.name}".`);
+              warnings.push(`Row ${i + 1} ("${name}"): Phone ${rawPhone} already exists on "${existingWithPhone.name}".`);
+            }
+
+            if (seenPhonesInCsv[phoneDigits]) {
+              rowWarnings.push(`Duplicate phone within CSV (shared with row ${seenPhonesInCsv[phoneDigits]}).`);
+              warnings.push(`Row ${i + 1} ("${name}"): Duplicate phone shared with row ${seenPhonesInCsv[phoneDigits]}.`);
+            } else {
+              seenPhonesInCsv[phoneDigits] = i + 1;
+            }
+          }
+
+          if (!image) {
+            rowWarnings.push('No image link provided (default placeholder will be used).');
+          }
+
+          if (!maps) {
+            rowWarnings.push('Missing Google Maps link.');
+          }
+
+          const status = rowErrors.length > 0 ? 'error' : rowWarnings.length > 0 ? 'warning' : 'valid';
+
+          parsedRows.push({
+            rowNumber: i + 1,
+            name,
+            phone: rawPhone,
+            zone,
+            type,
+            address,
+            tariff,
+            amenities,
+            maps,
+            image,
+            status,
+            messages: [...rowErrors, ...rowWarnings]
+          });
+        }
+
+        setCsvImportModal({
+          open: true,
+          rows: parsedRows,
+          warnings,
+          errors
+        });
+      } catch (err: any) {
+        showNotification(`Error parsing CSV file: ${err?.message || 'Invalid format'}`);
+      }
+    };
+
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleConfirmImport = async () => {
+    setIsImporting(true);
+    try {
+      const validRows = csvImportModal.rows.filter(r => r.status !== 'error');
+      let importedCount = 0;
+
+      for (const r of validRows) {
+        let zones: string[] = [];
+        const zLower = (r.zone || '').toLowerCase();
+        if (zLower.includes('temple') || zLower.includes('gopuram') || zLower.includes('car street')) zones.push('near-temple');
+        if (zLower.includes('ramana') || zLower.includes('chengam') || zLower.includes('ashram')) zones.push('near-ramanasramam');
+        if (zLower.includes('girivalam') || zLower.includes('outer ring')) zones.push('girivalam-road');
+        if (zLower.includes('transit') || zLower.includes('railway') || zLower.includes('bus')) zones.push('near-transit');
+        if (zones.length === 0) zones.push('near-temple');
+
+        const existingSlugs = listings.map(l => l.slug).filter(Boolean);
+        const generatedSlug = generateUniqueSlug(slugify(r.name), existingSlugs);
+
+        const validatedPhone = validateAndFormatIndianPhone(r.phone);
+        const phoneVal = validatedPhone.isValid ? validatedPhone.formatted : r.phone;
+
+        let category: ListingCategory = 'Hotels';
+        const typeLower = (r.type || '').toLowerCase();
+        if (typeLower.includes('lodge')) category = 'Lodges';
+        else if (typeLower.includes('homestay') || typeLower.includes('ashram') || typeLower.includes('guest house')) category = 'Homestays';
+        else if (typeLower.includes('restaurant')) category = 'Restaurants';
+        else if (typeLower.includes('tourist') || typeLower.includes('place')) category = 'Tourist Places';
+        else if (typeLower.includes('cab') || typeLower.includes('taxi')) category = 'Taxi / Cab Services';
+
+        await addListing({
+          slug: generatedSlug,
+          name: r.name,
+          category,
+          description: `Verified ${category.toLowerCase().replace(/s$/, '')} in sacred Tiruvannamalai offering clean, comfortable accommodations for pilgrims, meditators, and visitors.`,
+          shortDescription: `Comfortable and convenient accommodation located in ${r.address || 'Tiruvannamalai'}.`,
+          address: r.address || 'Tiruvannamalai, Tamil Nadu 606601',
+          location: r.address || 'Tiruvannamalai',
+          contactNumber: phoneVal,
+          phone: phoneVal,
+          price: r.tariff || '₹1,500 / night',
+          image: r.image || '/assets/images/placeholder.webp',
+          status: 'Active',
+          zones,
+          googleMapsUrl: r.maps || '',
+          amenities: r.amenities.length > 0 ? r.amenities : ['Hot Water', 'WiFi', 'Power Backup'],
+          verified: true
+        });
+
+        importedCount++;
+      }
+
+      setCsvImportModal({ open: false, rows: [], warnings: [], errors: [] });
+      showNotification(`Successfully imported ${importedCount} properties into directory listings.`);
+    } catch (err: any) {
+      console.error('Import error:', err);
+      showNotification(`Database Error importing properties: ${err?.message || 'Access denied or network error.'}`);
+    } finally {
+      setIsImporting(false);
+    }
+  };
 
   // Filtered Stays
   const filteredStays = stays.filter((stay) => {
@@ -362,19 +1011,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
           </button>
 
           <button 
-            className={`admin-nav-item ${activeView === 'listings' ? 'active' : ''}`}
+            className={`admin-nav-item ${activeView === 'listings' || activeView === 'stays' ? 'active' : ''}`}
             onClick={() => { setActiveView('listings'); setMobileMenuOpen(false); }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6h16M4 12h16M4 18h11"></path><circle cx="19" cy="18" r="2"></circle></svg>
-            <span>Listings</span>
-          </button>
-
-          <button 
-            className={`admin-nav-item ${activeView === 'stays' ? 'active' : ''}`}
-            onClick={() => { setActiveView('stays'); setMobileMenuOpen(false); }}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-            <span>Manage Stays</span>
+            <span>Directory Listings</span>
           </button>
 
           <button 
@@ -516,8 +1157,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
               <span className="breadcrumb-divider">/</span>
               <span className="breadcrumb-active">
                 {activeView === 'dashboard' && 'Dashboard Overview'}
-                {activeView === 'listings' && 'Listings Management'}
-                {activeView === 'stays' && 'Manage Stays & Hotels'}
+                {(activeView === 'listings' || activeView === 'stays') && 'Directory Listings'}
                 {activeView === 'cabs' && 'Manage Cabs & Routes'}
                 {activeView === 'girivalam' && 'Girivalam Calendar'}
                 {activeView === 'ashta-lingam' && 'Ashta Lingam'}
@@ -608,7 +1248,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                   </div>
                 </div>
 
-                <div className="metric-card" style={{ cursor: 'pointer' }} onClick={() => setActiveView('stays')}>
+                <div className="metric-card" style={{ cursor: 'pointer' }} onClick={() => setActiveView('listings')}>
                   <div className="metric-info">
                     <h4>Stays & Ashrams</h4>
                     <div className="metric-value">{stays.length}</div>
@@ -778,312 +1418,654 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
           {/* ====================================================================
               2. VIEW: LISTINGS MANAGEMENT
               ==================================================================== */}
-          {activeView === 'listings' && (
+          {/* ====================================================================
+              2. VIEW: DIRECTORY LISTINGS (40+ REAL PROPERTIES MANAGEMENT)
+              ==================================================================== */}
+          {(activeView === 'listings' || activeView === 'stays') && (
             <div className="view-content-wrapper listings-view-content">
               {/* Standardized Page Heading */}
               <div className="admin-page-header">
                 <div className="page-header-text">
                   <h1 className="page-header-title">Directory Listings</h1>
                   <p className="page-header-subtitle">
-                    Manage all business and pilgrimage listings. Inactive listings are immediately hidden from the public portal.
+                    Manage all verified pilgrimage hotels, homestays, and devotee accommodations. Inactive listings are immediately hidden from the public portal.
                   </p>
                 </div>
-                <div className="page-header-actions">
+                <div className="page-header-actions" style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
                   <button 
+                    type="button"
+                    className="btn-admin-action btn-admin-secondary"
+                    onClick={handleExportCsv}
+                    title="Export all properties to CSV matching Google Sheet columns"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Export CSV
+                  </button>
+
+                  <label 
+                    className="btn-admin-action btn-admin-secondary"
+                    style={{ cursor: 'pointer', margin: 0, display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+                    title="Import properties from CSV with preview and duplicate check"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Import CSV
+                    <input 
+                      type="file" 
+                      accept=".csv" 
+                      style={{ display: 'none' }}
+                      onChange={handleCsvFileSelect}
+                    />
+                  </label>
+
+                  <button 
+                    type="button"
                     className="btn-admin-action btn-admin-primary"
                     onClick={() => setListingModal({ open: true, item: null })}
                   >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                    + Add New Listing
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    + Add Property
                   </button>
                 </div>
               </div>
 
               <div className="admin-table-card">
-                <div className="admin-filters-bar">
-                  <div className="search-input-wrap">
+                {/* Filters Bar */}
+                <div className="admin-filters-bar" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
+                  <div className="search-input-wrap" style={{ flex: '1 1 240px', minWidth: '220px' }}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     <input 
                       type="text" 
-                      placeholder="Search listings by name, address, or location..."
+                      placeholder="Search listings by name, address, or phone..."
                       value={listingSearch}
-                      onChange={(e) => setListingSearch(e.target.value)}
+                      onChange={(e) => { setListingSearch(e.target.value); setCurrentPage(1); }}
                     />
                   </div>
 
+                  {/* Zone Filter (The 4 Zones) */}
                   <select 
                     className="admin-form-select"
-                    value={listingCategoryFilter}
-                    onChange={(e) => setListingCategoryFilter(e.target.value)}
+                    value={listingZoneFilter}
+                    onChange={(e) => { setListingZoneFilter(e.target.value); setCurrentPage(1); }}
                     style={{ width: '180px' }}
+                    aria-label="Filter by Zone"
                   >
-                    <option value="all">All Categories</option>
-                    <option value="Hotels">Hotels</option>
-                    <option value="Lodges">Lodges</option>
-                    <option value="Homestays">Homestays</option>
-                    <option value="Restaurants">Restaurants</option>
-                    <option value="Tourist Places">Tourist Places</option>
-                    <option value="Taxi / Cab Services">Taxi / Cab Services</option>
+                    <option value="all">All Zones</option>
+                    <option value="near-temple">Near Temple</option>
+                    <option value="near-ramanasramam">Near Ramanasramam</option>
+                    <option value="girivalam-road">Girivalam Road</option>
+                    <option value="near-transit">Transit / Bus Stand</option>
                   </select>
 
+                  {/* Type Filter */}
+                  <select 
+                    className="admin-form-select"
+                    value={listingTypeFilter}
+                    onChange={(e) => { setListingTypeFilter(e.target.value); setCurrentPage(1); }}
+                    style={{ width: '150px' }}
+                    aria-label="Filter by Type"
+                  >
+                    <option value="all">All Types</option>
+                    {existingTypes.map(t => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
+
+                  {/* Status Filter */}
                   <select 
                     className="admin-form-select"
                     value={listingStatusFilter}
-                    onChange={(e) => setListingStatusFilter(e.target.value)}
-                    style={{ width: '140px' }}
+                    onChange={(e) => { setListingStatusFilter(e.target.value); setCurrentPage(1); }}
+                    style={{ width: '130px' }}
+                    aria-label="Filter by Status"
                   >
                     <option value="all">All Status</option>
                     <option value="Active">Active</option>
-                    <option value="Pending">Pending</option>
                     <option value="Inactive">Inactive</option>
                   </select>
 
-                  <div className="table-item-count" style={{ marginLeft: 'auto' }}>
-                    {filteredListings.length} {filteredListings.length === 1 ? 'Listing' : 'Listings'}
+                  {/* Needs Review Only Toggle */}
+                  <button
+                    type="button"
+                    onClick={() => { setNeedsReviewOnly(prev => !prev); setCurrentPage(1); }}
+                    className="btn-admin-action"
+                    style={{
+                      height: '40px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.4rem',
+                      backgroundColor: needsReviewOnly ? '#FEF3C7' : '#FFFFFF',
+                      color: needsReviewOnly ? '#92400E' : 'var(--admin-navy-700)',
+                      borderColor: needsReviewOnly ? '#F59E0B' : 'var(--admin-border)',
+                      fontWeight: 600
+                    }}
+                    title="Toggle to view only listings requiring review or missing details"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                      <line x1="12" y1="9" x2="12" y2="13"></line>
+                      <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    Needs Review Only
+                  </button>
+
+                  <div className="table-item-count" style={{ marginLeft: 'auto', fontWeight: 600 }}>
+                    {filteredAndSortedListings.length} {filteredAndSortedListings.length === 1 ? 'Listing' : 'Listings'}
                   </div>
                 </div>
 
+                {/* Bulk Actions Toolbar (when rows selected) */}
+                {selectedListingIds.size > 0 && (
+                  <div className="bulk-actions-toolbar">
+                    <span style={{ fontWeight: 700, color: '#1E40AF', fontSize: '0.875rem' }}>
+                      {selectedListingIds.size} {selectedListingIds.size === 1 ? 'property' : 'properties'} selected
+                    </span>
+                    <div style={{ display: 'flex', gap: '0.5rem', marginLeft: 'auto', alignItems: 'center', flexWrap: 'wrap' }}>
+                      <button 
+                        type="button"
+                        className="btn-admin-action"
+                        style={{ backgroundColor: '#10B981', color: '#fff', fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}
+                        onClick={handleBulkSetActive}
+                      >
+                        Set Active
+                      </button>
+                      <button 
+                        type="button"
+                        className="btn-admin-action"
+                        style={{ backgroundColor: '#64748B', color: '#fff', fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}
+                        onClick={handleBulkSetInactive}
+                      >
+                        Set Inactive
+                      </button>
+                      <button 
+                        type="button"
+                        className="btn-admin-action"
+                        style={{ backgroundColor: '#EF4444', color: '#fff', fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}
+                        onClick={handleBulkDelete}
+                      >
+                        Delete Selected
+                      </button>
+                      <button 
+                        type="button"
+                        className="btn-admin-action btn-admin-secondary"
+                        style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}
+                        onClick={() => setSelectedListingIds(new Set())}
+                      >
+                        Clear Selection
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Desktop Table View */}
                 <div className="table-responsive">
-                  <table className="admin-data-table">
+                  <table className="admin-data-table admin-listings-desktop-table">
                     <thead>
                       <tr>
+                        <th style={{ width: '40px', textAlign: 'center' }}>
+                          <input 
+                            type="checkbox"
+                            checked={paginatedListings.length > 0 && paginatedListings.every(l => selectedListingIds.has(l.id))}
+                            onChange={handleToggleSelectAllOnPage}
+                            title="Select all on current page"
+                            aria-label="Select all properties on this page"
+                            style={{ cursor: 'pointer', width: '16px', height: '16px' }}
+                          />
+                        </th>
+                        <th 
+                          onClick={() => handleSort('sno')} 
+                          style={{ cursor: 'pointer', userSelect: 'none', width: '90px' }}
+                          title="Click to sort by S.No"
+                        >
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            S.No
+                            {sortField === 'sno' ? (sortOrder === 'asc' ? ' ▲' : ' ▼') : <span style={{ opacity: 0.35 }}> ↕</span>}
+                          </div>
+                        </th>
                         <th style={{ width: '64px' }}>Image</th>
-                        <th>Listing Name</th>
-                        <th>Category</th>
-                        <th>Location</th>
-                        <th>Price / Tariff</th>
-                        <th>Contact Number</th>
+                        <th 
+                          onClick={() => handleSort('name')} 
+                          style={{ cursor: 'pointer', userSelect: 'none' }}
+                          title="Click to sort by Property Name"
+                        >
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            Property Name
+                            {sortField === 'name' ? (sortOrder === 'asc' ? ' ▲' : ' ▼') : <span style={{ opacity: 0.35 }}> ↕</span>}
+                          </div>
+                        </th>
+                        <th>Zone</th>
+                        <th>Type</th>
+                        <th 
+                          onClick={() => handleSort('tariff')} 
+                          style={{ cursor: 'pointer', userSelect: 'none' }}
+                          title="Click to sort by Indicative Tariff"
+                        >
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            Indicative Tariff
+                            {sortField === 'tariff' ? (sortOrder === 'asc' ? ' ▲' : ' ▼') : <span style={{ opacity: 0.35 }}> ↕</span>}
+                          </div>
+                        </th>
+                        <th>Phone</th>
                         <th>Status</th>
-                        <th style={{ width: '120px', textAlign: 'center' }}>Actions</th>
+                        <th>Needs Review</th>
+                        <th 
+                          onClick={() => handleSort('calls')} 
+                          style={{ cursor: 'pointer', userSelect: 'none', textAlign: 'center', width: '75px' }}
+                          title="Click to sort by Calls"
+                        >
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            Calls
+                            {sortField === 'calls' ? (sortOrder === 'asc' ? ' ▲' : ' ▼') : <span style={{ opacity: 0.35 }}> ↕</span>}
+                          </div>
+                        </th>
+                        <th style={{ textAlign: 'center', width: '85px' }}>WhatsApp</th>
+                        <th style={{ width: '110px', textAlign: 'center' }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredListings.length === 0 ? (
+                      {paginatedListings.length === 0 ? (
                         <tr>
-                          <td colSpan={8} style={{ textAlign: 'center', padding: '3rem 1.5rem', color: 'var(--admin-text-muted)' }}>
-                            No listings match the current filters.
+                          <td colSpan={13} style={{ textAlign: 'center', padding: '3.5rem 1.5rem', color: 'var(--admin-text-muted)' }}>
+                            No properties match the current filters.
                           </td>
                         </tr>
                       ) : (
-                        filteredListings.map((item) => (
-                          <tr key={item.id}>
-                            <td>
-                              <img 
-                                src={item.image} 
-                                alt={item.name} 
-                                style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', border: '1px solid var(--admin-border)' }} 
+                        paginatedListings.map((item) => {
+                          const reviewInfo = getNeedsReviewInfo(item);
+                          const isFeatured = isStayFeatured(item);
+                          const callsCount = getListingCalls(item);
+                          const whatsappCount = getListingWhatsapp(item);
+
+                          return (
+                            <tr key={item.id}>
+                              <td style={{ textAlign: 'center' }}>
+                                <input 
+                                  type="checkbox"
+                                  checked={selectedListingIds.has(item.id)}
+                                  onChange={() => handleToggleSelectRow(item.id)}
+                                  style={{ cursor: 'pointer', width: '16px', height: '16px' }}
+                                  aria-label={`Select ${item.name}`}
+                                />
+                              </td>
+                              <td style={{ fontWeight: 700, fontFamily: 'monospace', color: 'var(--admin-navy-700)' }}>
+                                {getSno(item)}
+                              </td>
+                              <td>
+                                <img 
+                                  src={item.image || '/assets/images/placeholder.webp'} 
+                                  alt={item.name} 
+                                  style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', border: '1px solid var(--admin-border)' }} 
+                                />
+                              </td>
+                              <td>
+                                <div style={{ fontWeight: 700, color: 'var(--admin-navy-900)' }}>{item.name}</div>
+                                <small style={{ color: 'var(--admin-text-muted)' }}>ID: {item.id}</small>
+                              </td>
+                              <td>
+                                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#334155' }}>
+                                  {getPropertyZoneLabel(item)}
+                                </span>
+                              </td>
+                              <td>
+                                <span style={{ fontSize: '0.775rem', fontWeight: 600, padding: '0.2rem 0.55rem', background: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: '6px', color: '#1E293B' }}>
+                                  {item.category || 'Hotel'}
+                                </span>
+                              </td>
+                              <td style={{ fontWeight: 700, color: 'var(--admin-navy-900)', whiteSpace: 'nowrap' }}>
+                                {item.price || '-'}
+                              </td>
+                              <td style={{ whiteSpace: 'nowrap' }}>
+                                {item.phone ? (
+                                  <a 
+                                    href={`tel:${item.phone.replace(/\s+/g, '')}`} 
+                                    style={{ color: 'inherit', textDecoration: 'none', fontWeight: 500 }}
+                                  >
+                                    {formatPhoneDisplay(item.phone)}
+                                  </a>
+                                ) : item.contactNumber ? (
+                                  <a 
+                                    href={`tel:${item.contactNumber.replace(/\s+/g, '')}`} 
+                                    style={{ color: 'inherit', textDecoration: 'none', fontWeight: 500 }}
+                                  >
+                                    {formatPhoneDisplay(item.contactNumber)}
+                                  </a>
+                                ) : (
+                                  <span style={{ color: '#94A3B8' }}>-</span>
+                                )}
+                              </td>
+                              <td>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
+                                  <span 
+                                    style={{
+                                      display: 'inline-block',
+                                      padding: '0.2rem 0.55rem',
+                                      borderRadius: '9999px',
+                                      fontSize: '0.725rem',
+                                      fontWeight: 700,
+                                      backgroundColor: item.status === 'Active' ? '#DCFCE7' : item.status === 'Pending' ? '#FEF3C7' : '#FEE2E2',
+                                      color: item.status === 'Active' ? '#166534' : item.status === 'Pending' ? '#92400E' : '#991B1B'
+                                    }}
+                                  >
+                                    {item.status}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleFeatured(item)}
+                                    className="btn-featured-pill"
+                                    title={isFeatured ? "Featured on Home Accommodations (Click to remove)" : "Click to feature on Home Accommodations"}
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '3px',
+                                      padding: '2px 7px',
+                                      fontSize: '0.7rem',
+                                      fontWeight: 700,
+                                      borderRadius: '9999px',
+                                      border: isFeatured ? '1px solid #F59E0B' : '1px solid #CBD5E1',
+                                      backgroundColor: isFeatured ? '#FEF3C7' : '#F8FAFC',
+                                      color: isFeatured ? '#B45309' : '#64748B',
+                                      cursor: 'pointer'
+                                    }}
+                                  >
+                                    {isFeatured ? '⭐ Home: ON' : '☆ Home: OFF'}
+                                  </button>
+                                </div>
+                              </td>
+                              <td>
+                                {reviewInfo.needsReview ? (
+                                  <span 
+                                    title={reviewInfo.reasons.join(', ')}
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '4px',
+                                      backgroundColor: '#FEF3C7',
+                                      color: '#92400E',
+                                      border: '1px solid #FCD34D',
+                                      borderRadius: '9999px',
+                                      padding: '3px 8px',
+                                      fontSize: '0.725rem',
+                                      fontWeight: 700,
+                                      cursor: 'help',
+                                      whiteSpace: 'nowrap'
+                                    }}
+                                  >
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                      <line x1="12" y1="9" x2="12" y2="13"></line>
+                                      <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                    </svg>
+                                    Needs Review
+                                  </span>
+                                ) : (
+                                  <span 
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '3px',
+                                      backgroundColor: '#DCFCE7',
+                                      color: '#166534',
+                                      border: '1px solid #BBF7D0',
+                                      borderRadius: '9999px',
+                                      padding: '3px 8px',
+                                      fontSize: '0.725rem',
+                                      fontWeight: 700,
+                                      whiteSpace: 'nowrap'
+                                    }}
+                                  >
+                                    ✓ Ready
+                                  </span>
+                                )}
+                              </td>
+                              <td style={{ textAlign: 'center' }}>
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', padding: '2px 7px', background: '#F1F5F9', borderRadius: '6px', fontSize: '0.785rem', fontWeight: 600, color: '#334155' }}>
+                                  📞 {callsCount}
+                                </span>
+                              </td>
+                              <td style={{ textAlign: 'center' }}>
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', padding: '2px 7px', background: '#DCFCE7', borderRadius: '6px', fontSize: '0.785rem', fontWeight: 600, color: '#166534' }}>
+                                  💬 {whatsappCount}
+                                </span>
+                              </td>
+                              <td>
+                                <div className="table-actions">
+                                  <button 
+                                    type="button"
+                                    className="btn-icon-action" 
+                                    title="View Details"
+                                    aria-label="View Details"
+                                    onClick={() => setViewListingModal(item)}
+                                  >
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                      <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                  </button>
+                                  <button 
+                                    type="button"
+                                    className="btn-icon-action" 
+                                    title="Edit Listing"
+                                    aria-label="Edit Listing"
+                                    onClick={() => setListingModal({ open: true, item })}
+                                  >
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                  </button>
+                                  <button 
+                                    type="button"
+                                    className="btn-icon-action delete" 
+                                    title="Delete Listing"
+                                    aria-label="Delete Listing"
+                                    onClick={() => confirmDelete(item.name, 'Property', () => deleteListing(item.id))}
+                                  >
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                      <polyline points="3 6 5 6 21 6"></polyline>
+                                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+
+                  {/* Responsive Mobile Card View */}
+                  <div className="admin-listings-mobile-cards">
+                    {paginatedListings.length === 0 ? (
+                      <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'var(--admin-text-muted)' }}>
+                        No properties match the current filters.
+                      </div>
+                    ) : (
+                      paginatedListings.map((item) => {
+                        const reviewInfo = getNeedsReviewInfo(item);
+                        const isFeatured = isStayFeatured(item);
+
+                        return (
+                          <div className="mobile-listing-card" key={item.id}>
+                            <div className="mobile-card-header">
+                              <input 
+                                type="checkbox"
+                                checked={selectedListingIds.has(item.id)}
+                                onChange={() => handleToggleSelectRow(item.id)}
+                                style={{ cursor: 'pointer', width: '18px', height: '18px' }}
+                                aria-label={`Select ${item.name}`}
                               />
-                            </td>
-                            <td>
-                              <div style={{ fontWeight: 700, color: 'var(--admin-navy-900)' }}>{item.name}</div>
-                              <small style={{ color: 'var(--admin-text-muted)' }}>ID: {item.id}</small>
-                            </td>
-                            <td>
-                              <span style={{ fontSize: '0.8rem', fontWeight: 600, padding: '0.2rem 0.55rem', background: '#F3F4F6', border: '1px solid #E5E7EB', borderRadius: '6px', color: '#334155' }}>
-                                {item.category}
+                              <span style={{ fontWeight: 700, fontFamily: 'monospace', color: 'var(--admin-navy-700)', fontSize: '0.85rem' }}>
+                                {getSno(item)}
                               </span>
-                            </td>
-                            <td>
-                              <div style={{ fontWeight: 500 }}>{item.location}</div>
-                              <small style={{ color: 'var(--admin-text-muted)' }}>{item.address}</small>
-                            </td>
-                            <td style={{ fontWeight: 700, color: 'var(--admin-navy-900)' }}>{item.price}</td>
-                            <td>{item.contactNumber}</td>
-                            <td>
                               <span 
                                 style={{
-                                  display: 'inline-block',
-                                  padding: '0.25rem 0.65rem',
+                                  padding: '0.2rem 0.55rem',
                                   borderRadius: '9999px',
-                                  fontSize: '0.75rem',
+                                  fontSize: '0.725rem',
                                   fontWeight: 700,
-                                  backgroundColor: item.status === 'Active' ? '#DCFCE7' : item.status === 'Pending' ? '#FEF3C7' : '#FEE2E2',
-                                  color: item.status === 'Active' ? '#166534' : item.status === 'Pending' ? '#92400E' : '#991B1B'
+                                  backgroundColor: item.status === 'Active' ? '#DCFCE7' : '#FEE2E2',
+                                  color: item.status === 'Active' ? '#166534' : '#991B1B'
                                 }}
                               >
                                 {item.status}
                               </span>
-                            </td>
-                            <td>
-                              <div className="table-actions">
-                                <button 
-                                  className="btn-icon-action" 
-                                  title="View Details"
-                                  aria-label="View Details"
-                                  onClick={() => setViewListingModal(item)}
+                              {reviewInfo.needsReview && (
+                                <span 
+                                  title={reviewInfo.reasons.join(', ')}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '3px',
+                                    padding: '0.2rem 0.55rem',
+                                    borderRadius: '9999px',
+                                    fontSize: '0.725rem',
+                                    fontWeight: 700,
+                                    backgroundColor: '#FEF3C7',
+                                    color: '#92400E',
+                                    border: '1px solid #FCD34D'
+                                  }}
                                 >
-                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                  </svg>
-                                </button>
-                                <button 
-                                  className="btn-icon-action" 
-                                  title="Edit Listing"
-                                  aria-label="Edit Listing"
-                                  onClick={() => setListingModal({ open: true, item })}
-                                >
-                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                  </svg>
-                                </button>
-                                <button 
-                                  className="btn-icon-action delete" 
-                                  title="Delete Listing"
-                                  aria-label="Delete Listing"
-                                  onClick={() => confirmDelete(item.name, 'Listing', () => deleteListing(item.id))}
-                                >
-                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <polyline points="3 6 5 6 21 6"></polyline>
-                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                  </svg>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ====================================================================
-              3. VIEW: MANAGE HOTELS & HOMESTAYS
-              ==================================================================== */}
-          {activeView === 'stays' && (
-            <div className="view-content-wrapper stays-view-content">
-              {/* Standardized Page Heading */}
-              <div className="admin-page-header">
-                <div className="page-header-text">
-                  <h1 className="page-header-title">Manage Stays & Hotels</h1>
-                  <p className="page-header-subtitle">
-                    Pilgrim accommodations, guest houses, and ashrams displayed on the public Accommodations section.
-                  </p>
-                </div>
-                <div className="page-header-actions">
-                  <button 
-                    className="btn-admin-action btn-admin-primary"
-                    onClick={() => setStayModal({ open: true, item: null })}
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                    + Add New Stay
-                  </button>
-                </div>
-              </div>
-
-              <div className="admin-table-card">
-                <div className="admin-filters-bar">
-                  <div className="search-input-wrap">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <input 
-                      type="text" 
-                      placeholder="Search stays by property name or locality..."
-                      value={staySearch}
-                      onChange={(e) => setStaySearch(e.target.value)}
-                    />
-                  </div>
-                  <select 
-                    className="admin-form-select"
-                    value={stayFilter}
-                    onChange={(e) => setStayFilter(e.target.value)}
-                    style={{ width: '180px' }}
-                  >
-                    <option value="all">All Stay Types</option>
-                    <option value="temple">Near Temple</option>
-                    <option value="resort">Eco-Resorts</option>
-                    <option value="ashram">Spiritual Ashrams</option>
-                    <option value="girivalam">Girivalam Path</option>
-                  </select>
-                  <div className="table-item-count" style={{ marginLeft: 'auto' }}>
-                    {filteredStays.length} {filteredStays.length === 1 ? 'Property' : 'Properties'}
-                  </div>
-                </div>
-
-                <div className="table-responsive">
-                  <table className="admin-data-table">
-                    <thead>
-                      <tr>
-                        <th style={{ width: '64px' }}>Photo</th>
-                        <th>Stay Name</th>
-                        <th>Category</th>
-                        <th>Locality & Proximity</th>
-                        <th>Tariff From</th>
-                        <th>Status</th>
-                        <th style={{ width: '100px', textAlign: 'center' }}>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredStays.length === 0 ? (
-                        <tr>
-                          <td colSpan={7} style={{ textAlign: 'center', padding: '3rem 1.5rem', color: 'var(--admin-text-muted)' }}>
-                            No stays found matching the selected filters.
-                          </td>
-                        </tr>
-                      ) : (
-                        filteredStays.map((stay) => (
-                          <tr key={stay.id}>
-                            <td>
-                              <img src={stay.image} alt={stay.name} style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', border: '1px solid var(--admin-border)' }} />
-                            </td>
-                            <td>
-                              <strong style={{ color: 'var(--admin-navy-900)' }}>{stay.name}</strong>
-                            </td>
-                            <td><span className="stay-category-badge" style={{ fontSize: '0.75rem' }}>{stay.category}</span></td>
-                            <td>
-                              <div style={{ fontWeight: 500 }}>{stay.locality}</div>
-                              <small style={{ color: 'var(--admin-text-muted)' }}>{stay.distance}</small>
-                            </td>
-                            <td style={{ fontWeight: 700, color: 'var(--admin-navy-900)' }}>{stay.price}</td>
-                            <td>
-                              <span 
+                                  ⚠️ Needs Review
+                                </span>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleToggleFeatured(item)}
+                                className="btn-featured-pill"
                                 style={{
-                                  display: 'inline-block',
-                                  padding: '0.2rem 0.6rem',
-                                  borderRadius: '9999px',
-                                  fontSize: '0.75rem',
+                                  marginLeft: 'auto',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                  padding: '2px 8px',
+                                  fontSize: '0.725rem',
                                   fontWeight: 700,
-                                  backgroundColor: stay.status === 'Inactive' ? '#FEE2E2' : '#DCFCE7',
-                                  color: stay.status === 'Inactive' ? '#991B1B' : '#166534'
+                                  borderRadius: '9999px',
+                                  border: isFeatured ? '1px solid #F59E0B' : '1px solid #CBD5E1',
+                                  backgroundColor: isFeatured ? '#FEF3C7' : '#F8FAFC',
+                                  color: isFeatured ? '#B45309' : '#64748B',
+                                  cursor: 'pointer'
                                 }}
                               >
-                                {stay.status || 'Active'}
-                              </span>
-                            </td>
-                            <td>
-                              <div className="table-actions">
-                                <button 
-                                  className="btn-icon-action" 
-                                  title="Edit Stay"
-                                  aria-label="Edit Stay"
-                                  onClick={() => setStayModal({ open: true, item: stay })}
-                                >
-                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                  </svg>
-                                </button>
-                                <button 
-                                  className="btn-icon-action delete" 
-                                  title="Delete Stay"
-                                  aria-label="Delete Stay"
-                                  onClick={() => confirmDelete(stay.name, 'Stay', () => deleteStay(stay.id))}
-                                >
-                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <polyline points="3 6 5 6 21 6"></polyline>
-                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                  </svg>
-                                </button>
+                                {isFeatured ? '⭐ Home: ON' : '☆ Home: OFF'}
+                              </button>
+                            </div>
+
+                            <div className="mobile-card-body">
+                              <img 
+                                src={item.image || '/assets/images/placeholder.webp'} 
+                                alt={item.name} 
+                                className="mobile-card-img"
+                              />
+                              <div className="mobile-card-details">
+                                <div className="mobile-card-name">{item.name}</div>
+                                <div className="mobile-card-badges">
+                                  <span style={{ fontSize: '0.75rem', fontWeight: 600, padding: '0.15rem 0.45rem', background: '#F1F5F9', borderRadius: '4px', color: '#1E293B' }}>
+                                    {item.category || 'Hotel'}
+                                  </span>
+                                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B' }}>
+                                    📍 {getPropertyZoneLabel(item)}
+                                  </span>
+                                </div>
+                                <div style={{ fontWeight: 700, color: 'var(--admin-navy-900)', fontSize: '0.875rem' }}>
+                                  Tariff: {item.price || '-'}
+                                </div>
+                                {(item.phone || item.contactNumber) && (
+                                  <a 
+                                    href={`tel:${(item.phone || item.contactNumber || '').replace(/\s+/g, '')}`} 
+                                    style={{ fontSize: '0.825rem', color: 'var(--admin-saffron-500)', fontWeight: 600, textDecoration: 'none' }}
+                                  >
+                                    📞 {formatPhoneDisplay(item.phone || item.contactNumber || '')}
+                                  </a>
+                                )}
                               </div>
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
+                            </div>
+
+                            <div className="mobile-card-stats">
+                              <span>Calls: <strong>{getListingCalls(item)}</strong></span>
+                              <span>•</span>
+                              <span>WhatsApp: <strong>{getListingWhatsapp(item)}</strong></span>
+                            </div>
+
+                            <div className="mobile-card-actions">
+                              <button 
+                                type="button"
+                                className="btn-admin-action btn-admin-secondary" 
+                                style={{ padding: '0.35rem 0.65rem', fontSize: '0.8rem' }}
+                                onClick={() => setViewListingModal(item)}
+                              >
+                                View
+                              </button>
+                              <button 
+                                type="button"
+                                className="btn-admin-action btn-admin-secondary" 
+                                style={{ padding: '0.35rem 0.65rem', fontSize: '0.8rem' }}
+                                onClick={() => setListingModal({ open: true, item })}
+                              >
+                                Edit
+                              </button>
+                              <button 
+                                type="button"
+                                className="btn-admin-action" 
+                                style={{ padding: '0.35rem 0.65rem', fontSize: '0.8rem', backgroundColor: '#FEE2E2', color: '#991B1B', borderColor: '#FECACA' }}
+                                onClick={() => confirmDelete(item.name, 'Property', () => deleteListing(item.id))}
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+
+                {/* Pagination Controls */}
+                <div className="admin-pagination-bar">
+                  <div style={{ fontSize: '0.85rem', color: 'var(--admin-text-muted)' }}>
+                    Showing {filteredAndSortedListings.length === 0 ? 0 : (safeCurrentPage - 1) * ITEMS_PER_PAGE + 1} to {Math.min(safeCurrentPage * ITEMS_PER_PAGE, filteredAndSortedListings.length)} of {filteredAndSortedListings.length} properties
+                  </div>
+                  <div className="pagination-controls">
+                    <button
+                      type="button"
+                      className="btn-page-nav"
+                      onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                      disabled={safeCurrentPage <= 1}
+                      title="Previous Page"
+                    >
+                      ← Prev
+                    </button>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                      <button
+                        key={page}
+                        type="button"
+                        className={`btn-page-nav ${safeCurrentPage === page ? 'active' : ''}`}
+                        onClick={() => setCurrentPage(page)}
+                      >
+                        {page}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="btn-page-nav"
+                      onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                      disabled={safeCurrentPage >= totalPages}
+                      title="Next Page"
+                    >
+                      Next →
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2184,8 +3166,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
               <button className="admin-modal-close" onClick={() => setDeleteDialog({ open: false, title: '', itemType: '', onConfirm: () => {} })}>✕</button>
             </div>
             <div className="admin-modal-body">
-              <p style={{ color: 'var(--admin-text-main)', fontSize: '0.925rem', lineHeight: '1.5' }}>
-                Are you sure you want to delete <strong>{deleteDialog.title}</strong>? This will remove the {deleteDialog.itemType} from the portal data layer.
+              <p style={{ color: 'var(--admin-text-main)', fontSize: '0.95rem', lineHeight: '1.5', margin: 0 }}>
+                Delete <strong>{deleteDialog.title}</strong>? This cannot be undone.
               </p>
             </div>
             <div className="admin-modal-footer">
@@ -2201,6 +3183,139 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                 onClick={deleteDialog.onConfirm}
               >
                 Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================
+          CSV IMPORT PREVIEW & VALIDATION MODAL
+          ======================================================================== */}
+      {csvImportModal.open && (
+        <div className="admin-modal-overlay" onClick={() => !isImporting && setCsvImportModal({ open: false, rows: [], warnings: [], errors: [] })}>
+          <div className="admin-modal" style={{ maxWidth: '840px', maxHeight: '90vh', display: 'flex', flexDirection: 'column' }} onClick={(e) => e.stopPropagation()}>
+            <div className="admin-modal-header">
+              <div>
+                <h3 className="admin-modal-title">Import Properties from CSV</h3>
+                <p style={{ fontSize: '0.8rem', color: 'var(--admin-text-muted)', margin: '0.25rem 0 0' }}>
+                  Review parsed properties, duplicate detection checks, and validation warnings before importing into Directory Listings.
+                </p>
+              </div>
+              <button 
+                className="admin-modal-close" 
+                onClick={() => !isImporting && setCsvImportModal({ open: false, rows: [], warnings: [], errors: [] })}
+                disabled={isImporting}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="admin-modal-body" style={{ overflowY: 'auto', flex: 1, padding: '1.25rem' }}>
+              {/* Summary Stats Badges */}
+              <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
+                <div style={{ padding: '0.5rem 0.85rem', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', fontSize: '0.85rem' }}>
+                  Total Rows: <strong>{csvImportModal.rows.length}</strong>
+                </div>
+                <div style={{ padding: '0.5rem 0.85rem', backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', color: '#065F46', borderRadius: '8px', fontSize: '0.85rem' }}>
+                  Ready to Import: <strong>{csvImportModal.rows.filter(r => r.status !== 'error').length}</strong>
+                </div>
+                {csvImportModal.warnings.length > 0 && (
+                  <div style={{ padding: '0.5rem 0.85rem', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E', borderRadius: '8px', fontSize: '0.85rem' }}>
+                    Warnings: <strong>{csvImportModal.warnings.length}</strong>
+                  </div>
+                )}
+                {csvImportModal.errors.length > 0 && (
+                  <div style={{ padding: '0.5rem 0.85rem', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: '8px', fontSize: '0.85rem' }}>
+                    Errors: <strong>{csvImportModal.errors.length}</strong>
+                  </div>
+                )}
+              </div>
+
+              {/* Warnings & Errors Report Box */}
+              {(csvImportModal.errors.length > 0 || csvImportModal.warnings.length > 0) && (
+                <div style={{ marginBottom: '1.25rem', padding: '0.85rem', backgroundColor: '#FFFBEB', border: '1px solid #FCD34D', borderRadius: '8px', maxHeight: '140px', overflowY: 'auto', fontSize: '0.8rem' }}>
+                  <div style={{ fontWeight: 700, color: '#92400E', marginBottom: '0.35rem' }}>
+                    Validation & Duplicate Warnings Report:
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.25rem', color: '#78350F', lineHeight: '1.4' }}>
+                    {csvImportModal.errors.map((err, idx) => (
+                      <li key={`err-${idx}`} style={{ color: '#B91C1C', fontWeight: 600 }}>❌ {err}</li>
+                    ))}
+                    {csvImportModal.warnings.map((warn, idx) => (
+                      <li key={`warn-${idx}`}>⚠️ {warn}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Table Preview of Parsed Rows */}
+              <div style={{ border: '1px solid var(--admin-border)', borderRadius: '8px', overflow: 'hidden' }}>
+                <table className="admin-data-table" style={{ fontSize: '0.825rem' }}>
+                  <thead>
+                    <tr>
+                      <th style={{ width: '50px' }}>Row</th>
+                      <th style={{ width: '80px' }}>Status</th>
+                      <th>Property Name</th>
+                      <th>Type</th>
+                      <th>Zone</th>
+                      <th>Phone</th>
+                      <th>Tariff</th>
+                      <th>Validation Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {csvImportModal.rows.map((row) => (
+                      <tr key={row.rowNumber} style={{ backgroundColor: row.status === 'error' ? '#FEF2F2' : row.status === 'warning' ? '#FFFBEB' : '#FFFFFF' }}>
+                        <td style={{ fontWeight: 600 }}>#{row.rowNumber}</td>
+                        <td>
+                          {row.status === 'valid' && (
+                            <span style={{ color: '#166534', fontWeight: 700, fontSize: '0.75rem', backgroundColor: '#DCFCE7', padding: '2px 6px', borderRadius: '4px' }}>
+                              ✓ Ready
+                            </span>
+                          )}
+                          {row.status === 'warning' && (
+                            <span style={{ color: '#92400E', fontWeight: 700, fontSize: '0.75rem', backgroundColor: '#FEF3C7', padding: '2px 6px', borderRadius: '4px' }}>
+                              ⚠️ Warning
+                            </span>
+                          )}
+                          {row.status === 'error' && (
+                            <span style={{ color: '#991B1B', fontWeight: 700, fontSize: '0.75rem', backgroundColor: '#FEE2E2', padding: '2px 6px', borderRadius: '4px' }}>
+                              ✕ Error
+                            </span>
+                          )}
+                        </td>
+                        <td style={{ fontWeight: 700, color: 'var(--admin-navy-900)' }}>{row.name || <em style={{ color: '#EF4444' }}>Missing Name</em>}</td>
+                        <td>{row.type}</td>
+                        <td>{row.zone || '-'}</td>
+                        <td>{row.phone || <em style={{ color: '#94A3B8' }}>None</em>}</td>
+                        <td style={{ fontWeight: 600 }}>{row.tariff}</td>
+                        <td style={{ fontSize: '0.75rem', color: '#475569' }}>
+                          {row.messages && row.messages.length > 0 ? row.messages.join('; ') : 'All fields verified'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="admin-modal-footer">
+              <button 
+                type="button"
+                className="btn-admin-action btn-admin-secondary"
+                onClick={() => setCsvImportModal({ open: false, rows: [], warnings: [], errors: [] })}
+                disabled={isImporting}
+              >
+                Cancel
+              </button>
+              <button 
+                type="button"
+                className="btn-admin-action btn-admin-primary"
+                onClick={handleConfirmImport}
+                disabled={isImporting || csvImportModal.rows.filter(r => r.status !== 'error').length === 0}
+              >
+                {isImporting ? 'Importing Properties...' : `Confirm & Import (${csvImportModal.rows.filter(r => r.status !== 'error').length} Properties)`}
               </button>
             </div>
           </div>

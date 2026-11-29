@@ -37,7 +37,8 @@ export const COLLECTIONS = {
   SITE_CONTENT: 'site_content',
   SETTINGS: 'portal_settings',
   ADMINS: 'admins',
-  CLICKS: 'clicks'
+  CLICKS: 'clicks',
+  LISTING_STATS: 'listingStats'
 } as const;
 
 /**
@@ -356,5 +357,34 @@ export async function getFirestoreClicks(): Promise<ClickRecord[]> {
     return [];
   }
 }
+
+/**
+ * ============================================================================
+ * Listing Stats Service (listingStats collection: totalCalls, totalWhatsapp)
+ * ============================================================================
+ */
+export interface ListingStatRecord {
+  totalCalls: number;
+  totalWhatsapp: number;
+}
+
+export async function getFirestoreListingStats(): Promise<Record<string, ListingStatRecord>> {
+  try {
+    const snapshot = await getDocs(collection(db, COLLECTIONS.LISTING_STATS));
+    const stats: Record<string, ListingStatRecord> = {};
+    snapshot.docs.forEach(docSnap => {
+      const data = docSnap.data();
+      stats[docSnap.id] = {
+        totalCalls: Number(data.totalCalls ?? data.calls ?? 0),
+        totalWhatsapp: Number(data.totalWhatsapp ?? data.whatsapp ?? 0)
+      };
+    });
+    return stats;
+  } catch (error) {
+    console.warn('Firestore listingStats load notice (admin authorization or offline):', error);
+    return {};
+  }
+}
+
 
 
