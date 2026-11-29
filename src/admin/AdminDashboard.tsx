@@ -4,12 +4,15 @@ import { verifyAdminAuthorization } from '../firebase';
 import { ThemeSettingsView } from './ThemeSettingsView';
 import { 
   validateAndFormatIndianPhone, 
+  validateAndFormatOptionalPhone,
   validateAndFormatOptionalWhatsApp, 
   buildTelLink, 
   buildWhatsAppLink, 
   formatPhoneDisplay 
 } from '../utils/phoneUtils';
 import { slugify, isValidSlug, generateUniqueSlug } from '../utils/slugUtils';
+import { ALL_HUB_SLUGS } from '../data/hubConfig';
+import { app } from '../firebase/config';
 import { getAggregatedClickStats } from '../services/analyticsService';
 import type { 
   StayItem, 
@@ -2215,11 +2218,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
             try {
               if (listingModal.item) {
                 await updateListing(listingModal.item.id, savedListing);
-                showNotification('Listing updated successfully.');
               } else {
                 await addListing(savedListing);
-                showNotification('New listing added successfully.');
               }
+              const pagePath = savedListing.category === 'Taxi / Cab Services' 
+                ? `/travels/${savedListing.slug}/` 
+                : `/hotels/${savedListing.slug}/`;
+              showNotification(`Saved. The public page ${pagePath} goes live after the next build and deploy.`);
               setListingModal({ open: false, item: null });
             } catch (err: any) {
               console.error('Error saving listing:', err);
@@ -2399,6 +2404,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
    SUB-MODAL FORMS
    ========================================================================== */
 
+const ALL_AVAILABLE_ZONES = [
+  { id: 'near-ramanasramam', label: 'Near Sri Ramanasramam' },
+  { id: 'near-arunachaleswarar-temple', label: 'Near Arunachaleswarar Temple' },
+  { id: 'girivalam-road', label: 'Girivalam Road' },
+  { id: 'budget-lodges', label: 'Budget Lodges & Ashrams' },
+  { id: 'homestays', label: 'Homestays & Guest Houses' },
+  { id: 'resorts', label: 'Resorts & Spiritual Retreats' },
+  { id: 'near-railway-station-bus-stand', label: 'Railway Station / Bus Stand' },
+  { id: 'chennai-airport-taxi', label: 'Chennai Airport Cabs' },
+  { id: 'bangalore-to-tiruvannamalai', label: 'Bangalore Outstation' },
+  { id: 'local-auto', label: 'Local Auto / Sightseeing' },
+  { id: 'girivalam-auto-tour', label: 'Girivalam Auto Tour' }
+];
+
 function ListingFormModal({ 
   item, 
   onClose, 
@@ -2415,23 +2434,43 @@ function ListingFormModal({
   const [slugError, setSlugError] = useState<string | null>(null);
 
   const [category, setCategory] = useState<ListingCategory>(item?.category || 'Hotels');
-  const [description, setDescription] = useState(item?.description || '');
-  const [address, setAddress] = useState(item?.address || '');
   const [location, setLocation] = useState(item?.location || '');
-  
-  // Clean phone and WhatsApp values for editing
+  const [price, setPrice] = useState(item?.price || '');
+  const [status, setStatus] = useState<ListingStatus>(item?.status || 'Active');
+
+  // Phone numbers: Primary accepts mobile or landline with STD code; secondary optional; whatsapp optional mobile
   const [phone, setPhone] = useState(
-    item?.phone || (item?.contactNumber ? item.contactNumber.replace(/^\+91\s*/, '').replace(/\D/g, '') : '')
+    item?.phone ? item.phone.replace(/^\+91/, '') : (item?.contactNumber ? item.contactNumber.replace(/^\+91\s*/, '').replace(/\D/g, '') : '')
+  );
+  const [secondaryPhone, setSecondaryPhone] = useState(
+    item?.secondaryPhone ? item.secondaryPhone.replace(/^\+91/, '') : ''
   );
   const [whatsappNumber, setWhatsappNumber] = useState(
-    item?.whatsappNumber ? item.whatsappNumber.replace(/^\+91\s*/, '').replace(/\D/g, '') : ''
+    item?.whatsappNumber ? item.whatsappNumber.replace(/^\+91/, '') : ''
   );
+
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [secondaryPhoneError, setSecondaryPhoneError] = useState<string | null>(null);
   const [whatsappError, setWhatsappError] = useState<string | null>(null);
 
-  const [price, setPrice] = useState(item?.price || '');
+  // Duplicate phone warning
+  const [phoneWarning, setPhoneWarning] = useState<string | null>(null);
+  const [duplicateConfirmed, setDuplicateConfirmed] = useState(false);
+
+  // Business address & descriptive details
+  const [address, setAddress] = useState(item?.address || '');
+  const [shortDescription, setShortDescription] = useState(item?.shortDescription || '');
+  const [description, setDescription] = useState(item?.description || '');
+  const [selectedZones, setSelectedZones] = useState<string[]>(item?.zones || []);
+  const [googleMapsUrl, setGoogleMapsUrl] = useState(item?.googleMapsUrl || '');
+  const [amenitiesInput, setAmenitiesInput] = useState(
+    item?.amenities ? (Array.isArray(item.amenities) ? item.amenities.join(', ') : item.amenities) : ''
+  );
+  const [verified, setVerified] = useState<boolean>(item?.verified ?? false);
+
+  // Image & upload
   const [image, setImage] = useState(item?.image || '/assets/images/stay-resort.webp');
-  const [status, setStatus] = useState<ListingStatus>(item?.status || 'Active');
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const sampleImages = [
     '/assets/images/stay-resort.webp',
@@ -2442,61 +2481,144 @@ function ListingFormModal({
     '/assets/images/hero-arunachala.webp'
   ];
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('Please upload an image file (PNG, JPG, WebP).');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Image file size must be less than 5 MB.');
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      const { getStorage, ref, uploadBytes, getDownloadURL } = await import('firebase/storage');
+      const storage = getStorage(app);
+      const safeFileName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+      const storageRef = ref(storage, `listings/${safeFileName}`);
+      await uploadBytes(storageRef, file);
+      const downloadUrl = await getDownloadURL(storageRef);
+      setImage(downloadUrl);
+    } catch {
+      // Fallback to FileReader Data URL
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setImage(reader.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setPhoneError(null);
+    setSecondaryPhoneError(null);
     setWhatsappError(null);
     setSlugError(null);
 
-    const finalSlug = slugify(slug || name);
-    if (!finalSlug || !isValidSlug(finalSlug)) {
-      setSlugError('Please enter a valid URL slug (lowercase letters, numbers, hyphens only).');
-      return;
+    // Slug validation (auto-fill from name while typing, editable until first save, then locked)
+    const finalSlug = item ? item.slug : slugify(slug || name);
+    if (!item) {
+      if (!finalSlug || !isValidSlug(finalSlug)) {
+        setSlugError('Please enter a valid URL slug (lowercase letters, numbers, hyphens only).');
+        return;
+      }
+
+      if (ALL_HUB_SLUGS.has(finalSlug)) {
+        setSlugError(`"${finalSlug}" is a reserved hub category URL. Please choose a different slug.`);
+        return;
+      }
+
+      const isDuplicate = listings.some(l => l.slug === finalSlug);
+      if (isDuplicate) {
+        setSlugError('This URL slug is already taken by another listing.');
+        return;
+      }
     }
 
-    const isDuplicate = listings.some(l => l.id !== item?.id && l.slug === finalSlug);
-    if (isDuplicate) {
-      setSlugError('This URL slug is already taken by another listing.');
-      return;
-    }
-
+    // Phone validation: 10-digit Indian mobile (starts with 6-9, stored +91XXXXXXXXXX) or landline with STD code (e.g. 04175-228300, stored +914175228300)
     const phoneValidation = validateAndFormatIndianPhone(phone);
     if (!phoneValidation.isValid) {
-      setPhoneError(phoneValidation.error || 'Please enter a valid 10-digit Indian mobile number.');
+      setPhoneError(phoneValidation.error || 'Please enter a valid 10-digit mobile or landline with STD code.');
       return;
     }
 
-    const waValidation = validateAndFormatOptionalWhatsApp(whatsappNumber);
-    if (!waValidation.isValid) {
-      setWhatsappError(waValidation.error || 'Please enter a valid 10-digit Indian WhatsApp number.');
+    // Secondary phone validation (optional)
+    const secValidation = validateAndFormatOptionalPhone(secondaryPhone);
+    if (!secValidation.isValid) {
+      setSecondaryPhoneError(secValidation.error || 'Please enter a valid secondary phone number.');
       return;
     }
+
+    // WhatsApp validation (optional, must be mobile)
+    const waValidation = validateAndFormatOptionalWhatsApp(whatsappNumber);
+    if (!waValidation.isValid) {
+      setWhatsappError(waValidation.error || 'WhatsApp number must be an Indian mobile number starting with 6, 7, 8, or 9.');
+      return;
+    }
+
+    // Duplicate Phone Check: on save, if same phone already exists on another listing, show warning naming that listing
+    const conflictListing = listings.find(l => 
+      l.id !== item?.id && (
+        l.phone === phoneValidation.formatted || 
+        l.contactNumber === phoneValidation.formatted ||
+        (l.secondaryPhone && l.secondaryPhone === phoneValidation.formatted)
+      )
+    );
+
+    if (conflictListing && !duplicateConfirmed) {
+      setPhoneWarning(`The phone number ${phoneValidation.formatted} already exists on listing "${conflictListing.name}".`);
+      return;
+    }
+
+    // Parse comma-separated amenities
+    const parsedAmenities = amenitiesInput
+      .split(',')
+      .map(a => a.trim())
+      .filter(Boolean);
 
     onSave({
       slug: finalSlug,
       name: name.trim(),
       category,
-      description: description.trim(),
-      address: address.trim(),
       location: location.trim(),
+      price: price.trim(),
+      status,
       phone: phoneValidation.formatted,
+      secondaryPhone: secValidation.formatted || undefined,
       whatsappNumber: waValidation.formatted || undefined,
       contactNumber: phoneValidation.formatted,
-      price: price.trim(),
-      image,
-      status
+      address: address.trim(),
+      shortDescription: shortDescription.trim() || undefined,
+      description: description.trim(),
+      zones: selectedZones,
+      googleMapsUrl: googleMapsUrl.trim() || undefined,
+      amenities: parsedAmenities,
+      verified,
+      image
     });
   };
 
   return (
     <div className="admin-modal-overlay" onClick={onClose}>
-      <div className="admin-modal" style={{ maxWidth: '640px' }} onClick={(e) => e.stopPropagation()}>
+      <div className="admin-modal" style={{ maxWidth: '680px' }} onClick={(e) => e.stopPropagation()}>
         <div className="admin-modal-header">
           <h3 className="admin-modal-title">{item ? 'Edit Listing' : 'Add New Listing'}</h3>
           <button className="admin-modal-close" onClick={onClose}>✕</button>
         </div>
         <form onSubmit={handleSubmit}>
           <div className="admin-modal-body">
+            
+            {/* Property / Business Name */}
             <div className="admin-form-group">
               <label>Property / Business Name *</label>
               <input 
@@ -2515,26 +2637,39 @@ function ListingFormModal({
               />
             </div>
 
+            {/* URL Slug (Locked on edit) */}
             <div className="admin-form-group">
-              <label>URL Slug (Direct page URL: /hotels/{slug || '...'} or /travels/{slug || '...'}) *</label>
+              <label>
+                URL Slug (Direct page URL: /hotels/{slug || '...'} or /travels/{slug || '...'}) *
+              </label>
               <input 
                 type="text" 
                 className="admin-form-input" 
                 required 
                 value={slug} 
+                readOnly={Boolean(item)}
+                disabled={Boolean(item)}
                 onChange={(e) => {
-                  setIsSlugManuallyEdited(true);
-                  setSlug(slugify(e.target.value));
-                  if (slugError) setSlugError(null);
+                  if (!item) {
+                    setIsSlugManuallyEdited(true);
+                    setSlug(slugify(e.target.value));
+                    if (slugError) setSlugError(null);
+                  }
                 }} 
                 placeholder="e.g. annamalaiyar-heritage-hotel"
-                style={slugError ? { borderColor: '#DC2626' } : {}}
+                style={{
+                  ...(slugError ? { borderColor: '#DC2626' } : {}),
+                  ...(item ? { backgroundColor: '#F1F5F9', cursor: 'not-allowed', color: '#64748B' } : {})
+                }}
               />
               <small style={{ fontSize: '0.75rem', color: slugError ? '#DC2626' : 'var(--admin-text-muted)' }}>
-                {slugError || 'Lowercase letters, numbers, and hyphens only. Generated once, used in permanent URL.'}
+                {slugError || (item 
+                  ? '🔒 URL slug is locked after first save to maintain permanent URLs and SEO.' 
+                  : 'Auto-filled from name while typing (editable until first save, lowercase letters & hyphens only).')}
               </small>
             </div>
 
+            {/* Category & Status */}
             <div className="admin-form-grid">
               <div className="admin-form-group">
                 <label>Category *</label>
@@ -2566,6 +2701,7 @@ function ListingFormModal({
               </div>
             </div>
 
+            {/* Location & Indicative tariff / night */}
             <div className="admin-form-grid">
               <div className="admin-form-group">
                 <label>Location / Area *</label>
@@ -2575,46 +2711,72 @@ function ListingFormModal({
                   required 
                   value={location} 
                   onChange={(e) => setLocation(e.target.value)} 
-                  placeholder="e.g. Near Ramanasramam"
+                  placeholder="e.g. Near Ramanasramam, Chengam Road"
                 />
               </div>
 
               <div className="admin-form-group">
-                <label>Tariff / Price *</label>
+                <label>Indicative tariff / night *</label>
                 <input 
                   type="text" 
                   className="admin-form-input" 
                   required 
                   value={price} 
                   onChange={(e) => setPrice(e.target.value)} 
-                  placeholder="e.g. ₹2,400 / night"
+                  placeholder="e.g. ₹2,200 - ₹4,000"
                 />
+                <small style={{ fontSize: '0.75rem', color: 'var(--admin-text-muted)' }}>
+                  Accepts single price or range (e.g. ₹2,200 - ₹4,000).
+                </small>
               </div>
             </div>
 
-            {/* Validated Phone & Optional WhatsApp */}
+            {/* Primary Phone (Mobile or Landline with STD code) */}
+            <div className="admin-form-group">
+              <label>Primary Phone (Mobile or Landline with STD code) *</label>
+              <input 
+                type="tel" 
+                className="admin-form-input" 
+                required 
+                value={phone} 
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  if (phoneError) setPhoneError(null);
+                  if (phoneWarning) {
+                    setPhoneWarning(null);
+                    setDuplicateConfirmed(false);
+                  }
+                }} 
+                placeholder="e.g. 9443311223 or 04175-228300"
+                style={phoneError ? { borderColor: '#DC2626' } : {}}
+              />
+              <small style={{ fontSize: '0.75rem', color: phoneError ? '#DC2626' : 'var(--admin-text-muted)' }}>
+                {phoneError || 'Required: 10-digit mobile (stored +91XXXXXXXXXX) or landline with STD code (e.g. 04175-228300, stored +914175228300)'}
+              </small>
+            </div>
+
+            {/* Secondary Phone & WhatsApp Number */}
             <div className="admin-form-grid">
               <div className="admin-form-group">
-                <label>Phone Number (10-digit Indian Mobile) *</label>
+                <label>Secondary Phone (Optional)</label>
                 <input 
                   type="tel" 
                   className="admin-form-input" 
-                  required 
-                  value={phone} 
+                  value={secondaryPhone} 
                   onChange={(e) => {
-                    setPhone(e.target.value);
-                    if (phoneError) setPhoneError(null);
+                    setSecondaryPhone(e.target.value);
+                    if (secondaryPhoneError) setSecondaryPhoneError(null);
                   }} 
-                  placeholder="e.g. 9443311223"
-                  style={phoneError ? { borderColor: '#DC2626' } : {}}
+                  placeholder="e.g. 04175-228300 or 9840155678"
+                  style={secondaryPhoneError ? { borderColor: '#DC2626' } : {}}
                 />
-                <small style={{ fontSize: '0.75rem', color: phoneError ? '#DC2626' : 'var(--admin-text-muted)' }}>
-                  {phoneError || 'Required: 10-digit mobile (stored as +91XXXXXXXXXX)'}
+                <small style={{ fontSize: '0.75rem', color: secondaryPhoneError ? '#DC2626' : 'var(--admin-text-muted)' }}>
+                  {secondaryPhoneError || 'Optional: Additional mobile or landline with STD code'}
                 </small>
               </div>
 
               <div className="admin-form-group">
-                <label>WhatsApp Number (Optional)</label>
+                <label>WhatsApp Number (Optional - Mobile only)</label>
                 <input 
                   type="tel" 
                   className="admin-form-input" 
@@ -2623,47 +2785,241 @@ function ListingFormModal({
                     setWhatsappNumber(e.target.value);
                     if (whatsappError) setWhatsappError(null);
                   }} 
-                  placeholder="e.g. 9443311223 (leave empty to use phone)"
+                  placeholder="e.g. 9443311223 (leave empty if none)"
                   style={whatsappError ? { borderColor: '#DC2626' } : {}}
                 />
                 <small style={{ fontSize: '0.75rem', color: whatsappError ? '#DC2626' : 'var(--admin-text-muted)' }}>
-                  {whatsappError || 'Optional: 10-digit mobile (stored as +91XXXXXXXXXX)'}
+                  {whatsappError || 'Optional: 10-digit mobile starting with 6-9. Hidden if none.'}
                 </small>
               </div>
             </div>
 
+            {/* Duplicate Phone Warning Box */}
+            {phoneWarning && (
+              <div style={{
+                backgroundColor: '#FFFBEB',
+                border: '1px solid #FCD34D',
+                borderRadius: '8px',
+                padding: '0.85rem 1rem',
+                marginTop: '0.5rem',
+                marginBottom: '1rem'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#92400E', fontWeight: 700, fontSize: '0.875rem', marginBottom: '0.35rem' }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                  <span>Duplicate Phone Warning</span>
+                </div>
+                <p style={{ margin: '0 0 0.6rem 0', fontSize: '0.8125rem', color: '#78350F', lineHeight: 1.5 }}>
+                  {phoneWarning}
+                </p>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.8125rem', fontWeight: 600, color: '#92400E' }}>
+                  <input 
+                    type="checkbox" 
+                    checked={duplicateConfirmed} 
+                    onChange={(e) => setDuplicateConfirmed(e.target.checked)} 
+                    style={{ width: '16px', height: '16px', accentColor: '#D97706' }}
+                  />
+                  <span>I confirmed this number is correct</span>
+                </label>
+              </div>
+            )}
+
+            {/* Public Business Address (Privacy safe) */}
             <div className="admin-form-group">
-              <label>Full Address / Landmark *</label>
+              <label>Public Business Address / Landmark *</label>
               <input 
                 type="text" 
                 className="admin-form-input" 
                 required 
                 value={address} 
                 onChange={(e) => setAddress(e.target.value)} 
-                placeholder="Detailed street address or kilometer indicator"
+                placeholder="e.g. Near East Gopuram Entrance, Big Street, Tiruvannamalai 606601"
               />
+              <small style={{ fontSize: '0.75rem', color: 'var(--admin-text-muted)' }}>
+                Public business address or street landmark only. Do NOT enter private home addresses.
+              </small>
             </div>
 
+            {/* Short Description */}
             <div className="admin-form-group">
-              <label>Description *</label>
+              <label>Short Description (Card Highlight)</label>
+              <input 
+                type="text" 
+                className="admin-form-input" 
+                value={shortDescription} 
+                onChange={(e) => setShortDescription(e.target.value)} 
+                placeholder="e.g. Serene ashram-style stay 200m from Ramanasramam with courtyard meditation garden."
+              />
+              <small style={{ fontSize: '0.75rem', color: 'var(--admin-text-muted)' }}>
+                Brief 1-2 sentence overview shown in directory cards and search snippets.
+              </small>
+            </div>
+
+            {/* Detailed Description */}
+            <div className="admin-form-group">
+              <label>Detailed Description *</label>
               <textarea 
                 className="admin-form-textarea" 
                 rows={3} 
                 required 
                 value={description} 
                 onChange={(e) => setDescription(e.target.value)} 
-                placeholder="Key highlights, pilgrim amenities, sattvic food options..."
+                placeholder="Key highlights, pilgrim amenities, sattvic food options, distance to temple..."
               />
             </div>
 
+            {/* Target Hub Zones (Multi-select) */}
             <div className="admin-form-group">
-              <label>Listing Photo URL</label>
+              <label>Target Hub Zones (Multi-select)</label>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.35rem' }}>
+                {ALL_AVAILABLE_ZONES.map(z => {
+                  const isSelected = selectedZones.includes(z.id);
+                  return (
+                    <button
+                      key={z.id}
+                      type="button"
+                      onClick={() => {
+                        if (isSelected) {
+                          setSelectedZones(selectedZones.filter(id => id !== z.id));
+                        } else {
+                          setSelectedZones([...selectedZones, z.id]);
+                        }
+                      }}
+                      style={{
+                        padding: '0.35rem 0.65rem',
+                        borderRadius: '16px',
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        border: isSelected ? '1px solid var(--saffron-500, #F97316)' : '1px solid #CBD5E1',
+                        backgroundColor: isSelected ? 'rgba(249, 115, 22, 0.1)' : '#FFFFFF',
+                        color: isSelected ? 'var(--saffron-700, #C2410C)' : '#475569',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.3rem',
+                        transition: 'all 0.15s ease'
+                      }}
+                    >
+                      {isSelected && <span>✓</span>}
+                      <span>{z.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <small style={{ fontSize: '0.75rem', color: 'var(--admin-text-muted)' }}>
+                Select matching landing hub pages where this listing should appear.
+              </small>
+            </div>
+
+            {/* Google Maps link & Amenities */}
+            <div className="admin-form-grid">
+              <div className="admin-form-group">
+                <label>Google Maps Link (Optional)</label>
+                <input 
+                  type="url" 
+                  className="admin-form-input" 
+                  value={googleMapsUrl} 
+                  onChange={(e) => setGoogleMapsUrl(e.target.value)} 
+                  placeholder="https://maps.google.com/?q=..."
+                />
+                <small style={{ fontSize: '0.75rem', color: 'var(--admin-text-muted)' }}>
+                  Direct Google Maps profile or pin URL
+                </small>
+              </div>
+
+              <div className="admin-form-group">
+                <label>Amenities (comma separated)</label>
+                <input 
+                  type="text" 
+                  className="admin-form-input" 
+                  value={amenitiesInput} 
+                  onChange={(e) => setAmenitiesInput(e.target.value)} 
+                  placeholder="e.g. AC, Free Wi-Fi, Sattvic Dining, Hot Water, Parking"
+                />
+                <small style={{ fontSize: '0.75rem', color: 'var(--admin-text-muted)' }}>
+                  Comma-separated list of amenities
+                </small>
+              </div>
+            </div>
+
+            {/* Verified by TVM Yatri toggle (default off) */}
+            <div className="admin-form-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.75rem', marginTop: '0.5rem', marginBottom: '1.25rem', padding: '0.75rem 1rem', backgroundColor: '#F8FAFC', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
               <input 
-                type="text" 
-                className="admin-form-input" 
-                value={image} 
-                onChange={(e) => setImage(e.target.value)} 
+                type="checkbox" 
+                id="listing-verified-toggle"
+                checked={verified} 
+                onChange={(e) => setVerified(e.target.checked)} 
+                style={{ width: '18px', height: '18px', accentColor: 'var(--saffron-500, #F97316)', cursor: 'pointer' }}
               />
+              <label htmlFor="listing-verified-toggle" style={{ margin: 0, cursor: 'pointer', display: 'flex', flexDirection: 'column' }}>
+                <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--admin-navy-900)' }}>
+                  Verified by TVM Yatri
+                </span>
+                <span style={{ fontSize: '0.75rem', color: verified ? '#16A34A' : 'var(--admin-text-muted)' }}>
+                  {verified ? '✓ Badged as verified partner property' : 'Toggle on to grant verified partner trust badge (default: off)'}
+                </span>
+              </label>
+            </div>
+
+            {/* Photo URL, Upload & Sample Picker */}
+            <div className="admin-form-group">
+              <label>Listing Photo (Upload file, paste URL, or pick sample)</label>
+              <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                <input 
+                  type="text" 
+                  className="admin-form-input" 
+                  value={image} 
+                  onChange={(e) => setImage(e.target.value)} 
+                  placeholder="/assets/images/stay-resort.webp or https://..."
+                  style={{ flex: 1 }}
+                />
+                <label 
+                  className="btn-admin-action btn-admin-secondary" 
+                  style={{ 
+                    cursor: 'pointer', 
+                    margin: 0, 
+                    display: 'inline-flex', 
+                    alignItems: 'center', 
+                    gap: '0.35rem',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>{uploadingImage ? 'Uploading...' : 'Upload Image'}</span>
+                  <input 
+                    type="file" 
+                    accept="image/*" 
+                    style={{ display: 'none' }} 
+                    disabled={uploadingImage}
+                    onChange={handleImageUpload}
+                  />
+                </label>
+              </div>
+
+              {/* Preview image */}
+              {image && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
+                  <img 
+                    src={image} 
+                    alt="Listing preview" 
+                    style={{ width: '80px', height: '54px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #CBD5E1' }}
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = '/assets/images/stay-resort.webp';
+                    }}
+                  />
+                  <small style={{ fontSize: '0.75rem', color: 'var(--admin-text-muted)' }}>
+                    Current image preview. Accepts WebP, JPG, PNG under 5MB.
+                  </small>
+                </div>
+              )}
+
               <div className="sample-image-picker">
                 {sampleImages.map((imgSrc, idx) => (
                   <img 
@@ -2676,6 +3032,7 @@ function ListingFormModal({
                 ))}
               </div>
             </div>
+
           </div>
           <div className="admin-modal-footer">
             <button type="button" className="btn-admin-action btn-admin-secondary" onClick={onClose}>
@@ -2702,13 +3059,13 @@ function ViewListingModal({
 }) {
   return (
     <div className="admin-modal-overlay" onClick={onClose}>
-      <div className="admin-modal" style={{ maxWidth: '580px' }} onClick={(e) => e.stopPropagation()}>
+      <div className="admin-modal" style={{ maxWidth: '620px' }} onClick={(e) => e.stopPropagation()}>
         <div className="admin-modal-header">
           <h3 className="admin-modal-title">Listing Details</h3>
           <button className="admin-modal-close" onClick={onClose}>✕</button>
         </div>
         <div className="admin-modal-body">
-          <div style={{ height: '200px', borderRadius: '8px', overflow: 'hidden', marginBottom: '1.25rem' }}>
+          <div style={{ height: '220px', borderRadius: '8px', overflow: 'hidden', marginBottom: '1.25rem' }}>
             <img src={item.image} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
@@ -2716,7 +3073,7 @@ function ViewListingModal({
               <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--admin-navy-900)', margin: 0 }}>
                 {item.name}
               </h2>
-              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.35rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.35rem' }}>
                 <span className="stay-category-badge">{item.category}</span>
                 <span style={{
                   padding: '0.2rem 0.6rem',
@@ -2728,6 +3085,21 @@ function ViewListingModal({
                 }}>
                   {item.status}
                 </span>
+                {item.verified && (
+                  <span style={{
+                    padding: '0.2rem 0.6rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    backgroundColor: '#EFF6FF',
+                    color: '#1D4ED8',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.25rem'
+                  }}>
+                    ✓ Verified by TVM Yatri
+                  </span>
+                )}
               </div>
             </div>
             <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--admin-navy-900)' }}>
@@ -2741,7 +3113,7 @@ function ViewListingModal({
               <span>📍 {item.location}</span>
             </div>
             <div className="view-listing-info-item">
-              <label>Phone Number (Direct Call)</label>
+              <label>Primary Phone</label>
               <a 
                 href={buildTelLink(item.phone || item.contactNumber)} 
                 style={{ color: '#1D4ED8', fontWeight: 700, textDecoration: 'none' }}
@@ -2750,31 +3122,76 @@ function ViewListingModal({
                 📞 {formatPhoneDisplay(item.phone || item.contactNumber)}
               </a>
             </div>
+            {item.secondaryPhone && (
+              <div className="view-listing-info-item">
+                <label>Secondary Phone</label>
+                <a 
+                  href={buildTelLink(item.secondaryPhone)} 
+                  style={{ color: '#1D4ED8', fontWeight: 700, textDecoration: 'none' }}
+                  title={`Call secondary phone`}
+                >
+                  📞 {formatPhoneDisplay(item.secondaryPhone)}
+                </a>
+              </div>
+            )}
+            {item.whatsappNumber && (
+              <div className="view-listing-info-item">
+                <label>WhatsApp Number</label>
+                <a 
+                  href={buildWhatsAppLink(item.whatsappNumber, item.name)} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  style={{ color: '#15803D', fontWeight: 700, textDecoration: 'none' }}
+                  title={`WhatsApp message for ${item.name}`}
+                >
+                  💬 {formatPhoneDisplay(item.whatsappNumber)}
+                </a>
+              </div>
+            )}
             <div className="view-listing-info-item">
-              <label>WhatsApp Number</label>
-              <a 
-                href={buildWhatsAppLink(item.whatsappNumber || item.phone || item.contactNumber, item.name)} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                style={{ color: '#15803D', fontWeight: 700, textDecoration: 'none' }}
-                title={`WhatsApp message for ${item.name}`}
-              >
-                💬 {formatPhoneDisplay(item.whatsappNumber || item.phone || item.contactNumber)}
-              </a>
-            </div>
-            <div className="view-listing-info-item">
-              <label>Tariff / Price</label>
+              <label>Indicative Tariff / night</label>
               <span style={{ fontWeight: 700 }}>{item.price}</span>
             </div>
+            {item.googleMapsUrl && (
+              <div className="view-listing-info-item">
+                <label>Google Maps</label>
+                <a 
+                  href={item.googleMapsUrl} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  style={{ color: '#0284C7', fontWeight: 600, textDecoration: 'none' }}
+                >
+                  🗺️ View on Maps
+                </a>
+              </div>
+            )}
             <div className="view-listing-info-item" style={{ gridColumn: 'span 2' }}>
-              <label>Full Address</label>
+              <label>Public Business Address</label>
               <span>{item.address}</span>
             </div>
+            {item.shortDescription && (
+              <div className="view-listing-info-item" style={{ gridColumn: 'span 2' }}>
+                <label>Short Description</label>
+                <span style={{ color: '#475569' }}>{item.shortDescription}</span>
+              </div>
+            )}
+            {item.amenities && item.amenities.length > 0 && (
+              <div className="view-listing-info-item" style={{ gridColumn: 'span 2' }}>
+                <label>Amenities</label>
+                <span>{item.amenities.join(', ')}</span>
+              </div>
+            )}
+            {item.zones && item.zones.length > 0 && (
+              <div className="view-listing-info-item" style={{ gridColumn: 'span 2' }}>
+                <label>Assigned Zones</label>
+                <span>{item.zones.join(', ')}</span>
+              </div>
+            )}
           </div>
 
           <div style={{ marginTop: '0.75rem' }}>
             <label style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--admin-text-muted)' }}>
-              Description:
+              Detailed Description:
             </label>
             <p style={{ fontSize: '0.875rem', color: 'var(--admin-text-main)', lineHeight: '1.6', marginTop: '0.25rem' }}>
               {item.description}

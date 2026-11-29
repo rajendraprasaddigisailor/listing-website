@@ -47,7 +47,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
 
   // Google Maps search query using strictly Name and Locality (never exposing private mailing address)
   const mapsSearchQuery = encodeURIComponent(`${listing.name} ${listing.locality} Tiruvannamalai`);
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsSearchQuery}`;
+  const mapsUrl = listing.googleMapsUrl || `https://www.google.com/maps/search/?api=1&query=${mapsSearchQuery}`;
 
   const handleCallClick = () => {
     trackClickEvent({
@@ -319,8 +319,8 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                       <span>Book / Enquire Availability</span>
                     </button>
 
-                    {/* Quick Call & WhatsApp Buttons */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                    {/* Quick Call & WhatsApp Buttons (WhatsApp hidden if not provided) */}
+                    <div style={{ display: 'grid', gridTemplateColumns: listing.whatsappNumber ? '1fr 1fr' : '1fr', gap: '0.75rem' }}>
                       <a
                         href={buildTelLink(listing.phone)}
                         onClick={handleCallClick}
@@ -347,34 +347,49 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                         <span>Call Host</span>
                       </a>
 
-                      <a
-                        href={buildWhatsAppLink(listing.whatsappNumber || listing.phone, listing.name)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={handleWhatsAppClick}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '0.45rem',
-                          padding: '0.75rem 1rem',
-                          borderRadius: 'var(--radius-md, 8px)',
-                          fontSize: '0.925rem',
-                          fontWeight: 700,
-                          backgroundColor: '#F0FDF4',
-                          color: '#15803D',
-                          border: '1px solid #BBF7D0',
-                          textDecoration: 'none',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s'
-                        }}
-                      >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                        </svg>
-                        <span>WhatsApp</span>
-                      </a>
+                      {listing.whatsappNumber && (
+                        <a
+                          href={buildWhatsAppLink(listing.whatsappNumber, listing.name)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={handleWhatsAppClick}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '0.45rem',
+                            padding: '0.75rem 1rem',
+                            borderRadius: 'var(--radius-md, 8px)',
+                            fontSize: '0.925rem',
+                            fontWeight: 700,
+                            backgroundColor: '#F0FDF4',
+                            color: '#15803D',
+                            border: '1px solid #BBF7D0',
+                            textDecoration: 'none',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s'
+                          }}
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                          </svg>
+                          <span>WhatsApp</span>
+                        </a>
+                      )}
                     </div>
+
+                    {/* Optional Secondary Phone Contact */}
+                    {listing.secondaryPhone && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8125rem', color: '#64748B', marginTop: '0.25rem' }}>
+                        <span>Alternate / Landline:</span>
+                        <a 
+                          href={buildTelLink(listing.secondaryPhone)} 
+                          style={{ color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}
+                        >
+                          {formatPhoneDisplay(listing.secondaryPhone)}
+                        </a>
+                      </div>
+                    )}
                   </div>
 
                   {/* Google Maps Search Link (Privacy Safe: Name + Locality Only) */}

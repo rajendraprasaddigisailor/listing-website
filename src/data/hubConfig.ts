@@ -288,6 +288,11 @@ export const CAB_HUBS: Record<string, HubConfig> = {
   }
 };
 
+export const ALL_HUB_SLUGS = new Set<string>([
+  ...Object.keys(STAY_HUBS),
+  ...Object.keys(CAB_HUBS),
+]);
+
 /**
  * Normalizes a StayItem into a common HubListingCard format
  */

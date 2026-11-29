@@ -2,8 +2,8 @@
  * ============================================================================
  * Phone Number Validation & Formatting Utilities for TVM Yatri
  * ============================================================================
- * Standardizes 10-digit Indian mobile numbers to +91XXXXXXXXXX format
- * and builds tel: links and WhatsApp deep links with prefilled messages.
+ * Standardizes 10-digit Indian mobile numbers and landlines with STD code
+ * to +91XXXXXXXXXX format and builds tel: links and WhatsApp deep links.
  * ============================================================================
  */
 
@@ -11,15 +11,17 @@ export interface PhoneValidationResult {
   isValid: boolean;
   formatted: string;
   error?: string;
+  isMobile?: boolean;
 }
 
 /**
- * Validates a 10-digit Indian mobile number and formats it as +91XXXXXXXXXX.
+ * Validates either a 10-digit Indian mobile number (starts with 6-9, stored +91XXXXXXXXXX)
+ * or a landline with STD code (e.g. 04175-228300, stored +914175228300).
  * Accepts formats like:
- * - 9876543210
+ * - 9876543210 (mobile)
+ * - 04175-228300 / 04175228300 (landline with STD code)
  * - +91 98765 43210
- * - +919876543210
- * - 09876543210
+ * - +914175228300
  */
 export function validateAndFormatIndianPhone(input: string): PhoneValidationResult {
   if (!input || !input.trim()) {
@@ -33,43 +35,38 @@ export function validateAndFormatIndianPhone(input: string): PhoneValidationResu
   // Extract all digits
   let digits = input.replace(/\D/g, '');
 
-  // Strip international country code 91 if 12 digits
-  if (digits.length === 12 && digits.startsWith('91')) {
+  // Strip international country code 91 if 12+ digits
+  if (digits.length >= 12 && digits.startsWith('91')) {
     digits = digits.substring(2);
-  } else if (digits.length === 11 && digits.startsWith('0')) {
-    // Strip leading trunk prefix 0 if 11 digits
-    digits = digits.substring(1);
+  }
+
+  // Strip leading trunk prefix 0 (STD code or mobile prefix)
+  if (digits.startsWith('0')) {
+    digits = digits.replace(/^0+/, '');
   }
 
   if (digits.length !== 10) {
     return {
       isValid: false,
       formatted: '',
-      error: 'Please enter a valid 10-digit Indian mobile number.'
+      error: 'Please enter a valid 10-digit Indian mobile number (starts with 6-9) or landline with STD code (e.g. 04175-228300).'
     };
   }
 
-  // Valid Indian mobile numbers start with 6, 7, 8, or 9
-  if (!/^[6-9]/.test(digits)) {
-    return {
-      isValid: false,
-      formatted: '',
-      error: 'Indian mobile numbers must start with 6, 7, 8, or 9.'
-    };
-  }
+  const isMobile = /^[6-9]/.test(digits);
 
   return {
     isValid: true,
-    formatted: `+91${digits}`
+    formatted: `+91${digits}`,
+    isMobile
   };
 }
 
 /**
- * Validates an optional WhatsApp number.
+ * Validates an optional phone number (mobile or landline with STD code).
  * If empty or whitespace, it is valid and returns empty string.
- * Otherwise, enforces the 10-digit Indian mobile validation.
  */
-export function validateAndFormatOptionalWhatsApp(input: string): PhoneValidationResult {
+export function validateAndFormatOptionalPhone(input?: string): PhoneValidationResult {
   if (!input || !input.trim()) {
     return {
       isValid: true,
@@ -77,6 +74,41 @@ export function validateAndFormatOptionalWhatsApp(input: string): PhoneValidatio
     };
   }
   return validateAndFormatIndianPhone(input);
+}
+
+/**
+ * Validates an optional WhatsApp number.
+ * WhatsApp MUST be an Indian mobile number starting with 6, 7, 8, or 9.
+ * If empty or whitespace, it is valid and returns empty string.
+ */
+export function validateAndFormatOptionalWhatsApp(input?: string): PhoneValidationResult {
+  if (!input || !input.trim()) {
+    return {
+      isValid: true,
+      formatted: ''
+    };
+  }
+
+  const result = validateAndFormatIndianPhone(input);
+  if (!result.isValid) {
+    return result;
+  }
+
+  // WhatsApp must strictly be a mobile (starts with 6-9)
+  const digits = result.formatted.replace(/^\+91/, '');
+  if (!/^[6-9]/.test(digits)) {
+    return {
+      isValid: false,
+      formatted: '',
+      error: 'WhatsApp number must be an Indian mobile number starting with 6, 7, 8, or 9 (landlines not supported for WhatsApp).'
+    };
+  }
+
+  return {
+    isValid: true,
+    formatted: result.formatted,
+    isMobile: true
+  };
 }
 
 /**
@@ -94,7 +126,7 @@ export function buildTelLink(phone?: string): string {
  * wa.me requires country code without '+' or special symbols: e.g. 91XXXXXXXXXX
  */
 export function buildWhatsAppLink(number?: string, hotelOrListingName?: string): string {
-  if (!number) return '#';
+  if (!number) return '';
 
   // Extract all digits
   let digits = number.replace(/\D/g, '');
@@ -116,17 +148,37 @@ export function buildWhatsAppLink(number?: string, hotelOrListingName?: string):
 
 /**
  * Pretty formats a +91XXXXXXXXXX number for user-friendly UI display:
- * +91 98765 43210
+ * - Mobile: +91 98765 43210
+ * - Tiruvannamalai Landline: 04175-228300
+ * - Other Landline: +91 44 2456 7890
  */
 export function formatPhoneDisplay(number?: string): string {
   if (!number) return '';
   const digits = number.replace(/\D/g, '');
   if (digits.length === 12 && digits.startsWith('91')) {
     const d = digits.substring(2);
+    // Tiruvannamalai STD code 04175
+    if (d.startsWith('4175')) {
+      return `04175-${d.substring(4)}`;
+    }
+    // Mobile numbers start with 6, 7, 8, 9
+    if (/^[6-9]/.test(d)) {
+      return `+91 ${d.substring(0, 5)} ${d.substring(5)}`;
+    }
+    // Other landline with 2-digit STD code (e.g. 044, 080, 011)
+    if (/^[1-5]/.test(d)) {
+      return `+91 ${d.substring(0, 4)} ${d.substring(4)}`;
+    }
     return `+91 ${d.substring(0, 5)} ${d.substring(5)}`;
   }
   if (digits.length === 10) {
-    return `+91 ${digits.substring(0, 5)} ${digits.substring(5)}`;
+    if (digits.startsWith('4175')) {
+      return `04175-${digits.substring(4)}`;
+    }
+    if (/^[6-9]/.test(digits)) {
+      return `+91 ${digits.substring(0, 5)} ${digits.substring(5)}`;
+    }
+    return `+91 ${digits.substring(0, 4)} ${digits.substring(4)}`;
   }
   return number;
 }

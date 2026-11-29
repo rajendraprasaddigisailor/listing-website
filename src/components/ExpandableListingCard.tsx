@@ -62,7 +62,7 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
   const detailHref = isCab ? `/travels/${listing.slug}/` : `/hotels/${listing.slug}/`;
   const defaultPhone = '+919884299001';
   const effectivePhone = listing.phone || defaultPhone;
-  const effectiveWhatsApp = listing.whatsappNumber || listing.phone || defaultPhone;
+  const hasWhatsApp = Boolean(listing.whatsappNumber);
 
   const rawAmenities = (listing.amenities && listing.amenities.length > 0)
     ? listing.amenities
@@ -313,28 +313,30 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                 <span>Call</span>
               </a>
 
-              <a
-                href={buildWhatsAppLink(effectiveWhatsApp, listing.name)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  trackClickEvent({
-                    listing_id: listing.id,
-                    listing_name: listing.name,
-                    listing_type: listing.type,
-                    event_type: 'whatsapp_click',
-                  });
-                }}
-                className="btn-listing-action btn-listing-whatsapp"
-                title={`WhatsApp enquiry for ${listing.name}`}
-                aria-label={`WhatsApp enquiry for ${listing.name}`}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                </svg>
-                <span>WhatsApp</span>
-              </a>
+              {hasWhatsApp && (
+                <a
+                  href={buildWhatsAppLink(listing.whatsappNumber, listing.name)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    trackClickEvent({
+                      listing_id: listing.id,
+                      listing_name: listing.name,
+                      listing_type: listing.type,
+                      event_type: 'whatsapp_click',
+                    });
+                  }}
+                  className="btn-listing-action btn-listing-whatsapp"
+                  title={`WhatsApp enquiry for ${listing.name}`}
+                  aria-label={`WhatsApp enquiry for ${listing.name}`}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                  </svg>
+                  <span>WhatsApp</span>
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -522,42 +524,44 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                           <span>Call Now</span>
                         </a>
 
-                        <a
-                          href={buildWhatsAppLink(effectiveWhatsApp, listing.name)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            trackClickEvent({
-                              listing_id: listing.id,
-                              listing_name: listing.name,
-                              listing_type: listing.type,
-                              event_type: 'whatsapp_click',
-                            });
-                          }}
-                          className="btn-listing-action btn-listing-whatsapp"
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '0.45rem',
-                            padding: '0.65rem 0.75rem',
-                            borderRadius: 'var(--radius-sm, 6px)',
-                            fontSize: '0.875rem',
-                            fontWeight: 700,
-                            backgroundColor: '#F0FDF4',
-                            color: '#15803D',
-                            border: '1px solid #BBF7D0',
-                            textDecoration: 'none',
-                            cursor: 'pointer',
-                          }}
-                          title={`WhatsApp enquiry for ${listing.name}`}
-                        >
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                          </svg>
-                          <span>WhatsApp</span>
-                        </a>
+                        {hasWhatsApp && (
+                          <a
+                            href={buildWhatsAppLink(listing.whatsappNumber, listing.name)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              trackClickEvent({
+                                listing_id: listing.id,
+                                listing_name: listing.name,
+                                listing_type: listing.type,
+                                event_type: 'whatsapp_click',
+                              });
+                            }}
+                            className="btn-listing-action btn-listing-whatsapp"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '0.45rem',
+                              padding: '0.65rem 0.75rem',
+                              borderRadius: 'var(--radius-sm, 6px)',
+                              fontSize: '0.875rem',
+                              fontWeight: 700,
+                              backgroundColor: '#F0FDF4',
+                              color: '#15803D',
+                              border: '1px solid #BBF7D0',
+                              textDecoration: 'none',
+                              cursor: 'pointer',
+                            }}
+                            title={`WhatsApp enquiry for ${listing.name}`}
+                          >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                            </svg>
+                            <span>WhatsApp</span>
+                          </a>
+                        )}
                       </div>
                     </div>
                   </div>

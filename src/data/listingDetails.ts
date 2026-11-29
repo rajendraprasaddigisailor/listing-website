@@ -1,5 +1,5 @@
 import { STAYS_DATA, CAB_ROUTES } from './portalData';
-import { STAY_HUBS, CAB_HUBS, HubConfig } from './hubConfig';
+import { STAY_HUBS, CAB_HUBS, ALL_HUB_SLUGS, HubConfig } from './hubConfig';
 import type { StayItem, CabRoute, ListingItem } from '../types';
 import { slugify } from '../utils/slugUtils';
 
@@ -17,16 +17,14 @@ export interface ListingDetail {
   verified: boolean;
   amenities: string[];
   description: string;
+  shortDescription?: string;
   status: 'Active' | 'Inactive' | 'Pending';
   phone?: string;
+  secondaryPhone?: string;
   whatsappNumber?: string;
   zones: string[];
+  googleMapsUrl?: string;
 }
-
-const ALL_HUB_SLUGS = new Set([
-  ...Object.keys(STAY_HUBS),
-  ...Object.keys(CAB_HUBS),
-]);
 
 const STATIC_DIRECTORY_STAYS: ListingItem[] = [
   {
@@ -214,15 +212,20 @@ export function normalizeListingItemToDetail(item: ListingItem): ListingDetail {
     price: item.price,
     priceSubtitle: isCab ? undefined : '/ night',
     image: item.image,
-    verified: true,
-    amenities: isCab 
-      ? ['Air-Conditioned Cabs', 'Chennai & Bangalore Transfers', '24/7 Availability', 'Doorstep Pickup']
-      : ['24h Hot Water', 'Arunachala View', 'Power Backup', 'Pure Veg Dining'],
+    verified: Boolean(item.verified),
+    amenities: item.amenities && item.amenities.length > 0
+      ? item.amenities
+      : (isCab 
+          ? ['Air-Conditioned Cabs', 'Chennai & Bangalore Transfers', '24/7 Availability', 'Doorstep Pickup']
+          : ['24h Hot Water', 'Arunachala View', 'Power Backup', 'Pure Veg Dining']),
     description: item.description,
+    shortDescription: item.shortDescription,
     status: item.status || 'Active',
     phone: item.phone || item.contactNumber,
-    whatsappNumber: item.whatsappNumber || item.phone || item.contactNumber,
-    zones: item.zones || []
+    secondaryPhone: item.secondaryPhone,
+    whatsappNumber: item.whatsappNumber || undefined,
+    zones: item.zones || [],
+    googleMapsUrl: item.googleMapsUrl
   };
 }
 

@@ -108,16 +108,21 @@ export interface ListingItem {
   name: string;
   category: ListingCategory;
   description: string;
+  shortDescription?: string;
   address: string;
   location: string;
   contactNumber: string;
   phone?: string;
+  secondaryPhone?: string;
   whatsappNumber?: string;
   price: string;
   image: string;
   status: ListingStatus;
   createdAt?: string;
   zones?: string[];
+  googleMapsUrl?: string;
+  amenities?: string[];
+  verified?: boolean;
 }
 
 export type ClickEventType = 'call_click' | 'whatsapp_click' | 'book_click';
