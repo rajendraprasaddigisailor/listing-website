@@ -35,14 +35,6 @@ export const HubPage: React.FC<HubPageProps> = ({
   const [selectedRoute, setSelectedRoute] = useState<CabRoute | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    cleanLegacyHash();
-    trackPageView(
-      hubType === 'stay' ? `/stays/${hub.slug}/` : `/cabs/${hub.slug}/`,
-      hub.metaTitle
-    );
-  }, [hub.slug, hub.metaTitle, hubType]);
-
   const toggleFaq = (idx: number) => {
     setOpenFaq(openFaq === idx ? null : idx);
   };
@@ -62,6 +54,37 @@ export const HubPage: React.FC<HubPageProps> = ({
     }
     return 0;
   });
+
+  useEffect(() => {
+    cleanLegacyHash();
+    trackPageView(
+      hubType === 'stay' ? `/stays/${hub.slug}/` : `/cabs/${hub.slug}/`,
+      hub.metaTitle
+    );
+
+    // Hub pages that have no real listings yet must have <meta name="robots" content="noindex">
+    let robotsMeta = document.querySelector('meta[name="robots"]');
+    let created = false;
+    if (!robotsMeta) {
+      robotsMeta = document.createElement('meta');
+      robotsMeta.setAttribute('name', 'robots');
+      document.head.appendChild(robotsMeta);
+      created = true;
+    }
+    if (sortedListings.length === 0) {
+      robotsMeta.setAttribute('content', 'noindex');
+    } else {
+      robotsMeta.setAttribute('content', 'index, follow');
+    }
+
+    return () => {
+      if (created && robotsMeta && robotsMeta.parentNode) {
+        robotsMeta.parentNode.removeChild(robotsMeta);
+      } else if (robotsMeta) {
+        robotsMeta.setAttribute('content', 'index, follow');
+      }
+    };
+  }, [hub.slug, hub.metaTitle, hubType, sortedListings.length]);
 
   const handleBookClick = (item: HubListingCard) => {
     trackClick({
@@ -110,7 +133,7 @@ export const HubPage: React.FC<HubPageProps> = ({
     }
   };
 
-  const emptyHelpdeskWhatsApp = `https://wa.me/919443311223?text=${encodeURIComponent(
+  const emptyHelpdeskWhatsApp = `https://wa.me/?text=${encodeURIComponent(
     `Vanakkam TVM Yatri, I am looking for verified ${hubType === 'stay' ? 'accommodation' : 'cab'} options in ${hub.h1}. Please share available recommendations.`
   )}`;
 
@@ -516,7 +539,7 @@ export const HubPage: React.FC<HubPageProps> = ({
                           }}
                         >
                           <a
-                            href={buildTelLink(item.phone || '+919884299001')}
+                            href={buildTelLink(item.phone)}
                             onClick={() =>
                               trackClick({
                                 listing_id: item.id,
@@ -550,7 +573,7 @@ export const HubPage: React.FC<HubPageProps> = ({
                           </a>
 
                           <a
-                            href={buildWhatsAppLink(item.whatsappNumber || item.phone || '+919884299001', item.name)}
+                            href={buildWhatsAppLink(item.whatsappNumber || item.phone, item.name)}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() =>

@@ -13,7 +13,7 @@ export const siteConfig = {
   tagline: 'Tiruvannamalai Stays & Travel Desk',
   logo: '/tvm-yatri-logo.png',
   logoTransparent: '/tvm-yatri-logo-transparent.png',
-  supportPhone: '+91 98400 12345',
+  supportPhone: '',
   email: 'tvmyatri@gmail.com',
   officeAddress: {
     streetAddress: '517, Thamarai Nagar',

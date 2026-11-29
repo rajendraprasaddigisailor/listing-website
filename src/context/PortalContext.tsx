@@ -17,6 +17,7 @@ import {
   ASHTA_LINGAMS, 
   FAQS 
 } from '../data/portalData';
+import { DIRECTORY_STAYS } from '../data/directoryStays';
 import { siteConfig } from '../config/siteConfig';
 import { 
   getFirestoreListings, 
@@ -49,190 +50,9 @@ import {
 } from '../utils/phoneUtils';
 import { slugify, generateUniqueSlug } from '../utils/slugUtils';
 
-const INITIAL_LISTINGS: ListingItem[] = [
-  {
-    id: 'LIST-101',
-    slug: 'arunachala-ramana-heritage-hotel',
-    name: 'Arunachala Ramana Heritage Hotel',
-    category: 'Hotels',
-    description: 'Premier pilgrimage hotel located walking distance from Sri Ramanasramam with serene meditation courtyard, pure satvik dining, and 24-hr hot water.',
-    address: 'Post Office Road, Opp. Sri Ramanasramam, Tiruvannamalai 606603',
-    location: 'Ramanasramam Road',
-    contactNumber: '+91 94433 11223',
-    phone: '+919443311223',
-    whatsappNumber: '+919443311223',
-    price: '₹2,400 / night',
-    image: '/assets/images/stay-resort.webp',
-    status: 'Active',
-    createdAt: 'Oct 12, 2026',
-    zones: ['near-ramanasramam', 'homestay']
-  },
-  {
-    id: 'LIST-102',
-    slug: 'sri-murugan-pilgrim-lodge-dormitory',
-    name: 'Sri Murugan Pilgrim Lodge & Dormitory',
-    category: 'Lodges',
-    description: 'Clean, budget-friendly lodge with 24-hr check-in, spacious AC/non-AC rooms, and luggage storage for devotees performing Girivalam.',
-    address: 'Near East Gopuram Entrance, Big Street, Tiruvannamalai 606601',
-    location: 'East Gopuram',
-    contactNumber: '+91 98401 55678',
-    phone: '+919840155678',
-    whatsappNumber: '+919840155678',
-    price: '₹850 / night',
-    image: '/assets/images/stay-temple-view.webp',
-    status: 'Active',
-    createdAt: 'Oct 14, 2026',
-    zones: ['near-temple', 'budget', 'near-transit']
-  },
-  {
-    id: 'LIST-103',
-    slug: 'annamalaiyar-homestay-organic-gardens',
-    name: 'Annamalaiyar Homestay & Organic Gardens',
-    category: 'Homestays',
-    description: 'Traditional Tamil heritage home stay surrounded by coconut palms, unobstructed Arunachala hill view, homemade South Indian meals.',
-    address: '42 Girivalam Outer Ring Road, Near Surya Lingam, Tiruvannamalai 606603',
-    location: 'Girivalam Path',
-    contactNumber: '+91 97890 33445',
-    phone: '+919789033445',
-    whatsappNumber: '+919789033445',
-    price: '₹1,600 / night',
-    image: '/assets/images/stay-cottage.webp',
-    status: 'Active',
-    createdAt: 'Oct 15, 2026',
-    zones: ['girivalam-road', 'homestay']
-  },
-  {
-    id: 'LIST-104',
-    slug: 'shree-sai-anandha-bhavan',
-    name: 'Shree Sai Anandha Bhavan (Pure Veg)',
-    category: 'Restaurants',
-    description: 'Renowned pure vegetarian satvik restaurant serving piping hot ghee roast dosas, authentic filter coffee, and thali meals for pilgrims.',
-    address: 'Car Street, Opposite Raja Gopuram, Tiruvannamalai 606601',
-    location: 'Car Street',
-    contactNumber: '+91 94441 77889',
-    phone: '+919444177889',
-    whatsappNumber: '+919444177889',
-    price: '₹150 - ₹250 / meal',
-    image: '/assets/images/stay-ashram.webp',
-    status: 'Active',
-    createdAt: 'Oct 16, 2026'
-  },
-  {
-    id: 'LIST-105',
-    slug: 'skandashram-virupaksha-sacred-caves',
-    name: 'Skandashram & Virupaksha Sacred Caves',
-    category: 'Tourist Places',
-    description: 'Revered spiritual caves on the eastern slopes of holy Arunachala where Bhagavan Ramana Maharshi meditated from 1899 to 1922.',
-    address: 'Arunachala Hill Trekking Trail, via Ramanasramam Path, Tiruvannamalai 606603',
-    location: 'Arunachala Hill Path',
-    contactNumber: '+91 94433 23722',
-    phone: '+919443323722',
-    whatsappNumber: '+919443323722',
-    price: 'Free Entry',
-    image: '/assets/images/hero-arunachala.webp',
-    status: 'Active',
-    createdAt: 'Oct 10, 2026'
-  },
-  {
-    id: 'LIST-106',
-    slug: 'arunachala-24-7-pilgrim-taxi-transfers',
-    name: 'Arunachala 24/7 Pilgrim Taxi & Airport Transfers',
-    category: 'Taxi / Cab Services',
-    description: 'Dedicated air-conditioned cabs (Dzire, Ertiga, Innova Crysta) for Chennai airport transfers, Bangalore outstation, and Girivalam circuit drops.',
-    address: 'Bus Stand Road, Near Railway Station Junction, Tiruvannamalai 606601',
-    location: 'Railway Station / Bus Stand',
-    contactNumber: '+91 98842 99001',
-    phone: '+919884299001',
-    whatsappNumber: '+919884299001',
-    price: '₹3,200 / trip',
-    image: '/assets/images/cab-travel.webp',
-    status: 'Active',
-    createdAt: 'Oct 17, 2026',
-    zones: ['chennai-airport-taxi', 'bangalore-to-tiruvannamalai', 'local-auto', 'girivalam-auto-tour']
-  },
-  {
-    id: 'LIST-107',
-    slug: 'sannidhi-heritage-eco-retreat',
-    name: 'Sannidhi Heritage Eco Retreat',
-    category: 'Homestays',
-    description: 'Serene eco-cottages on Chengam road with solar power, yoga shala, organic cafe, and guided morning circumambulation walks.',
-    address: 'Survey No. 89, Chengam Road, Tiruvannamalai 606603',
-    location: 'Chengam Road',
-    contactNumber: '+91 91760 44556',
-    phone: '+919176044556',
-    whatsappNumber: '+919176044556',
-    price: '₹2,800 / night',
-    image: '/assets/images/stay-resort.webp',
-    status: 'Pending',
-    createdAt: 'Oct 18, 2026',
-    zones: ['near-ramanasramam', 'homestay']
-  },
-  {
-    id: 'LIST-108',
-    slug: 'karthikai-guest-lodge-old-town',
-    name: 'Karthikai Guest Lodge (Old Town)',
-    category: 'Lodges',
-    description: 'Convenient traditional stay in old town, close to Pei Gopuram and temple tank, ideal for Karthigai Deepam festival pilgrims.',
-    address: '14 Mathalangula Street, Tiruvannamalai 606601',
-    location: 'Pei Gopuram / Old Town',
-    contactNumber: '+91 93450 12345',
-    phone: '+919345012345',
-    whatsappNumber: '+919345012345',
-    price: '₹900 / night',
-    image: '/assets/images/stay-temple-view.webp',
-    status: 'Inactive',
-    createdAt: 'Sep 29, 2026',
-    zones: ['near-temple', 'budget']
-  }
-];
+const INITIAL_LISTINGS: ListingItem[] = [...DIRECTORY_STAYS];
 
-const INITIAL_LEADS: AdminLead[] = [
-  {
-    id: 'LEAD-101',
-    guestName: 'Suresh Kumar',
-    phone: '+91 98401 23456',
-    serviceType: 'Pournami Stay',
-    details: 'Karthigai Deepam • 2 Nights (Double Bed)',
-    date: 'Nov 23, 2026',
-    status: 'confirmed'
-  },
-  {
-    id: 'LEAD-102',
-    guestName: 'Ananya Iyer',
-    phone: '+91 97890 12345',
-    serviceType: 'Airport Taxi',
-    details: 'Chennai Airport to Tiruvannamalai • Sedan (Dzire)',
-    date: 'Dec 22, 2026',
-    status: 'pending'
-  },
-  {
-    id: 'LEAD-103',
-    guestName: 'Balaji Srinivasan',
-    phone: '+91 94441 56789',
-    serviceType: 'Resort Booking',
-    details: 'Sparsa Eco-Resort • 4 Guests (Family Suite)',
-    date: 'Jan 21, 2027',
-    status: 'contacted'
-  },
-  {
-    id: 'LEAD-104',
-    guestName: 'Meenakshi Devi',
-    phone: '+91 98842 33445',
-    serviceType: 'Outstation Cab',
-    details: 'Bangalore to Arunachala • Innova Crysta Roundtrip',
-    date: 'Nov 22, 2026',
-    status: 'confirmed'
-  },
-  {
-    id: 'LEAD-105',
-    guestName: 'Ravi Chandran',
-    phone: '+91 91760 99887',
-    serviceType: 'Annual Pournami Pass',
-    details: 'Full 12-Month Girivalam Pass • Priority Ashram Stay & Circuit Transfer',
-    date: 'Oct 18, 2026',
-    status: 'pending'
-  }
-];
+const INITIAL_LEADS: AdminLead[] = [];
 
 const INITIAL_IMAGES: ImageItem[] = [
   {
@@ -269,7 +89,7 @@ const INITIAL_IMAGES: ImageItem[] = [
   },
   {
     id: 'IMG-5',
-    title: 'Shanti Niketan Girivalam Cottages',
+    title: 'Girivalam Path Cottages',
     url: '/assets/images/stay-cottage.webp',
     category: 'Stays',
     uploadedAt: 'Oct 15, 2026',
@@ -315,7 +135,7 @@ const INITIAL_SITE_CONTENT: SiteContent = {
   emergencyNotice: 'Karthigai Maha Deepam 2026: Official darshan passes, special bus parking & round-the-clock pilgrim help desk active.',
   festivalBannerActive: true,
   festivalBannerText: 'Karthigai Deepam 2026: Book stays 3-4 weeks in advance. Direct verification and guaranteed booking assistance.',
-  helplinePhone: '+91 98400 12345',
+  helplinePhone: '',
   portalEmail: 'support@tiruvannamalaiportal.in',
   pournamiPassPrice: '₹14,999 / year',
   pournamiPassDescription: 'Guaranteed AC room reservation for all 12 Pournami nights of the year, airport/railway pickup allowance, and dedicated Girivalam darshan escort support.',
@@ -332,7 +152,7 @@ const INITIAL_SETTINGS: SettingsData = {
   maintenanceMode: false
 };
 
-const STORAGE_KEY = 'tiruvannamalai_portal_state_v4';
+const STORAGE_KEY = 'tiruvannamalai_portal_state_v5';
 
 const normalizeListings = (items: ListingItem[]): ListingItem[] => {
   return items.map(item => ({
@@ -443,9 +263,9 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Read localStorage cache and trigger Firestore refresh inside useEffect AFTER mount
   useEffect(() => {
-    // 1. Clean up legacy v1, v2 and v3 localStorage keys from earlier versions
+    // 1. Clean up legacy v1, v2, v3 and v4 localStorage keys from earlier versions
     try {
-      ['tiruvannamalai_portal_state_v1', 'tiruvannamalai_portal_state_v2', 'tiruvannamalai_portal_state_v3'].forEach(prefix => {
+      ['tiruvannamalai_portal_state_v1', 'tiruvannamalai_portal_state_v2', 'tiruvannamalai_portal_state_v3', 'tiruvannamalai_portal_state_v4'].forEach(prefix => {
         ['listings', 'stays', 'cabs', 'events', 'lingams', 'leads', 'images', 'siteContent', 'settings', 'last_sync'].forEach(subKey => {
           localStorage.removeItem(`${prefix}_${subKey}`);
         });
@@ -454,7 +274,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // Ignore cleanup error
     }
 
-    // 2. Read v4 cached data from localStorage if present
+    // 2. Read v5 cached data from localStorage if present
     let cachedLastSync: number | null = null;
     try {
       const savedSync = localStorage.getItem(`${STORAGE_KEY}_last_sync`);
@@ -617,13 +437,13 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         getFirestoreSettings()
       ]);
 
-      if (fListings.status === 'fulfilled' && fListings.value && fListings.value.length > 0) {
-        setListings(normalizeListings(fListings.value));
+      if (fListings.status === 'fulfilled' && fListings.value) {
+        setListings(normalizeListings(fListings.value.length > 0 ? fListings.value : DIRECTORY_STAYS));
       }
-      if (fStays.status === 'fulfilled' && fStays.value && fStays.value.length > 0) {
+      if (fStays.status === 'fulfilled' && fStays.value) {
         setStays(normalizeStays(fStays.value));
       }
-      if (fCabs.status === 'fulfilled' && fCabs.value && fCabs.value.length > 0) {
+      if (fCabs.status === 'fulfilled' && fCabs.value) {
         setCabs(normalizeCabs(fCabs.value));
       }
       if (fEvents.status === 'fulfilled' && fEvents.value && fEvents.value.length > 0) {
@@ -781,7 +601,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       description: item.description,
       address: item.distance,
       location: item.locality,
-      contactNumber: item.phone || '+91 94433 00000',
+      contactNumber: item.phone || '',
       price: item.price,
       image: item.image,
       status: item.status || 'Active',

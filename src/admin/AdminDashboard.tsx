@@ -2747,7 +2747,7 @@ function ListingFormModal({
                     setDuplicateConfirmed(false);
                   }
                 }} 
-                placeholder="e.g. 9443311223 or 04175-228300"
+                placeholder="e.g. 9876543210 or 04175-228300"
                 style={phoneError ? { borderColor: '#DC2626' } : {}}
               />
               <small style={{ fontSize: '0.75rem', color: phoneError ? '#DC2626' : 'var(--admin-text-muted)' }}>
@@ -2767,7 +2767,7 @@ function ListingFormModal({
                     setSecondaryPhone(e.target.value);
                     if (secondaryPhoneError) setSecondaryPhoneError(null);
                   }} 
-                  placeholder="e.g. 04175-228300 or 9840155678"
+                  placeholder="e.g. 04175-228300 or 9876543211"
                   style={secondaryPhoneError ? { borderColor: '#DC2626' } : {}}
                 />
                 <small style={{ fontSize: '0.75rem', color: secondaryPhoneError ? '#DC2626' : 'var(--admin-text-muted)' }}>
@@ -2785,7 +2785,7 @@ function ListingFormModal({
                     setWhatsappNumber(e.target.value);
                     if (whatsappError) setWhatsappError(null);
                   }} 
-                  placeholder="e.g. 9443311223 (leave empty if none)"
+                  placeholder="e.g. 9876543210 (leave empty if none)"
                   style={whatsappError ? { borderColor: '#DC2626' } : {}}
                 />
                 <small style={{ fontSize: '0.75rem', color: whatsappError ? '#DC2626' : 'var(--admin-text-muted)' }}>

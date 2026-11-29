@@ -115,7 +115,7 @@ export const Footer: React.FC<FooterProps> = ({ onNotify }) => {
             <h4 className="footer-col-title">Portal Support & Desk</h4>
             <div className="footer-helpline-box">
               <div className="helpline-title">Pilgrim Support Helpline:</div>
-              <div className="helpline-numbers">{settings.supportPhone || siteConfig.supportPhone}</div>
+              <div className="helpline-numbers">{settings.supportPhone || siteConfig.supportPhone || 'Available via WhatsApp & Email'}</div>
             </div>
 
             <div className="footer-helpline-box" style={{ marginTop: '0.85rem' }}>

@@ -1,4 +1,5 @@
 import { STAYS_DATA, CAB_ROUTES } from './portalData';
+import { DIRECTORY_STAYS } from './directoryStays';
 import { STAY_HUBS, CAB_HUBS, ALL_HUB_SLUGS, HubConfig } from './hubConfig';
 import type { StayItem, CabRoute, ListingItem } from '../types';
 import { slugify } from '../utils/slugUtils';
@@ -26,113 +27,9 @@ export interface ListingDetail {
   googleMapsUrl?: string;
 }
 
-const STATIC_DIRECTORY_STAYS: ListingItem[] = [
-  {
-    id: 'LIST-101',
-    slug: 'arunachala-ramana-heritage-hotel',
-    name: 'Arunachala Ramana Heritage Hotel',
-    category: 'Hotels',
-    description: 'Premier pilgrimage hotel located walking distance from Sri Ramanasramam with serene meditation courtyard, pure satvik dining, and 24-hr hot water.',
-    address: 'Post Office Road, Opp. Sri Ramanasramam, Tiruvannamalai 606603',
-    location: 'Ramanasramam Road',
-    contactNumber: '+91 94433 11223',
-    phone: '+919443311223',
-    whatsappNumber: '+919443311223',
-    price: '₹2,400 / night',
-    image: '/assets/images/stay-resort.webp',
-    status: 'Active',
-    createdAt: 'Oct 12, 2026',
-    zones: ['near-ramanasramam', 'homestay']
-  },
-  {
-    id: 'LIST-102',
-    slug: 'sri-murugan-pilgrim-lodge-dormitory',
-    name: 'Sri Murugan Pilgrim Lodge & Dormitory',
-    category: 'Lodges',
-    description: 'Clean, budget-friendly lodge with 24-hr check-in, spacious AC/non-AC rooms, and luggage storage for devotees performing Girivalam.',
-    address: 'Near East Gopuram Entrance, Big Street, Tiruvannamalai 606601',
-    location: 'East Gopuram',
-    contactNumber: '+91 98401 55678',
-    phone: '+919840155678',
-    whatsappNumber: '+919840155678',
-    price: '₹850 / night',
-    image: '/assets/images/stay-temple-view.webp',
-    status: 'Active',
-    createdAt: 'Oct 14, 2026',
-    zones: ['near-temple', 'budget', 'near-transit']
-  },
-  {
-    id: 'LIST-103',
-    slug: 'annamalaiyar-homestay-organic-gardens',
-    name: 'Annamalaiyar Homestay & Organic Gardens',
-    category: 'Homestays',
-    description: 'Traditional Tamil heritage home stay surrounded by coconut palms, unobstructed Arunachala hill view, homemade South Indian meals.',
-    address: '42 Girivalam Outer Ring Road, Near Surya Lingam, Tiruvannamalai 606603',
-    location: 'Girivalam Path',
-    contactNumber: '+91 97890 33445',
-    phone: '+919789033445',
-    whatsappNumber: '+919789033445',
-    price: '₹1,600 / night',
-    image: '/assets/images/stay-cottage.webp',
-    status: 'Active',
-    createdAt: 'Oct 15, 2026',
-    zones: ['girivalam-road', 'homestay']
-  },
-  {
-    id: 'LIST-107',
-    slug: 'sannidhi-heritage-eco-retreat',
-    name: 'Sannidhi Heritage Eco Retreat',
-    category: 'Homestays',
-    description: 'Serene eco-cottages on Chengam road with solar power, yoga shala, organic cafe, and guided morning circumambulation walks.',
-    address: 'Survey No. 89, Chengam Road, Tiruvannamalai 606603',
-    location: 'Chengam Road',
-    contactNumber: '+91 91760 44556',
-    phone: '+919176044556',
-    whatsappNumber: '+919176044556',
-    price: '₹2,800 / night',
-    image: '/assets/images/stay-resort.webp',
-    status: 'Pending',
-    createdAt: 'Oct 18, 2026',
-    zones: ['near-ramanasramam', 'homestay']
-  },
-  {
-    id: 'LIST-108',
-    slug: 'karthikai-guest-lodge-old-town',
-    name: 'Karthikai Guest Lodge (Old Town)',
-    category: 'Lodges',
-    description: 'Convenient traditional stay in old town, close to Pei Gopuram and temple tank, ideal for Karthigai Deepam festival pilgrims.',
-    address: '14 Mathalangula Street, Tiruvannamalai 606601',
-    location: 'Pei Gopuram / Old Town',
-    contactNumber: '+91 93450 12345',
-    phone: '+919345012345',
-    whatsappNumber: '+919345012345',
-    price: '₹900 / night',
-    image: '/assets/images/stay-temple-view.webp',
-    status: 'Inactive',
-    createdAt: 'Sep 29, 2026',
-    zones: ['near-temple', 'budget']
-  }
-];
+const STATIC_DIRECTORY_STAYS: ListingItem[] = DIRECTORY_STAYS;
 
-const STATIC_DIRECTORY_CABS: ListingItem[] = [
-  {
-    id: 'LIST-106',
-    slug: 'arunachala-24-7-pilgrim-taxi-transfers',
-    name: 'Arunachala 24/7 Pilgrim Taxi & Airport Transfers',
-    category: 'Taxi / Cab Services',
-    description: 'Dedicated air-conditioned cabs (Dzire, Ertiga, Innova Crysta) for Chennai airport transfers, Bangalore outstation, and Girivalam circuit drops.',
-    address: 'Bus Stand Road, Near Railway Station Junction, Tiruvannamalai 606601',
-    location: 'Railway Station / Bus Stand',
-    contactNumber: '+91 98842 99001',
-    phone: '+919884299001',
-    whatsappNumber: '+919884299001',
-    price: '₹3,200 / trip',
-    image: '/assets/images/cab-travel.webp',
-    status: 'Active',
-    createdAt: 'Oct 17, 2026',
-    zones: ['chennai-airport-taxi', 'bangalore-to-tiruvannamalai', 'local-auto', 'girivalam-auto-tour']
-  }
-];
+const STATIC_DIRECTORY_CABS: ListingItem[] = [];
 
 function sanitizeListingSlug(slug: string | undefined, fallbackName: string, fallbackType: 'stay' | 'cab'): string {
   let s = (slug && slug !== 'undefined' && slug.trim() !== '') ? slug.trim() : slugify(fallbackName);
@@ -188,8 +85,8 @@ export function normalizeCabRouteToDetail(cab: CabRoute): ListingDetail {
     amenities: cab.vehicleTypes || ['AC Sedan (Dzire)', 'Ertiga 6S', 'Innova Crysta'],
     description: `${cab.highlight}. Route: ${cab.highway}. Distance: ${cab.distance} (${cab.duration}). Toll, parking, and driver allowances transparently quoted.`,
     status: cab.status || 'Active',
-    phone: cab.phone || '+919884299001',
-    whatsappNumber: cab.whatsappNumber || cab.phone || '+919884299001',
+    phone: cab.phone,
+    whatsappNumber: cab.whatsappNumber || cab.phone,
     zones: cab.zones || []
   };
 }

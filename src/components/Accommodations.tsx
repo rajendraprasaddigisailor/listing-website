@@ -88,7 +88,63 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
         </div>
 
         {/* Stays Grid */}
-        {filteredStays.length === 0 ? (
+        {activeStays.length === 0 ? (
+          <div 
+            style={{ 
+              textAlign: 'center', 
+              padding: '3.5rem 1.5rem', 
+              background: '#ffffff', 
+              border: '1px solid #E5E7EB', 
+              borderRadius: 'var(--radius-lg, 12px)', 
+              boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
+              maxWidth: '680px',
+              margin: '1.5rem auto'
+            }}
+          >
+            <div
+              style={{
+                width: '56px',
+                height: '56px',
+                borderRadius: '50%',
+                backgroundColor: '#F0FDF4',
+                color: '#16A34A',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 1.25rem',
+                border: '1px solid #BBF7D0'
+              }}
+            >
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              </svg>
+            </div>
+            <h3 style={{ fontSize: '1.35rem', fontWeight: 700, color: '#0F172A', marginBottom: '0.65rem' }}>
+              Accommodation options coming soon, contact us on WhatsApp
+            </h3>
+            <p style={{ color: '#475569', fontSize: '0.95rem', lineHeight: 1.6, marginBottom: '1.75rem', maxWidth: '540px', margin: '0 auto 1.75rem' }}>
+              We are currently onboarding verified hotels, devotee guest houses, and peaceful ashram stays in Tiruvannamalai. Contact our pilgrim desk on WhatsApp for offline recommendations and room availability.
+            </p>
+            <a
+              href="https://wa.me/?text=Vanakkam%20TVM%20Yatri%2C%20I%20am%20looking%20for%20accommodation%20options%20in%20Tiruvannamalai"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                textDecoration: 'none',
+                padding: '0.75rem 1.75rem'
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+              </svg>
+              <span>Contact us on WhatsApp</span>
+            </a>
+          </div>
+        ) : filteredStays.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '3rem 1rem', background: '#ffffff', border: '1px solid #E5E7EB', borderRadius: 'var(--radius-lg)', boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)' }}>
             <p style={{ color: 'var(--charcoal-600)', fontSize: '1rem', marginBottom: '1rem' }}>
               No stays matching this filter currently.

@@ -893,7 +893,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({ onNotify, 
                       Near Ramanasramam
                     </span>
                     <strong style={{ fontSize: '10.5px', color: previewTokens.primary, marginTop: '2px' }}>
-                      Sparsa Eco-Resort
+                      Pilgrim Resort Preview
                     </strong>
                     <span style={{ fontSize: '9px', color: previewTokens.textMuted }}>
                       1.2 km to Ramanasramam
@@ -937,7 +937,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({ onNotify, 
                       Near Temple
                     </span>
                     <strong style={{ fontSize: '10.5px', color: previewTokens.primary, marginTop: '2px' }}>
-                      Annamalai Heights
+                      Temple Stay Preview
                     </strong>
                     <span style={{ fontSize: '9px', color: previewTokens.textMuted }}>
                       350 m to East Gopuram

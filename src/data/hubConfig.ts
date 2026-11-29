@@ -1,5 +1,6 @@
 import type { HubListingCard, StayItem, ListingItem, CabRoute } from '../types';
 import { STAYS_DATA, CAB_ROUTES } from './portalData';
+import { DIRECTORY_STAYS } from './directoryStays';
 
 export interface HubFaq {
   question: string;
@@ -357,8 +358,8 @@ export function normalizeCabToHubCard(cab: CabRoute): HubListingCard {
     verified: true,
     amenities: cab.vehicleTypes,
     description: `${cab.highlight}. Route: ${cab.highway}.`,
-    phone: cab.phone || '+919884299001',
-    whatsappNumber: cab.whatsappNumber || '+919884299001',
+    phone: cab.phone,
+    whatsappNumber: cab.whatsappNumber || cab.phone,
     zones: cab.zones || []
   };
 }
@@ -377,96 +378,8 @@ export function getStaticHubListings(zone: string, type: 'stay' | 'cab'): HubLis
       }
     }
 
-    // 2. Check Static Directory Stays (Hotels, Lodges, Homestays)
-    const staticDirectoryStays: ListingItem[] = [
-      {
-        id: 'LIST-101',
-        slug: 'arunachala-ramana-heritage-hotel',
-        name: 'Arunachala Ramana Heritage Hotel',
-        category: 'Hotels',
-        description: 'Premier pilgrimage hotel located walking distance from Sri Ramanasramam with serene meditation courtyard, pure satvik dining, and 24-hr hot water.',
-        address: 'Post Office Road, Opp. Sri Ramanasramam, Tiruvannamalai 606603',
-        location: 'Ramanasramam Road',
-        contactNumber: '+91 94433 11223',
-        phone: '+919443311223',
-        whatsappNumber: '+919443311223',
-        price: '₹2,400 / night',
-        image: '/assets/images/stay-resort.webp',
-        status: 'Active',
-        createdAt: 'Oct 12, 2026',
-        zones: ['near-ramanasramam', 'homestay']
-      },
-      {
-        id: 'LIST-102',
-        slug: 'sri-murugan-pilgrim-lodge-dormitory',
-        name: 'Sri Murugan Pilgrim Lodge & Dormitory',
-        category: 'Lodges',
-        description: 'Clean, budget-friendly lodge with 24-hr check-in, spacious AC/non-AC rooms, and luggage storage for devotees performing Girivalam.',
-        address: 'Near East Gopuram Entrance, Big Street, Tiruvannamalai 606601',
-        location: 'East Gopuram',
-        contactNumber: '+91 98401 55678',
-        phone: '+919840155678',
-        whatsappNumber: '+919840155678',
-        price: '₹850 / night',
-        image: '/assets/images/stay-temple-view.webp',
-        status: 'Active',
-        createdAt: 'Oct 14, 2026',
-        zones: ['near-temple', 'budget', 'near-transit']
-      },
-      {
-        id: 'LIST-103',
-        slug: 'annamalaiyar-homestay-organic-gardens',
-        name: 'Annamalaiyar Homestay & Organic Gardens',
-        category: 'Homestays',
-        description: 'Traditional Tamil heritage home stay surrounded by coconut palms, unobstructed Arunachala hill view, homemade South Indian meals.',
-        address: '42 Girivalam Outer Ring Road, Near Surya Lingam, Tiruvannamalai 606603',
-        location: 'Girivalam Path',
-        contactNumber: '+91 97890 33445',
-        phone: '+919789033445',
-        whatsappNumber: '+919789033445',
-        price: '₹1,600 / night',
-        image: '/assets/images/stay-cottage.webp',
-        status: 'Active',
-        createdAt: 'Oct 15, 2026',
-        zones: ['girivalam-road', 'homestay']
-      },
-      {
-        id: 'LIST-107',
-        slug: 'sannidhi-heritage-eco-retreat',
-        name: 'Sannidhi Heritage Eco Retreat',
-        category: 'Homestays',
-        description: 'Serene eco-cottages on Chengam road with solar power, yoga shala, organic cafe, and guided morning circumambulation walks.',
-        address: 'Survey No. 89, Chengam Road, Tiruvannamalai 606603',
-        location: 'Chengam Road',
-        contactNumber: '+91 91760 44556',
-        phone: '+919176044556',
-        whatsappNumber: '+919176044556',
-        price: '₹2,800 / night',
-        image: '/assets/images/stay-resort.webp',
-        status: 'Active',
-        createdAt: 'Oct 18, 2026',
-        zones: ['near-ramanasramam', 'homestay']
-      },
-      {
-        id: 'LIST-108',
-        slug: 'karthikai-guest-lodge-old-town',
-        name: 'Karthikai Guest Lodge (Old Town)',
-        category: 'Lodges',
-        description: 'Convenient traditional stay in old town, close to Pei Gopuram and temple tank, ideal for Karthigai Deepam festival pilgrims.',
-        address: '14 Mathalangula Street, Tiruvannamalai 606601',
-        location: 'Pei Gopuram / Old Town',
-        contactNumber: '+91 93450 12345',
-        phone: '+919345012345',
-        whatsappNumber: '+919345012345',
-        price: '₹900 / night',
-        image: '/assets/images/stay-temple-view.webp',
-        status: 'Active',
-        createdAt: 'Sep 29, 2026',
-        zones: ['near-temple', 'budget']
-      }
-    ];
-
-    for (const listing of staticDirectoryStays) {
+    // 2. Check Directory Stays from imported source
+    for (const listing of DIRECTORY_STAYS) {
       if (listing.zones && listing.zones.includes(zone)) {
         // Prevent duplicate IDs
         if (!cards.some(c => c.id === listing.id)) {
@@ -479,30 +392,6 @@ export function getStaticHubListings(zone: string, type: 'stay' | 'cab'): HubLis
     for (const cab of CAB_ROUTES) {
       if (cab.zones && cab.zones.includes(zone)) {
         cards.push(normalizeCabToHubCard(cab));
-      }
-    }
-
-    const staticDirectoryCab: ListingItem = {
-      id: 'LIST-106',
-      slug: 'arunachala-24-7-pilgrim-taxi-transfers',
-      name: 'Arunachala 24/7 Pilgrim Taxi & Airport Transfers',
-      category: 'Taxi / Cab Services',
-      description: 'Dedicated air-conditioned cabs (Dzire, Ertiga, Innova Crysta) for Chennai airport transfers, Bangalore outstation, and Girivalam circuit drops.',
-      address: 'Bus Stand Road, Near Railway Station Junction, Tiruvannamalai 606601',
-      location: 'Railway Station / Bus Stand',
-      contactNumber: '+91 98842 99001',
-      phone: '+919884299001',
-      whatsappNumber: '+919884299001',
-      price: '₹3,200 / trip',
-      image: '/assets/images/cab-travel.webp',
-      status: 'Active',
-      createdAt: 'Oct 17, 2026',
-      zones: ['chennai-airport-taxi', 'bangalore-to-tiruvannamalai', 'local-auto', 'girivalam-auto-tour']
-    };
-
-    if (staticDirectoryCab.zones && staticDirectoryCab.zones.includes(zone)) {
-      if (!cards.some(c => c.id === staticDirectoryCab.id)) {
-        cards.push(normalizeListingToHubCard(staticDirectoryCab));
       }
     }
   }
