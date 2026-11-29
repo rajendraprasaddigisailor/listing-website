@@ -64,36 +64,6 @@ export const Footer: React.FC<FooterProps> = ({ onNotify }) => {
             <p className="footer-enquiry-desc">
               Have questions regarding verified stays, outstation airport cabs, or Girivalam pooja arrangements? Send your details and our local team will assist you via WhatsApp or phone call.
             </p>
-
-            {/* Office Address & Map Directions */}
-            <div className="contact-office-card">
-              <div className="contact-office-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="contact-pin-icon" aria-hidden="true">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                  <circle cx="12" cy="10" r="3"></circle>
-                </svg>
-                <span>Office Address</span>
-              </div>
-              <div className="contact-office-text">
-                {siteConfig.officeAddress.lines.map((line, idx) => (
-                  <div key={idx}>{line}</div>
-                ))}
-              </div>
-              <a 
-                href={siteConfig.officeAddress.mapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contact-directions-link"
-                aria-label="Get directions to TVM Yatri office on Google Maps (opens in new tab)"
-              >
-                <span>Get Directions</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '13px', height: '13px' }} aria-hidden="true">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                  <polyline points="15 3 21 3 21 9"></polyline>
-                  <line x1="10" y1="14" x2="21" y2="3"></line>
-                </svg>
-              </a>
-            </div>
           </div>
 
           <form onSubmit={handleContactSubmit} className="footer-enquiry-form">
@@ -137,64 +107,28 @@ export const Footer: React.FC<FooterProps> = ({ onNotify }) => {
           </form>
         </div>
 
-        {/* 4-Column Directory Grid */}
+        {/* 3-Column Directory Grid */}
         <div className="footer-top-grid">
           
-          {/* Column 1: Brand & Purpose */}
+          {/* Column 1: Portal Support Desk */}
           <div className="footer-brand-col">
-            <Link href="/" className="footer-brand-logo-card" onClick={(e) => navigateToSection('hero', e)} aria-label="TVM Yatri home">
-              <img 
-                src="/tvm-yatri-logo.png" 
-                alt="TVM Yatri - Tiruvannamalai Stays & Travel Desk" 
-                className="brand-logo-img"
-                width={56}
-                height={58}
-              />
-            </Link>
-            <p className="footer-brand-desc">
-              A community-supported pilgrimage information directory established to help devotees, meditators, and travelers find verified accommodations, reliable transport, and authentic Girivalam timings around holy Mount Arunachala.
-            </p>
+            <h4 className="footer-col-title">Portal Support & Desk</h4>
             <div className="footer-helpline-box">
-              <div className="helpline-title">Portal Support Desk:</div>
-              <div className="helpline-numbers">{settings.supportPhone || siteConfig.supportPhone} • {settings.email || siteContent.portalEmail || siteConfig.email}</div>
+              <div className="helpline-title">Pilgrim Support Helpline:</div>
+              <div className="helpline-numbers">{settings.supportPhone || siteConfig.supportPhone}</div>
             </div>
 
-            <div className="footer-helpline-box" style={{ marginTop: '0.75rem' }}>
-              <div className="helpline-title" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '14px', height: '14px', color: 'var(--saffron-400)' }} aria-hidden="true">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                  <circle cx="12" cy="10" r="3"></circle>
-                </svg>
-                <span>Office Address:</span>
+            <div className="footer-helpline-box" style={{ marginTop: '0.85rem' }}>
+              <div className="helpline-title">Address:</div>
+              <div className="helpline-numbers" style={{ lineHeight: 1.55, marginTop: '0.2rem' }}>
+                <div>517, Thamarai Nagar,</div>
+                <div>Thiruvannamalai - 606601</div>
               </div>
-              <div className="helpline-numbers" style={{ lineHeight: 1.55, marginTop: '0.25rem' }}>
-                {siteConfig.officeAddress.lines.map((line, idx) => (
-                  <div key={idx}>{line}</div>
-                ))}
-              </div>
-              <a 
-                href={siteConfig.officeAddress.mapUrl} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                  fontSize: '0.75rem',
-                  color: 'var(--saffron-300)',
-                  marginTop: '0.45rem',
-                  textDecoration: 'none',
-                  fontWeight: 600
-                }}
-                aria-label="Get directions to TVM Yatri office on Google Maps (opens in new tab)"
-              >
-                <span>Get Directions</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '12px', height: '12px' }} aria-hidden="true">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                  <polyline points="15 3 21 3 21 9"></polyline>
-                  <line x1="10" y1="14" x2="21" y2="3"></line>
-                </svg>
-              </a>
+            </div>
+
+            <div className="footer-helpline-box" style={{ marginTop: '0.85rem' }}>
+              <div className="helpline-title">Email Assistance:</div>
+              <div className="helpline-numbers">{settings.email || siteContent.portalEmail || siteConfig.email}</div>
             </div>
           </div>
 
@@ -225,41 +159,6 @@ export const Footer: React.FC<FooterProps> = ({ onNotify }) => {
               <li><a href="/" onClick={(e) => navigateToSection('ashta-lingam', e)}>Yama Lingam (3rd Cardinal Shrine)</a></li>
               <li><a href="/" onClick={(e) => navigateToSection('ashta-lingam', e)}>Kubera Lingam (7th Cardinal Shrine)</a></li>
               <li><a href="/" onClick={(e) => navigateToSection('ashta-lingam', e)}>Esanya Lingam (8th Cardinal Shrine)</a></li>
-            </ul>
-          </div>
-
-          {/* Column 4: Official Emergency & District Helplines */}
-          <div>
-            <h4 className="footer-col-title">Official District Helplines</h4>
-            <ul className="footer-emergency-list">
-              <li>
-                <span className="helpline-name">Arunachaleswarar Devasthanam:</span>
-                <span className="helpline-val">04175-252438</span>
-              </li>
-              <li>
-                <span className="helpline-name">Sri Ramanasramam Office:</span>
-                <span className="helpline-val">04175-237220</span>
-              </li>
-              <li>
-                <span className="helpline-name">Tiruvannamalai Town Police:</span>
-                <span className="helpline-val">04175-222222 / 100</span>
-              </li>
-              <li>
-                <span className="helpline-name">Medical Emergency / Ambulance:</span>
-                <span className="helpline-val">108 / 04175-222108</span>
-              </li>
-              <li>
-                <span className="helpline-name">Fire & Rescue Services:</span>
-                <span className="helpline-val">101 / 04175-222101</span>
-              </li>
-              <li>
-                <span className="helpline-name">Central Bus Stand (TNSTC):</span>
-                <span className="helpline-val">04175-222384</span>
-              </li>
-              <li>
-                <span className="helpline-name">Railway Passenger Information:</span>
-                <span className="helpline-val">139</span>
-              </li>
             </ul>
           </div>
 

@@ -2066,16 +2066,15 @@ section[id],
 
 .footer-top-grid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
-  gap: 3rem;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 3.5rem;
   margin-bottom: 4rem;
 }
 
-.footer-brand-col p {
-  font-size: 0.875rem;
-  line-height: 1.6;
-  margin: 1.25rem 0 1.5rem;
-  color: var(--charcoal-400);
+.footer-brand-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .helpline-box {
@@ -2394,7 +2393,8 @@ section[id],
   }
 
   .footer-top-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
   }
 }
 
