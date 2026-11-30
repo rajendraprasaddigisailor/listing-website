@@ -8,7 +8,7 @@
  * ============================================================================
  */
 
-import { logClickToFirestore, getFirestoreClicks } from './firebaseService';
+import { logClickToFirestore, getFirestoreClicks, incrementListingStats } from './firebaseService';
 import { getEnv, isDev } from '../utils/envUtils';
 import type { 
   ClickEventType, 
@@ -218,6 +218,11 @@ export async function trackClick(params: {
     if (isDev) {
       console.warn('Firestore click log notice (GA4 event was already dispatched):', err);
     }
+  }
+
+  // 4. Increment listingStats aggregated counter in Firestore
+  if (params.event_type === 'call_click' || params.event_type === 'whatsapp_click') {
+    incrementListingStats(params.listing_id, params.event_type).catch(() => {});
   }
 }
 

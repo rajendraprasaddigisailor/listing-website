@@ -158,15 +158,29 @@ export interface ListingClickStats {
   allTime: ClickMetricCounts;
 }
 
+export type LeadType = 'stay' | 'cab' | 'contact' | 'pournami';
+export type LeadStatus = 'new' | 'contacted' | 'confirmed' | 'closed' | 'pending' | 'cancelled';
+
 export interface AdminLead {
   id: string;
-  guestName: string;
+  type: LeadType;
+  propertyId: string;
+  propertyName: string;
+  propertySlug: string;
+  name: string;
   phone: string;
-  serviceType: string;
-  details: string;
-  date: string;
-  status: 'pending' | 'contacted' | 'confirmed' | 'cancelled';
-  createdAt?: string;
+  checkIn: string;
+  checkOut: string;
+  guests: string;
+  message: string;
+  source: string;
+  status: LeadStatus;
+  createdAt?: any;
+  // Backward compatibility fields
+  guestName?: string;
+  serviceType?: string;
+  details?: string;
+  date?: string;
 }
 
 export interface ImageItem {

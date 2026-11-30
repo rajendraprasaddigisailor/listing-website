@@ -13,7 +13,25 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.token.admin == true;
     }
 
-    // Validates incoming public leads/enquiries
+    // Validates incoming public enquiries and booking leads
+    function isValidEnquiryLead(data) {
+      return data.keys().hasOnly(['type', 'propertyId', 'propertyName', 'propertySlug', 'name', 'phone', 'checkIn', 'checkOut', 'guests', 'message', 'source', 'status', 'createdAt'])
+          && data.type in ['stay', 'cab', 'contact', 'pournami']
+          && data.propertyId is string && data.propertyId.size() <= 100
+          && data.propertyName is string && data.propertyName.size() <= 150
+          && data.propertySlug is string && data.propertySlug.size() <= 150
+          && data.name is string && data.name.size() >= 2 && data.name.size() <= 60
+          && data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 15
+          && data.checkIn is string && data.checkIn.size() <= 100
+          && data.checkOut is string && data.checkOut.size() <= 100
+          && data.guests is string && data.guests.size() <= 100
+          && data.message is string && data.message.size() <= 500
+          && data.source is string && data.source.size() <= 200
+          && data.status == 'new'
+          && data.createdAt == request.time;
+    }
+
+    // Validates legacy public leads/enquiries
     function isValidLead(data) {
       return data.guestName is string && data.guestName.size() > 0 && data.guestName.size() <= 100
           && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 25
@@ -62,8 +80,14 @@ service cloud.firestore {
     }
 
     // 6. Leads, Bookings and Enquiries
-    // Public: Anyone can submit a booking/enquiry lead with valid structure
+    // Public: Anyone can submit an enquiry with strictly validated fields and status == 'new'
     // Admin: Only verified administrators can read, update status, or delete leads
+    match /leads/{leadId} {
+      allow create: if isValidEnquiryLead(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // 6b. Legacy Leads Collection (backward compatibility)
     match /leads_and_bookings/{leadId} {
       allow create: if isValidLead(request.resource.data);
       allow read, update, delete: if isAdmin();
@@ -98,6 +122,16 @@ service cloud.firestore {
       allow create: if request.resource.data.listing_id is string
                     && request.resource.data.event_type in ['call_click', 'whatsapp_click', 'book_click'];
       allow read, delete: if isAdmin();
+    }
+
+    // 11. Listing Stats (Call and WhatsApp clicks aggregated)
+    // Public: Visitors can increment call and whatsapp clicks
+    // Public: Can read stats (used on listing cards and admin)
+    // Admin: Full manage
+    match /listingStats/{listingId} {
+      allow read: if true;
+      allow create, update: if true;
+      allow delete: if isAdmin();
     }
 
     // Fallback: Deny any unspecified collections

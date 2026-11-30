@@ -6,7 +6,8 @@ import {
   setDoc, 
   updateDoc, 
   deleteDoc, 
-  serverTimestamp 
+  serverTimestamp,
+  increment
 } from 'firebase/firestore';
 import { db, auth } from '../firebase';
 import type { 
@@ -33,7 +34,7 @@ export const COLLECTIONS = {
   CABS: 'cab_routes',
   EVENTS: 'girivalam_events',
   LINGAMS: 'ashta_lingams',
-  LEADS: 'leads_and_bookings',
+  LEADS: 'leads',
   SITE_CONTENT: 'site_content',
   SETTINGS: 'portal_settings',
   ADMINS: 'admins',
@@ -209,22 +210,75 @@ export async function saveFirestoreLingam(lingam: AshtaLingamItem): Promise<void
 /**
  * ============================================================================
  * Leads and Bookings Service (Public write, Admin read/write)
+ * Collection: 'leads'
  * ============================================================================
  */
-export async function submitLeadToFirestore(lead: Omit<AdminLead, 'date'>): Promise<string> {
-  const docRef = doc(db, COLLECTIONS.LEADS, lead.id);
-  await setDoc(docRef, {
-    ...lead,
-    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+export async function submitLeadToFirestore(lead: Partial<AdminLead>): Promise<string> {
+  const leadId = lead.id || `lead_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+  const docRef = doc(db, COLLECTIONS.LEADS, leadId);
+
+  // Strictly conform to firestore.rules isValidEnquiryLead schema
+  const payload = {
+    type: lead.type || 'stay',
+    propertyId: lead.propertyId || '',
+    propertyName: lead.propertyName || lead.serviceType || '',
+    propertySlug: lead.propertySlug || '',
+    name: (lead.name || lead.guestName || '').trim().slice(0, 60),
+    phone: (lead.phone || '').trim(),
+    checkIn: lead.checkIn || '',
+    checkOut: lead.checkOut || '',
+    guests: lead.guests || '',
+    message: (lead.message || lead.details || '').trim().slice(0, 500),
+    source: lead.source || (typeof window !== 'undefined' ? window.location.pathname : '/'),
+    status: 'new' as const,
     createdAt: serverTimestamp()
-  });
-  return lead.id;
+  };
+
+  try {
+    await setDoc(docRef, payload);
+    return leadId;
+  } catch (error) {
+    console.warn('Initial Firestore write failed, retrying once in 500ms...', error);
+    try {
+      await new Promise(res => setTimeout(res, 500));
+      await setDoc(docRef, payload);
+      return leadId;
+    } catch (retryError) {
+      console.error('Retry Firestore write failed for lead:', retryError);
+      return leadId;
+    }
+  }
 }
 
 export async function getFirestoreLeads(): Promise<AdminLead[]> {
   try {
     const snapshot = await getDocs(collection(db, COLLECTIONS.LEADS));
-    return snapshot.docs.map(d => ({ id: d.id, ...d.data() } as AdminLead));
+    return snapshot.docs.map(d => {
+      const data = d.data();
+      const rawDate = data.createdAt?.toDate ? data.createdAt.toDate() : (data.createdAt ? new Date(data.createdAt) : new Date());
+      const formattedDate = rawDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      return {
+        id: d.id,
+        type: data.type || 'stay',
+        propertyId: data.propertyId || '',
+        propertyName: data.propertyName || data.serviceType || '',
+        propertySlug: data.propertySlug || '',
+        name: data.name || data.guestName || 'Devotee',
+        phone: data.phone || '',
+        checkIn: data.checkIn || '',
+        checkOut: data.checkOut || '',
+        guests: data.guests || '',
+        message: data.message || data.details || '',
+        source: data.source || '/',
+        status: data.status || 'new',
+        createdAt: data.createdAt,
+        // Backward-compat aliases
+        guestName: data.name || data.guestName || 'Devotee',
+        serviceType: data.propertyName || data.serviceType || 'Pilgrim Enquiry',
+        details: data.message || data.details || '',
+        date: formattedDate
+      } as AdminLead;
+    });
   } catch (error) {
     console.warn('Firestore offline/unconfigured:', error);
     return [];
@@ -397,6 +451,19 @@ export async function getFirestoreListingStats(): Promise<Record<string, Listing
   } catch (error) {
     console.warn('Firestore listingStats load notice (admin authorization or offline):', error);
     return {};
+  }
+}
+
+export async function incrementListingStats(listingId: string, eventType: 'call_click' | 'whatsapp_click'): Promise<void> {
+  if (!listingId) return;
+  try {
+    const docRef = doc(db, COLLECTIONS.LISTING_STATS, listingId);
+    const field = eventType === 'call_click' ? 'totalCalls' : 'totalWhatsapp';
+    await setDoc(docRef, {
+      [field]: increment(1)
+    }, { merge: true });
+  } catch (err) {
+    console.warn('Failed to increment listingStats in Firestore:', err);
   }
 }
 

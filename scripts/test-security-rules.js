@@ -98,39 +98,50 @@ for (const col of publicCollections) {
 
 // Rule Invariant 3.4: Leads Collection Public Read Denial
 assert(
+  !firestoreRules.includes('match /leads/{leadId} {\n      allow read: if true;') &&
   !firestoreRules.includes('match /leads_and_bookings/{leadId} {\n      allow read: if true;'),
-  'Public read is strictly DENIED on /leads_and_bookings (customer inquiry privacy protected)'
+  'Public read is strictly DENIED on /leads (devotee inquiry privacy protected)'
 );
 
 // Rule Invariant 3.5: Leads Collection Admin Read
 assert(
-  /match\s+\/leads_and_bookings\/\{leadId\}\s*\{[\s\S]*?allow read,\s*update,\s*delete:\s*if\s*isAdmin\(\);/.test(firestoreRules),
+  /match\s+\/leads\/\{leadId\}\s*\{[\s\S]*?allow read,\s*update,\s*delete:\s*if\s*isAdmin\(\);/.test(firestoreRules),
   'Leads management (read, update, delete) is strictly restricted to verified admins'
 );
 
 // Rule Invariant 3.6: Leads Creation Validation Function
 assert(
-  firestoreRules.includes('isValidLead(request.resource.data)'),
-  'Public lead creation is constrained by isValidLead() schema validator'
+  firestoreRules.includes('isValidEnquiryLead(request.resource.data)'),
+  'Public enquiry creation is constrained by isValidEnquiryLead() schema validator'
 );
 assert(
-  firestoreRules.includes("data.status == 'pending'"),
-  "Lead validation strictly requires incoming status to be 'pending' (prevents status tampering)"
+  firestoreRules.includes("data.status == 'new'"),
+  "Lead validation strictly requires incoming status to be 'new' (prevents status tampering)"
+);
+assert(
+  firestoreRules.includes('data.createdAt == request.time'),
+  'Lead validation strictly requires createdAt to match request.time'
 );
 
-// Rule Invariant 3.7: Private Admin Accounts Collection
+// Rule Invariant 3.7: Listing Stats Collection
+assert(
+  /match\s+\/listingStats\/\{listingId\}\s*\{[\s\S]*?allow read:\s*if\s*true;[\s\S]*?allow create,\s*update:\s*if\s*true;/.test(firestoreRules),
+  'Listing stats allows public read and call/whatsapp click increment counters'
+);
+
+// Rule Invariant 3.8: Private Admin Accounts Collection
 assert(
   /match\s+\/admins\/\{adminId\}\s*\{[\s\S]*?allow read,\s*write:\s*if\s*isAdmin\(\);/.test(firestoreRules),
   'Access to /admins metadata is strictly restricted to verified admins'
 );
 
-// Rule Invariant 3.8: Click Tracking Events Collection
+// Rule Invariant 3.9: Click Tracking Events Collection
 assert(
   /match\s+\/clicks\/\{clickId\}\s*\{[\s\S]*?allow create:\s*if[\s\S]*?allow read,\s*delete:\s*if\s*isAdmin\(\);/.test(firestoreRules),
   'Click tracking allows public logging and restricts reads/management to verified admins'
 );
 
-// Rule Invariant 3.9: Default Deny Fallback
+// Rule Invariant 3.10: Default Deny Fallback
 assert(
   /match\s+\/\{document=\*\*\}\s*\{[\s\S]*?allow read,\s*write:\s*if\s*false;/.test(firestoreRules),
   'Catch-all default-deny rule is active for all undefined Firestore collections'

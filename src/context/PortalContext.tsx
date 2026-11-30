@@ -149,7 +149,7 @@ interface PortalContextType {
   updateLingam: (id: string, updates: Partial<AshtaLingamItem>) => Promise<void>;
 
   // Leads CRUD
-  addLead: (lead: Omit<AdminLead, 'id' | 'date'>) => Promise<string>;
+  addLead: (lead: Partial<AdminLead>) => Promise<string>;
   updateLeadStatus: (id: string, status: AdminLead['status']) => Promise<void>;
   deleteLead: (id: string) => Promise<void>;
 
@@ -344,7 +344,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const fetchAdminLeads = async (): Promise<void> => {
     try {
       const fLeads = await getFirestoreLeads();
-      if (fLeads && fLeads.length > 0) {
+      if (Array.isArray(fLeads)) {
         setLeads(fLeads);
       }
     } catch (err) {
@@ -631,17 +631,50 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   // Leads CRUD
-  const addLead = async (lead: Omit<AdminLead, 'id' | 'date'>): Promise<string> => {
-    const newId = `LEAD-${Math.floor(100 + Math.random() * 900)}`;
+  const addLead = async (leadData: Partial<AdminLead>): Promise<string> => {
+    const phone = (leadData.phone || '').trim();
+    const propertyId = leadData.propertyId || '';
+
+    // Spam protection: check duplicate phone + property within 60 seconds
+    const cacheKey = `tvm_lead_submit_${phone}_${propertyId}`;
+    try {
+      const lastSubmit = typeof window !== 'undefined' ? localStorage.getItem(cacheKey) : null;
+      if (lastSubmit && (Date.now() - Number(lastSubmit) < 60000)) {
+        console.warn('Duplicate lead submission ignored within 60 seconds:', phone, propertyId);
+        return 'duplicate_ignored';
+      }
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(cacheKey, Date.now().toString());
+      }
+    } catch {
+      // Ignore localStorage errors
+    }
+
+    const newId = `lead_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const now = new Date();
     const formattedDate = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
     const newLead: AdminLead = {
-      ...lead,
       id: newId,
+      type: leadData.type || 'stay',
+      propertyId: propertyId,
+      propertyName: leadData.propertyName || leadData.serviceType || '',
+      propertySlug: leadData.propertySlug || '',
+      name: (leadData.name || leadData.guestName || '').trim(),
+      phone: phone,
+      checkIn: leadData.checkIn || '',
+      checkOut: leadData.checkOut || '',
+      guests: leadData.guests || '',
+      message: (leadData.message || leadData.details || '').trim(),
+      source: leadData.source || (typeof window !== 'undefined' ? window.location.pathname : '/'),
+      status: 'new',
+      createdAt: now.toISOString(),
       date: formattedDate,
-      status: 'pending',
-      createdAt: now.toISOString()
+      guestName: (leadData.name || leadData.guestName || '').trim(),
+      serviceType: leadData.propertyName || leadData.serviceType || 'Pilgrim Enquiry',
+      details: (leadData.message || leadData.details || '').trim()
     };
+
     try {
       await submitLeadToFirestore(newLead);
     } catch (err) {

@@ -150,7 +150,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
   const [stayFilter, setStayFilter] = useState('all');
 
   const [cabSearch, setCabSearch] = useState('');
+  const [leadSearch, setLeadSearch] = useState('');
   const [leadStatusFilter, setLeadStatusFilter] = useState('all');
+
+  const newLeadsCount = useMemo(() => {
+    return leads.filter(l => l.status === 'new').length;
+  }, [leads]);
 
   const [imageCategoryFilter, setImageCategoryFilter] = useState('all');
   const [imageSearch, setImageSearch] = useState('');
@@ -633,6 +638,74 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
     showNotification(`Exported ${listings.length} listings to CSV.`);
   };
 
+  const handleExportLeadsCsv = () => {
+    if (leads.length === 0) {
+      showNotification('No leads to export.');
+      return;
+    }
+    const headers = [
+      'Lead ID',
+      'Type',
+      'Devotee Name',
+      'Phone',
+      'Property Name',
+      'Property Slug',
+      'Property ID',
+      'Check In',
+      'Check Out',
+      'Guests',
+      'Message',
+      'Source Page',
+      'Status',
+      'Created Date'
+    ];
+
+    const escapeCsv = (val: any) => {
+      const s = String(val ?? '');
+      if (s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r')) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    };
+
+    const rows = leads.map(l => {
+      let createdStr = l.date || '';
+      if (l.createdAt?.toDate) {
+        createdStr = l.createdAt.toDate().toISOString();
+      } else if (l.createdAt) {
+        createdStr = String(l.createdAt);
+      }
+      return [
+        escapeCsv(l.id),
+        escapeCsv(l.type || 'stay'),
+        escapeCsv(l.name || l.guestName || ''),
+        escapeCsv(l.phone || ''),
+        escapeCsv(l.propertyName || l.serviceType || ''),
+        escapeCsv(l.propertySlug || ''),
+        escapeCsv(l.propertyId || ''),
+        escapeCsv(l.checkIn || ''),
+        escapeCsv(l.checkOut || ''),
+        escapeCsv(l.guests || ''),
+        escapeCsv(l.message || l.details || ''),
+        escapeCsv(l.source || '/'),
+        escapeCsv(l.status || 'new'),
+        escapeCsv(createdStr)
+      ].join(',');
+    });
+
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `tvm-yatri-leads-${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showNotification(`Exported ${leads.length} leads to CSV.`);
+  };
+
   const parseCsvText = (text: string): string[][] => {
     const rows: string[][] = [];
     let currentRow: string[] = [];
@@ -887,11 +960,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
     return cab.title.toLowerCase().includes(cabSearch.toLowerCase()) || cab.pickup.toLowerCase().includes(cabSearch.toLowerCase());
   });
 
-  // Filtered Leads
-  const filteredLeads = leads.filter((lead) => {
-    if (leadStatusFilter === 'all') return true;
-    return lead.status === leadStatusFilter;
-  });
+  // Filtered Leads (Newest First, Multi-field search, Status Filter)
+  const filteredLeads = useMemo(() => {
+    return leads
+      .filter((lead) => {
+        const matchesStatus = leadStatusFilter === 'all' 
+          ? true 
+          : leadStatusFilter === 'closed'
+            ? (lead.status === 'closed' || lead.status === 'cancelled')
+            : lead.status === leadStatusFilter;
+        if (!matchesStatus) return false;
+
+        if (!leadSearch.trim()) return true;
+        const q = leadSearch.toLowerCase().trim();
+        const name = (lead.name || lead.guestName || '').toLowerCase();
+        const phone = (lead.phone || '').toLowerCase();
+        const prop = (lead.propertyName || lead.serviceType || '').toLowerCase();
+        const msg = (lead.message || lead.details || '').toLowerCase();
+        const src = (lead.source || '').toLowerCase();
+
+        return name.includes(q) || phone.includes(q) || prop.includes(q) || msg.includes(q) || src.includes(q);
+      })
+      .sort((a, b) => {
+        const getTimestamp = (l: AdminLead) => {
+          if (l.createdAt?.toMillis) return l.createdAt.toMillis();
+          if (l.createdAt?.seconds) return l.createdAt.seconds * 1000;
+          if (typeof l.createdAt === 'string') return new Date(l.createdAt).getTime();
+          if (l.date) return new Date(l.date).getTime();
+          return 0;
+        };
+        return getTimestamp(b) - getTimestamp(a);
+      });
+  }, [leads, leadStatusFilter, leadSearch]);
 
   // Filtered Images
   const filteredImages = images.filter((img) => {
@@ -1049,6 +1149,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
             <span>Leads & Bookings</span>
+            {newLeadsCount > 0 && (
+              <span className="admin-nav-badge" title={`${newLeadsCount} New Inquiries`}>
+                {newLeadsCount}
+              </span>
+            )}
           </button>
 
           <button 
@@ -1271,7 +1376,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                   <div className="metric-info">
                     <h4>Active Leads</h4>
                     <div className="metric-value">{leads.length}</div>
-                    <div className="metric-subtext">{leads.filter(l => l.status === 'pending').length} pending enquiries</div>
+                    <div className="metric-subtext">{leads.filter(l => l.status === 'new' || l.status === 'pending').length} new enquiries</div>
                   </div>
                   <div className="metric-icon-box emerald">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle></svg>
@@ -2387,10 +2492,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                     Devotee booking inquiries and assistance requests submitted from the public portal.
                   </p>
                 </div>
+                <div className="page-header-actions">
+                  <button 
+                    className="btn-admin-action btn-admin-secondary"
+                    onClick={handleExportLeadsCsv}
+                    title="Export all leads to CSV"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Export CSV
+                  </button>
+                </div>
               </div>
 
               <div className="admin-table-card">
                 <div className="admin-filters-bar">
+                  <div className="search-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input 
+                      type="text" 
+                      placeholder="Search name, phone, property, notes..."
+                      value={leadSearch}
+                      onChange={(e) => setLeadSearch(e.target.value)}
+                    />
+                  </div>
+
                   <select 
                     className="admin-form-select"
                     value={leadStatusFilter}
@@ -2398,10 +2530,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                     style={{ width: '220px' }}
                   >
                     <option value="all">All Inquiries ({leads.length})</option>
-                    <option value="pending">Pending ({leads.filter(l => l.status === 'pending').length})</option>
+                    <option value="new">New ({leads.filter(l => l.status === 'new').length})</option>
                     <option value="contacted">Contacted ({leads.filter(l => l.status === 'contacted').length})</option>
                     <option value="confirmed">Confirmed ({leads.filter(l => l.status === 'confirmed').length})</option>
-                    <option value="cancelled">Cancelled ({leads.filter(l => l.status === 'cancelled').length})</option>
+                    <option value="closed">Closed ({leads.filter(l => l.status === 'closed' || l.status === 'cancelled').length})</option>
                   </select>
 
                   <div className="table-item-count" style={{ marginLeft: 'auto' }}>
@@ -2413,75 +2545,150 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                   <table className="admin-data-table">
                     <thead>
                       <tr>
-                        <th>Lead ID</th>
                         <th>Devotee Name</th>
-                        <th>Phone / WhatsApp</th>
-                        <th>Service Requested</th>
-                        <th>Date</th>
+                        <th>Phone & WhatsApp</th>
+                        <th>Property / Enquiry</th>
+                        <th>Dates & Details</th>
+                        <th>Source</th>
                         <th>Status</th>
-                        <th style={{ width: '80px', textAlign: 'center' }}>Actions</th>
+                        <th style={{ width: '70px', textAlign: 'center' }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {filteredLeads.length === 0 ? (
                         <tr>
-                          <td colSpan={7} style={{ textAlign: 'center', padding: '3rem 1.5rem', color: 'var(--admin-text-muted)' }}>
-                            No lead inquiries found in the selected status.
+                          <td colSpan={7} style={{ textAlign: 'center', padding: '3.5rem 1.5rem', color: 'var(--admin-text-muted)' }}>
+                            No lead inquiries found matching the selected search or filter.
                           </td>
                         </tr>
                       ) : (
-                        filteredLeads.map((lead) => (
-                          <tr key={lead.id}>
-                            <td><strong>{lead.id}</strong></td>
-                            <td>{lead.guestName}</td>
-                            <td>
-                              <a href={`tel:${lead.phone}`} style={{ color: 'var(--admin-navy-900)', fontWeight: 600 }}>
-                                {lead.phone}
-                              </a>
-                            </td>
-                            <td>
-                              <div style={{ fontWeight: 700 }}>{lead.serviceType}</div>
-                              <small style={{ color: 'var(--admin-text-muted)' }}>{lead.details}</small>
-                            </td>
-                            <td>{lead.date}</td>
-                            <td>
-                              <select 
-                                className="admin-form-select" 
-                                style={{ width: 'auto', padding: '0.25rem 0.5rem', fontSize: '0.75rem', height: '32px' }}
-                                value={lead.status}
-                                onChange={async (e) => {
-                                  const newStatus = e.target.value as AdminLead['status'];
-                                  try {
-                                    await updateLeadStatus(lead.id, newStatus);
-                                    showNotification(`Lead ${lead.id} status changed to ${newStatus}`);
-                                  } catch (err: any) {
-                                    showNotification(`Database Error: Could not update lead. ${err?.message || 'Access denied.'}`);
-                                  }
-                                }}
-                              >
-                                <option value="pending">Pending</option>
-                                <option value="contacted">Contacted</option>
-                                <option value="confirmed">Confirmed</option>
-                                <option value="cancelled">Cancelled</option>
-                              </select>
-                            </td>
-                            <td>
-                              <div className="table-actions">
-                                <button 
-                                  className="btn-icon-action delete" 
-                                  title="Delete Lead"
-                                  aria-label="Delete Lead"
-                                  onClick={() => confirmDelete(lead.guestName, 'Lead Record', () => deleteLead(lead.id))}
+                        filteredLeads.map((lead) => {
+                          const displayName = lead.name || lead.guestName || 'Devotee';
+                          const displayProperty = lead.propertyName || lead.serviceType || 'General Enquiry';
+                          const displayDate = lead.date || (lead.createdAt?.toDate ? lead.createdAt.toDate().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
+
+                          // Normalize status for dropdown
+                          const normalizedStatus = lead.status === 'cancelled' ? 'closed' : (lead.status === 'pending' ? 'new' : lead.status);
+
+                          return (
+                            <tr key={lead.id}>
+                              <td>
+                                <div style={{ fontWeight: 700, color: 'var(--admin-navy-900)' }}>
+                                  {displayName}
+                                </div>
+                                <small style={{ color: 'var(--admin-text-muted)', fontSize: '0.72rem' }}>
+                                  ID: {lead.id} • {displayDate}
+                                </small>
+                              </td>
+                              <td>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                                  <a 
+                                    href={`tel:${lead.phone}`} 
+                                    style={{ color: '#1D4ED8', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.3rem', textDecoration: 'none' }}
+                                    title={`Call ${displayName}`}
+                                  >
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                                    <span>{formatPhoneDisplay(lead.phone)}</span>
+                                  </a>
+                                  <a 
+                                    href={buildWhatsAppLink(lead.phone, `Vanakkam ${displayName}, reaching out from TVM Yatri regarding your enquiry for ${displayProperty}...`)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{ color: '#15803D', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.3rem', textDecoration: 'none', fontSize: '0.8rem' }}
+                                    title={`WhatsApp ${displayName}`}
+                                  >
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                                    <span>WhatsApp Devotee</span>
+                                  </a>
+                                </div>
+                              </td>
+                              <td>
+                                <div style={{ fontWeight: 700, color: 'var(--admin-navy-900)' }}>
+                                  {displayProperty}
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.2rem' }}>
+                                  <span style={{ 
+                                    fontSize: '0.6875rem', 
+                                    padding: '0.1rem 0.45rem', 
+                                    borderRadius: '9999px', 
+                                    background: lead.type === 'stay' ? '#EFF6FF' : lead.type === 'cab' ? '#FEF3C7' : lead.type === 'pournami' ? '#FDF2F8' : '#F3F4F6',
+                                    color: lead.type === 'stay' ? '#1D4ED8' : lead.type === 'cab' ? '#B45309' : lead.type === 'pournami' ? '#BE185D' : '#4B5563',
+                                    fontWeight: 700,
+                                    textTransform: 'uppercase'
+                                  }}>
+                                    {lead.type || 'stay'}
+                                  </span>
+                                  {lead.propertySlug && (
+                                    <small style={{ color: 'var(--admin-text-muted)', fontSize: '0.72rem' }}>
+                                      /{lead.propertySlug}/
+                                    </small>
+                                  )}
+                                </div>
+                              </td>
+                              <td style={{ maxWidth: '240px' }}>
+                                {(lead.checkIn || lead.checkOut || lead.guests) && (
+                                  <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--admin-charcoal-800)', marginBottom: '0.2rem' }}>
+                                    {lead.checkIn && <span>Dates: {lead.checkIn}{lead.checkOut ? ` - ${lead.checkOut}` : ''}</span>}
+                                    {lead.guests && <span style={{ marginLeft: '0.4rem', color: 'var(--admin-text-muted)' }}>({lead.guests})</span>}
+                                  </div>
+                                )}
+                                <div style={{ fontSize: '0.8rem', color: 'var(--admin-text-muted)', lineHeight: '1.4', wordBreak: 'break-word' }}>
+                                  {lead.message || lead.details || '—'}
+                                </div>
+                              </td>
+                              <td>
+                                <code style={{ fontSize: '0.75rem', background: '#F1F5F9', padding: '0.15rem 0.35rem', borderRadius: '4px', color: '#475569' }}>
+                                  {lead.source || '/'}
+                                </code>
+                              </td>
+                              <td>
+                                <select 
+                                  className="admin-form-select" 
+                                  style={{ 
+                                    width: 'auto', 
+                                    padding: '0.25rem 0.5rem', 
+                                    fontSize: '0.75rem', 
+                                    height: '32px',
+                                    fontWeight: 700,
+                                    color: normalizedStatus === 'new' ? '#B45309' : normalizedStatus === 'confirmed' ? '#15803D' : normalizedStatus === 'contacted' ? '#1D4ED8' : '#64748B',
+                                    backgroundColor: normalizedStatus === 'new' ? '#FFFBEB' : normalizedStatus === 'confirmed' ? '#F0FDF4' : normalizedStatus === 'contacted' ? '#EFF6FF' : '#F8FAFC',
+                                    borderColor: normalizedStatus === 'new' ? '#FDE68A' : normalizedStatus === 'confirmed' ? '#BBF7D0' : normalizedStatus === 'contacted' ? '#BFDBFE' : '#E2E8F0'
+                                  }}
+                                  value={normalizedStatus}
+                                  onChange={async (e) => {
+                                    const newStatus = e.target.value as AdminLead['status'];
+                                    try {
+                                      await updateLeadStatus(lead.id, newStatus);
+                                      showNotification(`Lead status changed to ${newStatus}`);
+                                    } catch (err: any) {
+                                      showNotification(`Database Error: Could not update lead. ${err?.message || 'Access denied.'}`);
+                                    }
+                                  }}
                                 >
-                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <polyline points="3 6 5 6 21 6"></polyline>
-                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                  </svg>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))
+                                  <option value="new">New</option>
+                                  <option value="contacted">Contacted</option>
+                                  <option value="confirmed">Confirmed</option>
+                                  <option value="closed">Closed</option>
+                                </select>
+                              </td>
+                              <td>
+                                <div className="table-actions">
+                                  <button 
+                                    className="btn-icon-action delete" 
+                                    title="Delete Lead"
+                                    aria-label="Delete Lead"
+                                    onClick={() => confirmDelete(displayName, 'Lead Record', () => deleteLead(lead.id))}
+                                  >
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                      <polyline points="3 6 5 6 21 6"></polyline>
+                                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
                       )}
                     </tbody>
                   </table>

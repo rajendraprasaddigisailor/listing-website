@@ -1,7 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import type { StayItem, CabRoute, ListingItem } from '../types';
 import { usePortalContext } from '../context/PortalContext';
-import { buildTelLink, buildWhatsAppLink, formatPhoneDisplay } from '../utils/phoneUtils';
+import { 
+  buildTelLink, 
+  buildWhatsAppLink, 
+  formatPhoneDisplay, 
+  validateAndFormatIndianPhone 
+} from '../utils/phoneUtils';
 import { trackClickEvent } from '../services/analyticsService';
 import './PournamiModal.css';
 
@@ -47,6 +52,8 @@ export const Modals: React.FC<ModalsProps> = ({
   const [nights, setNights] = useState('2 Nights (Recommended)');
   const [specialReq, setSpecialReq] = useState('');
   const [isPournamiSubmitting, setIsPournamiSubmitting] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Lock background page scroll & handle Escape key when Pournami modal is open
   useEffect(() => {
@@ -86,6 +93,21 @@ export const Modals: React.FC<ModalsProps> = ({
     setGuestPhone('');
     setSpecialReq('');
     setPickupDateTime('');
+    setHoneypot('');
+    setFormError(null);
+  };
+
+  // Helper validation for Name & Phone
+  const validateFormInputs = (name: string, phone: string): { valid: boolean; normalizedPhone: string; error?: string } => {
+    const trimmedName = name.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 60) {
+      return { valid: false, normalizedPhone: '', error: 'Please enter a valid name (2 to 60 characters).' };
+    }
+    const phoneRes = validateAndFormatIndianPhone(phone.trim());
+    if (!phoneRes.isValid || !phoneRes.isMobile) {
+      return { valid: false, normalizedPhone: '', error: 'Please enter a valid 10-digit Indian mobile number.' };
+    }
+    return { valid: true, normalizedPhone: phoneRes.formatted };
   };
 
   // 1. Submit Pournami Stay
@@ -93,21 +115,36 @@ export const Modals: React.FC<ModalsProps> = ({
     e.preventDefault();
     if (isPournamiSubmitting) return;
 
-    const trimmedName = guestName.trim();
-    const trimmedPhone = guestPhone.trim();
-
-    if (!trimmedName || !trimmedPhone) {
+    // Honeypot spam defense
+    if (honeypot.trim() !== '') {
+      onClosePournami();
+      onSubmitSuccess('Pournami Stay Enquiry Sent! Our local team will contact you via WhatsApp / Phone.');
+      resetCommonFields();
       return;
     }
+
+    const validation = validateFormInputs(guestName, guestPhone);
+    if (!validation.valid) {
+      setFormError(validation.error || 'Please check the required fields.');
+      return;
+    }
+    setFormError(null);
 
     setIsPournamiSubmitting(true);
     try {
       await addLead({
-        guestName: trimmedName,
-        phone: trimmedPhone,
-        serviceType: 'Pournami Stay',
-        details: `${pournamiMonth} • ${stayCategory} • ${numGuests} • ${nights}${specialReq.trim() ? ` • Note: ${specialReq.trim()}` : ''}`,
-        status: 'pending'
+        type: 'pournami',
+        propertyId: '',
+        propertyName: `Pournami Stay: ${pournamiMonth}`,
+        propertySlug: '',
+        name: guestName.trim(),
+        phone: validation.normalizedPhone,
+        checkIn: pournamiMonth,
+        checkOut: nights,
+        guests: numGuests,
+        message: `${stayCategory} • ${numGuests} • ${nights}${specialReq.trim() ? ` • Note: ${specialReq.trim()}` : ''}`.slice(0, 500),
+        source: typeof window !== 'undefined' ? window.location.pathname : '/',
+        status: 'new'
       });
       onClosePournami();
       onSubmitSuccess('Pournami Stay Enquiry Sent! Our local team will contact you via WhatsApp / Phone.');
@@ -123,82 +160,240 @@ export const Modals: React.FC<ModalsProps> = ({
   };
 
   // 2. Submit Stay / Property Enquiry
-  const handleStaySubmit = (e: React.FormEvent) => {
+  const handleStaySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedStay) return;
+
+    // Honeypot spam defense
+    if (honeypot.trim() !== '') {
+      onCloseStay();
+      onSubmitSuccess(`Enquiry sent for ${selectedStay.name}! We will check live availability and contact you.`);
+      resetCommonFields();
+      return;
+    }
+
+    const validation = validateFormInputs(guestName, guestPhone);
+    if (!validation.valid) {
+      setFormError(validation.error || 'Please check the required fields.');
+      return;
+    }
+    setFormError(null);
+
     trackClickEvent({
       listing_id: selectedStay.id,
       listing_name: selectedStay.name,
       listing_type: 'stay',
       event_type: 'book_click'
     });
-    addLead({
-      guestName: guestName.trim(),
-      phone: guestPhone.trim(),
-      serviceType: `Stay: ${selectedStay.name}`,
-      details: `${selectedStay.category} (${selectedStay.locality}) • Tariff: ${selectedStay.price}${specialReq ? ` • Note: ${specialReq}` : ''}`,
-      status: 'pending'
-    });
+
+    const leadData = {
+      type: 'stay' as const,
+      propertyId: selectedStay.id,
+      propertyName: selectedStay.name,
+      propertySlug: selectedStay.slug || '',
+      name: guestName.trim(),
+      phone: validation.normalizedPhone,
+      checkIn: '',
+      checkOut: '',
+      guests: '',
+      message: specialReq.trim() ? specialReq.trim().slice(0, 500) : `Enquiry for ${selectedStay.name} (${selectedStay.category})`,
+      source: typeof window !== 'undefined' ? window.location.pathname : `/hotels/${selectedStay.slug || ''}/`,
+      status: 'new' as const
+    };
+
+    try {
+      await addLead(leadData);
+    } catch (err) {
+      console.error('Lead write notice (proceeding with WhatsApp & confirmation):', err);
+    }
+
+    // Never block visitor: open WhatsApp if available and display confirmation
+    const contactNumber = selectedStay.whatsappNumber || selectedStay.phone;
+    if (contactNumber) {
+      try {
+        const waText = `Vanakkam, I am inquiring for ${selectedStay.name} via TVM Yatri. Devotee Name: ${guestName.trim()}${specialReq.trim() ? `, Details: ${specialReq.trim()}` : ''}`;
+        const waUrl = buildWhatsAppLink(contactNumber, waText);
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      } catch (e) {
+        console.warn('WhatsApp window open notice:', e);
+      }
+    }
+
     onCloseStay();
     onSubmitSuccess(`Enquiry sent for ${selectedStay.name}! We will check live availability and contact you.`);
     resetCommonFields();
   };
 
   // 3. Submit Listing Enquiry
-  const handleListingSubmit = (e: React.FormEvent) => {
+  const handleListingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedListing || !onCloseListing) return;
+
+    // Honeypot spam defense
+    if (honeypot.trim() !== '') {
+      onCloseListing();
+      onSubmitSuccess(`Enquiry submitted for ${selectedListing.name}! Directory manager will connect with you.`);
+      resetCommonFields();
+      return;
+    }
+
+    const validation = validateFormInputs(guestName, guestPhone);
+    if (!validation.valid) {
+      setFormError(validation.error || 'Please check the required fields.');
+      return;
+    }
+    setFormError(null);
+
+    const isCab = selectedListing.category === 'Taxi / Cab Services';
     trackClickEvent({
       listing_id: selectedListing.id,
       listing_name: selectedListing.name,
-      listing_type: selectedListing.category === 'Taxi / Cab Services' ? 'cab' : 'stay',
+      listing_type: isCab ? 'cab' : 'stay',
       event_type: 'book_click'
     });
-    addLead({
-      guestName: guestName.trim(),
-      phone: guestPhone.trim(),
-      serviceType: `Listing: ${selectedListing.name}`,
-      details: `${selectedListing.category} • Location: ${selectedListing.location} • Price: ${selectedListing.price}${specialReq ? ` • Note: ${specialReq}` : ''}`,
-      status: 'pending'
-    });
+
+    const leadData = {
+      type: isCab ? ('cab' as const) : ('stay' as const),
+      propertyId: selectedListing.id,
+      propertyName: selectedListing.name,
+      propertySlug: selectedListing.slug || '',
+      name: guestName.trim(),
+      phone: validation.normalizedPhone,
+      checkIn: '',
+      checkOut: '',
+      guests: '',
+      message: specialReq.trim() ? specialReq.trim().slice(0, 500) : `Enquiry for ${selectedListing.name}`,
+      source: typeof window !== 'undefined' ? window.location.pathname : '/',
+      status: 'new' as const
+    };
+
+    try {
+      await addLead(leadData);
+    } catch (err) {
+      console.error('Lead write notice:', err);
+    }
+
+    const contactNumber = selectedListing.whatsappNumber || selectedListing.phone || selectedListing.contactNumber;
+    if (contactNumber) {
+      try {
+        const waText = `Vanakkam, I am contacting ${selectedListing.name} via TVM Yatri. Devotee Name: ${guestName.trim()}${specialReq.trim() ? `, Details: ${specialReq.trim()}` : ''}`;
+        const waUrl = buildWhatsAppLink(contactNumber, waText);
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      } catch (e) {
+        console.warn('WhatsApp window open notice:', e);
+      }
+    }
+
     onCloseListing();
     onSubmitSuccess(`Enquiry submitted for ${selectedListing.name}! Directory manager will connect with you.`);
     resetCommonFields();
   };
 
   // 4. Submit Cab Route
-  const handleCabSubmit = (e: React.FormEvent) => {
+  const handleCabSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRoute) return;
+
+    // Honeypot spam defense
+    if (honeypot.trim() !== '') {
+      onCloseRoute();
+      onSubmitSuccess(`Cab enquiry submitted for ${selectedRoute.title}! Driver details & fare confirmation will be shared.`);
+      resetCommonFields();
+      return;
+    }
+
+    const validation = validateFormInputs(guestName, guestPhone);
+    if (!validation.valid) {
+      setFormError(validation.error || 'Please check the required fields.');
+      return;
+    }
+    setFormError(null);
+
     trackClickEvent({
       listing_id: selectedRoute.id,
       listing_name: selectedRoute.title,
       listing_type: 'cab',
       event_type: 'book_click'
     });
-    addLead({
-      guestName: guestName.trim(),
-      phone: guestPhone.trim(),
-      serviceType: `Airport Taxi / Cab: ${selectedRoute.title}`,
-      details: `${vehicleType} • ${tripType} • Pickup: ${pickupDateTime || 'As scheduled'} • Distance: ${selectedRoute.distance}`,
-      status: 'pending'
-    });
+
+    const leadData = {
+      type: 'cab' as const,
+      propertyId: selectedRoute.id,
+      propertyName: selectedRoute.title,
+      propertySlug: selectedRoute.slug || '',
+      name: guestName.trim(),
+      phone: validation.normalizedPhone,
+      checkIn: pickupDateTime || '',
+      checkOut: tripType,
+      guests: vehicleType,
+      message: `${vehicleType} • ${tripType} • Pickup: ${pickupDateTime || 'As scheduled'} • Distance: ${selectedRoute.distance}`.slice(0, 500),
+      source: typeof window !== 'undefined' ? window.location.pathname : `/cabs/${selectedRoute.slug || ''}/`,
+      status: 'new' as const
+    };
+
+    try {
+      await addLead(leadData);
+    } catch (err) {
+      console.error('Lead write notice:', err);
+    }
+
+    const contactNumber = selectedRoute.whatsappNumber || selectedRoute.phone;
+    if (contactNumber) {
+      try {
+        const waText = `Vanakkam, I am booking a cab for ${selectedRoute.title} (${selectedRoute.distance}) via TVM Yatri. Pickup: ${pickupDateTime || 'As scheduled'}, Vehicle: ${vehicleType}. Passenger Name: ${guestName.trim()}`;
+        const waUrl = buildWhatsAppLink(contactNumber, waText);
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      } catch (e) {
+        console.warn('WhatsApp window open notice:', e);
+      }
+    }
+
     onCloseRoute();
     onSubmitSuccess(`Cab enquiry submitted for ${selectedRoute.title}! Driver details & fare confirmation will be shared.`);
     resetCommonFields();
   };
 
   // 5. Submit Annual Pournami Pass
-  const handlePassSubmit = (e: React.FormEvent) => {
+  const handlePassSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!onClosePass) return;
-    addLead({
-      guestName: guestName.trim(),
-      phone: guestPhone.trim(),
-      serviceType: 'Annual Pournami Pass',
-      details: `12-Month Girivalam Pass Application (${siteContent.pournamiPassPrice}) • Guests: ${numGuests}${specialReq ? ` • Note: ${specialReq}` : ''}`,
-      status: 'pending'
-    });
+
+    // Honeypot spam defense
+    if (honeypot.trim() !== '') {
+      onClosePass();
+      onSubmitSuccess('Annual Pournami Pass Application Submitted! Priority coordinator will reach out within 24 hours.');
+      resetCommonFields();
+      return;
+    }
+
+    const validation = validateFormInputs(guestName, guestPhone);
+    if (!validation.valid) {
+      setFormError(validation.error || 'Please check the required fields.');
+      return;
+    }
+    setFormError(null);
+
+    const leadData = {
+      type: 'pournami' as const,
+      propertyId: 'annual-pass',
+      propertyName: 'Annual Pournami Pass',
+      propertySlug: 'annual-pass',
+      name: guestName.trim(),
+      phone: validation.normalizedPhone,
+      checkIn: '12-Month Girivalam Pass',
+      checkOut: '',
+      guests: numGuests,
+      message: `12-Month Girivalam Pass Application (${siteContent.pournamiPassPrice}) • Guests: ${numGuests}${specialReq.trim() ? ` • Note: ${specialReq.trim()}` : ''}`.slice(0, 500),
+      source: typeof window !== 'undefined' ? window.location.pathname : '/',
+      status: 'new' as const
+    };
+
+    try {
+      await addLead(leadData);
+    } catch (err) {
+      console.error('Lead write notice:', err);
+    }
+
     onClosePass();
     onSubmitSuccess('Annual Pournami Pass Application Submitted! Priority coordinator will reach out within 24 hours.');
     resetCommonFields();
@@ -248,8 +443,14 @@ export const Modals: React.FC<ModalsProps> = ({
 
             {/* Modal Form */}
             <form className="pournami-modal-form" onSubmit={handlePournamiSubmit}>
+              <input type="text" name="hp_field" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
               {/* Scrollable Content */}
               <div className="pournami-modal-body pournami-modal-scroll">
+                {formError && (
+                  <div style={{ color: '#DC2626', background: '#FEE2E2', padding: '0.6rem 0.8rem', borderRadius: 'var(--radius-sm, 6px)', fontSize: '0.8125rem', marginBottom: '0.75rem', fontWeight: 600 }}>
+                    ⚠️ {formError}
+                  </div>
+                )}
                 {/* High Demand Notice */}
                 <div className="pournami-modal-alert" role="status">
                   <div className="pournami-alert-icon-box">
@@ -425,7 +626,7 @@ export const Modals: React.FC<ModalsProps> = ({
                   )}
                 </button>
                 <div className="pournami-footer-note">
-                  🔒 Zero booking fees • Verified local accommodations • Response via WhatsApp / Phone
+                  🔒 We use your details only to connect you with the property. Direct response via WhatsApp / Phone.
                 </div>
               </div>
             </form>
@@ -541,6 +742,12 @@ export const Modals: React.FC<ModalsProps> = ({
                 </div>
               )}
               <form className="modal-form" onSubmit={handleStaySubmit}>
+                <input type="text" name="hp_field" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
+                {formError && (
+                  <div style={{ color: '#DC2626', background: '#FEE2E2', padding: '0.6rem 0.8rem', borderRadius: 'var(--radius-sm, 6px)', fontSize: '0.8125rem', marginBottom: '0.75rem', fontWeight: 600 }}>
+                    ⚠️ {formError}
+                  </div>
+                )}
                 <div className="modal-form-grid">
                   <div className="form-field-group">
                     <label>Your Name</label>
@@ -578,6 +785,9 @@ export const Modals: React.FC<ModalsProps> = ({
                 <button type="submit" className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
                   Send Enquiry for {selectedStay.name}
                 </button>
+                <div style={{ fontSize: '0.75rem', color: 'var(--charcoal-500)', marginTop: '0.65rem', textAlign: 'center' }}>
+                  🔒 We use your details only to connect you with the property.
+                </div>
               </form>
             </div>
           </div>
@@ -694,6 +904,12 @@ export const Modals: React.FC<ModalsProps> = ({
                 </div>
               </div>
               <form className="modal-form" onSubmit={handleListingSubmit}>
+                <input type="text" name="hp_field" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
+                {formError && (
+                  <div style={{ color: '#DC2626', background: '#FEE2E2', padding: '0.6rem 0.8rem', borderRadius: 'var(--radius-sm, 6px)', fontSize: '0.8125rem', marginBottom: '0.75rem', fontWeight: 600 }}>
+                    ⚠️ {formError}
+                  </div>
+                )}
                 <div className="modal-form-grid">
                   <div className="form-field-group">
                     <label>Your Name</label>
@@ -731,6 +947,9 @@ export const Modals: React.FC<ModalsProps> = ({
                 <button type="submit" className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
                   Send Enquiry to {selectedListing.name}
                 </button>
+                <div style={{ fontSize: '0.75rem', color: 'var(--charcoal-500)', marginTop: '0.65rem', textAlign: 'center' }}>
+                  🔒 We use your details only to connect you with the property.
+                </div>
               </form>
             </div>
           </div>
@@ -758,6 +977,12 @@ export const Modals: React.FC<ModalsProps> = ({
                 </div>
               </div>
               <form className="modal-form" onSubmit={handleCabSubmit}>
+                <input type="text" name="hp_field" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
+                {formError && (
+                  <div style={{ color: '#DC2626', background: '#FEE2E2', padding: '0.6rem 0.8rem', borderRadius: 'var(--radius-sm, 6px)', fontSize: '0.8125rem', marginBottom: '0.75rem', fontWeight: 600 }}>
+                    ⚠️ {formError}
+                  </div>
+                )}
                 <div className="form-field-group">
                   <label>Selected Route</label>
                   <input type="text" className="form-input" value={`${selectedRoute.title} (${selectedRoute.distance})`} readOnly style={{ background: 'var(--cream-100)', fontWeight: 600 }} />
@@ -825,6 +1050,9 @@ export const Modals: React.FC<ModalsProps> = ({
                 <button type="submit" className="btn-primary" style={{ width: '100%', justifyContent: 'center', marginTop: '0.5rem' }}>
                   Get Instant Fare Quote
                 </button>
+                <div style={{ fontSize: '0.75rem', color: 'var(--charcoal-500)', marginTop: '0.65rem', textAlign: 'center' }}>
+                  🔒 We use your details only to connect you with the property.
+                </div>
               </form>
             </div>
           </div>
@@ -894,6 +1122,12 @@ export const Modals: React.FC<ModalsProps> = ({
               </div>
 
               <form className="modal-form" onSubmit={handlePassSubmit}>
+                <input type="text" name="hp_field" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" aria-hidden="true" />
+                {formError && (
+                  <div style={{ color: '#DC2626', background: '#FEE2E2', padding: '0.6rem 0.8rem', borderRadius: 'var(--radius-sm, 6px)', fontSize: '0.8125rem', marginBottom: '0.75rem', fontWeight: 600 }}>
+                    ⚠️ {formError}
+                  </div>
+                )}
                 <div className="modal-form-grid">
                   <div className="form-field-group">
                     <label>Devotee / Primary Name</label>
@@ -943,6 +1177,9 @@ export const Modals: React.FC<ModalsProps> = ({
                 <button type="submit" className="btn-primary" style={{ width: '100%', justifyContent: 'center', marginTop: '0.5rem' }}>
                   Submit Pass Application
                 </button>
+                <div style={{ fontSize: '0.75rem', color: 'var(--charcoal-500)', marginTop: '0.65rem', textAlign: 'center' }}>
+                  🔒 We use your details only to connect you with the property.
+                </div>
               </form>
             </div>
           </div>
