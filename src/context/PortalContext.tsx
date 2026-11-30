@@ -49,85 +49,13 @@ import {
   validateAndFormatOptionalWhatsApp 
 } from '../utils/phoneUtils';
 import { slugify, generateUniqueSlug } from '../utils/slugUtils';
+import { normalizeToPublicCategory } from '../utils/categoryUtils';
 
 const INITIAL_LISTINGS: ListingItem[] = [...DIRECTORY_STAYS];
 
 const INITIAL_LEADS: AdminLead[] = [];
 
-const INITIAL_IMAGES: ImageItem[] = [
-  {
-    id: 'IMG-1',
-    title: 'Arunachala Holy Hill at Sunrise',
-    url: '/assets/images/hero-arunachala.webp',
-    category: 'General',
-    uploadedAt: 'Oct 10, 2026',
-    size: '154 KB'
-  },
-  {
-    id: 'IMG-2',
-    title: 'Eco-Resort Chengam Road Courtyard',
-    url: '/assets/images/stay-resort.webp',
-    category: 'Stays',
-    uploadedAt: 'Oct 12, 2026',
-    size: '263 KB'
-  },
-  {
-    id: 'IMG-3',
-    title: 'Ramana Ashram Heritage Guest House',
-    url: '/assets/images/stay-ashram.webp',
-    category: 'Stays',
-    uploadedAt: 'Oct 12, 2026',
-    size: '153 KB'
-  },
-  {
-    id: 'IMG-4',
-    title: 'Eastern Rajagopuram Rooftop View',
-    url: '/assets/images/stay-temple-view.webp',
-    category: 'Stays',
-    uploadedAt: 'Oct 14, 2026',
-    size: '112 KB'
-  },
-  {
-    id: 'IMG-5',
-    title: 'Girivalam Path Cottages',
-    url: '/assets/images/stay-cottage.webp',
-    category: 'Stays',
-    uploadedAt: 'Oct 15, 2026',
-    size: '292 KB'
-  },
-  {
-    id: 'IMG-6',
-    title: 'Air Conditioned Pilgrim Fleet',
-    url: '/assets/images/cab-travel.webp',
-    category: 'Cabs',
-    uploadedAt: 'Oct 15, 2026',
-    size: '92 KB'
-  },
-  {
-    id: 'IMG-7',
-    title: '14-km Outer Girivalam Pathway',
-    url: '/assets/images/girivalam-path.webp',
-    category: 'Girivalam',
-    uploadedAt: 'Oct 16, 2026',
-    size: '163 KB'
-  },
-  {
-    id: 'IMG-8',
-    title: 'Pondicherry Highway Route',
-    url: '/assets/images/route-pondicherry.webp',
-    category: 'Cabs',
-    uploadedAt: 'Oct 16, 2026',
-    size: '221 KB'
-  },
-  {
-    id: 'IMG-9',
-    title: 'Sacred Ashta Lingam Shrine Darshan',
-    url: '/assets/images/ashta-lingam.webp',
-    category: 'Lingams',
-    uploadedAt: 'Oct 17, 2026',
-    size: '254 KB'
-  }
-];
+const INITIAL_IMAGES: ImageItem[] = [];
 
 const INITIAL_SITE_CONTENT: SiteContent = {
   heroTitle: 'Spiritual Stays, Cabs & Girivalam Directory',
@@ -136,7 +64,7 @@ const INITIAL_SITE_CONTENT: SiteContent = {
   festivalBannerActive: true,
   festivalBannerText: 'Karthigai Deepam 2026: Book stays 3-4 weeks in advance. Direct verification and guaranteed booking assistance.',
   helplinePhone: '',
-  portalEmail: 'support@tiruvannamalaiportal.in',
+  portalEmail: siteConfig.email,
   pournamiPassPrice: '₹14,999 / year',
   pournamiPassDescription: 'Guaranteed AC room reservation for all 12 Pournami nights of the year, airport/railway pickup allowance, and dedicated Girivalam darshan escort support.',
   faqs: FAQS
@@ -152,7 +80,7 @@ const INITIAL_SETTINGS: SettingsData = {
   maintenanceMode: false
 };
 
-const STORAGE_KEY = 'tiruvannamalai_portal_state_v5';
+const STORAGE_KEY = 'tiruvannamalai_portal_state_v6';
 
 const normalizeListings = (items: ListingItem[]): ListingItem[] => {
   return items.map(item => ({
@@ -263,9 +191,9 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Read localStorage cache and trigger Firestore refresh inside useEffect AFTER mount
   useEffect(() => {
-    // 1. Clean up legacy v1, v2, v3 and v4 localStorage keys from earlier versions
+    // 1. Clean up legacy v1, v2, v3, v4 and v5 localStorage keys from earlier versions
     try {
-      ['tiruvannamalai_portal_state_v1', 'tiruvannamalai_portal_state_v2', 'tiruvannamalai_portal_state_v3', 'tiruvannamalai_portal_state_v4'].forEach(prefix => {
+      ['tiruvannamalai_portal_state_v1', 'tiruvannamalai_portal_state_v2', 'tiruvannamalai_portal_state_v3', 'tiruvannamalai_portal_state_v4', 'tiruvannamalai_portal_state_v5'].forEach(prefix => {
         ['listings', 'stays', 'cabs', 'events', 'lingams', 'leads', 'images', 'siteContent', 'settings', 'last_sync'].forEach(subKey => {
           localStorage.removeItem(`${prefix}_${subKey}`);
         });
@@ -274,7 +202,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // Ignore cleanup error
     }
 
-    // 2. Read v5 cached data from localStorage if present
+    // 2. Read v6 cached data from localStorage if present
     let cachedLastSync: number | null = null;
     try {
       const savedSync = localStorage.getItem(`${STORAGE_KEY}_last_sync`);
@@ -315,11 +243,8 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       isMountedRef.current = true;
     }
 
-    // 3. Hydrate from Firestore if cache is stale or missing
-    const now = Date.now();
-    if (!cachedLastSync || (now - cachedLastSync >= CACHE_TTL_MS)) {
-      refreshData(false);
-    }
+    // 3. Hydrate from Firestore on mount so fresh active listings appear immediately
+    refreshData(true);
   }, []);
 
   // Sync to localStorage whenever states change (only after initial mount)
@@ -438,7 +363,17 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ]);
 
       if (fListings.status === 'fulfilled' && fListings.value) {
-        setListings(normalizeListings(fListings.value.length > 0 ? fListings.value : DIRECTORY_STAYS));
+        const firestoreItems = fListings.value;
+        const mergedMap = new Map<string, ListingItem>();
+        // 1. Seed with static directory stays
+        DIRECTORY_STAYS.forEach(item => {
+          mergedMap.set(item.id, item);
+        });
+        // 2. Overlay Firestore items (Firestore takes precedence)
+        firestoreItems.forEach(item => {
+          mergedMap.set(item.id, item);
+        });
+        setListings(normalizeListings(Array.from(mergedMap.values())));
       }
       if (fStays.status === 'fulfilled' && fStays.value) {
         setStays(normalizeStays(fStays.value));
@@ -485,6 +420,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ...item,
       id: newId,
       slug: finalSlug,
+      category: normalizeToPublicCategory(item.category),
       phone: phoneVal,
       whatsappNumber: waVal || undefined,
       contactNumber: phoneVal || item.contactNumber,
@@ -495,33 +431,8 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     await saveFirestoreListing(newListing);
     setListings(prev => [newListing, ...prev]);
     recordCacheUpdate();
-
-    // Also sync to stays if it is an accommodation
-    if (['Hotels', 'Lodges', 'Homestays'].includes(item.category)) {
-      const newStay: StayItem = {
-        id: newId.toLowerCase(),
-        slug: finalSlug,
-        name: item.name,
-        category: item.category,
-        categoryType: item.category === 'Homestays' ? 'ashram' : 'temple',
-        locality: item.location,
-        distance: item.address,
-        price: item.price,
-        image: item.image,
-        verified: true,
-        amenities: ['24h Hot Water', 'Arunachala View', 'Power Backup'],
-        description: item.description,
-        status: item.status,
-        phone: phoneVal || item.contactNumber,
-        whatsappNumber: waVal || undefined
-      };
-      try {
-        await saveFirestoreStay(newStay);
-      } catch (e) {
-        console.warn('Sync stay to firestore notice:', e);
-      }
-      setStays(prev => [newStay, ...prev]);
-    }
+    // Requirement 5: "Home: ON" (featured) defaults to OFF for new properties.
+    // Properties are only added to stays when admin explicitly toggles them ON.
   };
 
   const updateListing = async (id: string, updates: Partial<ListingItem>): Promise<void> => {
@@ -539,6 +450,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const updated = { 
       ...(existing || {}), 
       ...updates, 
+      category: updates.category ? normalizeToPublicCategory(updates.category) : existing?.category,
       slug: finalSlug,
       phone: phoneVal,
       whatsappNumber: waVal,

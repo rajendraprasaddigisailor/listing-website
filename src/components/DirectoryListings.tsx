@@ -5,6 +5,7 @@ import { usePortalContext } from '../context/PortalContext';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
 import { trackClickEvent } from '../services/analyticsService';
 import { slugify } from '../utils/slugUtils';
+import { matchesCategoryFilter, getCategoryPlaceholderImage } from '../utils/categoryUtils';
 
 interface DirectoryListingsProps {
   onSelectListing: (listing: ListingItem) => void;
@@ -63,7 +64,7 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
       item.name.toLowerCase().includes(term) ||
       item.location.toLowerCase().includes(term) ||
       item.address.toLowerCase().includes(term);
-    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
+    const matchesCategory = matchesCategoryFilter(item.category, selectedCategory);
     return matchesSearch && matchesCategory;
   });
 
@@ -210,14 +211,22 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
               const slug = listing.slug || slugify(listing.name);
               const detailHref = isCab ? `/travels/${slug}/` : `/hotels/${slug}/`;
 
+              const placeholderImg = getCategoryPlaceholderImage(listing.category, listing.zones);
+              const imgSrc = listing.image && listing.image.trim() !== '' ? listing.image : placeholderImg;
+
               return (
               <article key={listing.id} className="stay-card" style={{ display: 'flex', flexDirection: 'column' }}>
                 <Link href={detailHref} className="stay-card-media" style={{ height: '200px', display: 'block', textDecoration: 'none' }}>
                   <img 
-                    src={listing.image} 
+                    src={imgSrc} 
                     alt={listing.name} 
                     loading="lazy" 
                     decoding="async" 
+                    onError={(e) => {
+                      if (e.currentTarget.src !== placeholderImg) {
+                        e.currentTarget.src = placeholderImg;
+                      }
+                    }}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
                   />
                   <span className="stay-category-badge">{listing.category}</span>

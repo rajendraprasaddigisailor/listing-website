@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from './Link';
 import type { StayItem } from '../types';
 import { usePortalContext } from '../context/PortalContext';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
 import { trackClickEvent } from '../services/analyticsService';
 import { slugify } from '../utils/slugUtils';
+import { isAccommodationCategory, getCategoryPlaceholderImage } from '../utils/categoryUtils';
 
 interface AccommodationsProps {
   onSelectStay: (stay: StayItem) => void;
@@ -17,7 +18,7 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
   onOpenPournamiModal,
   selectedFilter: externalFilter
 }) => {
-  const { stays } = usePortalContext();
+  const { stays, listings } = usePortalContext();
   const [activeFilter, setActiveFilter] = useState<string>(externalFilter || 'all');
 
   useEffect(() => {
@@ -26,8 +27,56 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
     }
   }, [externalFilter]);
 
-  // Only show active stays (filter out Inactive status)
-  const activeStays = stays.filter(s => s.status !== 'Inactive');
+  // Combine featured stays and all active accommodation listings (filter out Inactive status)
+  const activeStays = useMemo(() => {
+    const map = new Map<string, StayItem>();
+
+    // 1. Stays collection (featured)
+    stays.forEach((s) => {
+      if (s.status !== 'Inactive') {
+        const key = (s.slug || s.id).toLowerCase();
+        map.set(key, s);
+      }
+    });
+
+    // 2. Active accommodation listings
+    listings.forEach((l) => {
+      if (l.status === 'Active' && isAccommodationCategory(l.category)) {
+        const key = (l.slug || l.id).toLowerCase();
+        if (!map.has(key)) {
+          let categoryType: 'resort' | 'ashram' | 'temple' | 'girivalam' = 'temple';
+          const zoneStr = ((l.zones || []).join(' ') + ' ' + (l.location || '') + ' ' + (l.address || '')).toLowerCase();
+          if (zoneStr.includes('ashram') || zoneStr.includes('ramana')) categoryType = 'ashram';
+          else if (zoneStr.includes('girivalam')) categoryType = 'girivalam';
+          else if (zoneStr.includes('resort') || (l.category && l.category.toLowerCase().includes('resort'))) categoryType = 'resort';
+          else categoryType = 'temple';
+
+          const placeholderImg = getCategoryPlaceholderImage(l.category, l.zones);
+
+          map.set(key, {
+            id: l.id,
+            slug: l.slug || slugify(l.name),
+            name: l.name,
+            category: l.category,
+            categoryType,
+            locality: l.location || l.address || 'Tiruvannamalai',
+            distance: l.address || l.location || 'Near Temple',
+            price: l.price || '₹1,500 / night',
+            image: (l.image && l.image.trim() !== '') ? l.image : placeholderImg,
+            verified: l.verified ?? true,
+            amenities: (l.amenities && l.amenities.length > 0) ? l.amenities : ['Hot Water', 'WiFi', 'Power Backup'],
+            description: l.shortDescription || l.description || '',
+            status: l.status || 'Active',
+            phone: l.phone || l.contactNumber,
+            whatsappNumber: l.whatsappNumber,
+            zones: l.zones || []
+          });
+        }
+      }
+    });
+
+    return Array.from(map.values());
+  }, [stays, listings]);
 
   const filteredStays = activeStays.filter((stay) => {
     if (activeFilter === 'all') return true;
@@ -159,10 +208,24 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
               const slug = stay.slug || slugify(stay.name);
               const detailHref = `/hotels/${slug}/`;
 
+              const placeholderImg = getCategoryPlaceholderImage(stay.category, stay.zones);
+              const imgSrc = (stay.image && stay.image.trim() !== '') ? stay.image : placeholderImg;
+
               return (
               <article key={stay.id} className="stay-card">
                 <Link href={detailHref} className="stay-card-media" style={{ display: 'block', textDecoration: 'none' }}>
-                  <img src={stay.image} alt={stay.name} loading="lazy" decoding="async" />
+                  <img 
+                    src={imgSrc} 
+                    alt={stay.name} 
+                    loading="lazy" 
+                    decoding="async" 
+                    onError={(e) => {
+                      const fallback = getCategoryPlaceholderImage(stay.category, stay.zones);
+                      if (e.currentTarget.src !== fallback) {
+                        e.currentTarget.src = fallback;
+                      }
+                    }}
+                  />
                   <span className="stay-category-badge">{stay.category}</span>
                   {stay.verified && (
                     <span className="verified-badge">

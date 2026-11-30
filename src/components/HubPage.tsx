@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from './Link';
 import type { HubListingCard, StayItem, ListingItem, CabRoute } from '../types';
 import type { HubConfig } from '../data/hubConfig';
+import { normalizeStayToHubCard, normalizeListingToHubCard, normalizeCabToHubCard } from '../data/hubConfig';
+import { usePortalContext } from '../context/PortalContext';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
 import { trackClick, trackPageView } from '../services/analyticsService';
 import { cleanLegacyHash } from '../utils/navigation';
@@ -13,6 +15,93 @@ import { Modals } from './Modals';
 import { Toast } from './Toast';
 import { DockNavigation } from './DockNavigation';
 import { slugify } from '../utils/slugUtils';
+import { isAccommodationCategory, normalizeToPublicCategory, getCategoryPlaceholderImage } from '../utils/categoryUtils';
+
+function listingMatchesStayHub(listing: ListingItem, hub: HubConfig): boolean {
+  if (listing.status !== 'Active') return false;
+  if (!isAccommodationCategory(listing.category)) return false;
+
+  const zones = (listing.zones || []).map(z => z.toLowerCase().trim());
+  const hubSlug = hub.slug.toLowerCase().trim();
+  const hubZone = (hub.zone || '').toLowerCase().trim();
+  const filterRule = (hub.filterRule || '').toLowerCase().trim();
+
+  // Direct zone match
+  if (zones.includes(hubSlug) || zones.includes(hubZone) || zones.includes(filterRule)) {
+    return true;
+  }
+
+  // Zone alias mappings
+  if (hubSlug === 'near-arunachaleswarar-temple' || hubZone === 'near-temple') {
+    if (zones.includes('near-arunachaleswarar-temple') || zones.includes('near-temple')) return true;
+    const text = `${listing.name} ${listing.location} ${listing.address}`.toLowerCase();
+    if (text.includes('temple') || text.includes('arunachaleswarar') || text.includes('car street') || text.includes('gopuram') || text.includes('big street')) return true;
+  }
+
+  if (hubSlug === 'near-ramanasramam') {
+    if (zones.includes('near-ramanasramam') || zones.includes('ramanasramam')) return true;
+    const text = `${listing.name} ${listing.location} ${listing.address}`.toLowerCase();
+    if (text.includes('ramana') || text.includes('chengam') || text.includes('ashram')) return true;
+  }
+
+  if (hubSlug === 'girivalam-road') {
+    if (zones.includes('girivalam-road') || zones.includes('girivalam')) return true;
+    const text = `${listing.name} ${listing.location} ${listing.address}`.toLowerCase();
+    if (text.includes('girivalam')) return true;
+  }
+
+  if (hubSlug === 'near-railway-station-bus-stand' || hubZone === 'near-transit') {
+    if (zones.includes('near-railway-station-bus-stand') || zones.includes('near-transit')) return true;
+    const text = `${listing.name} ${listing.location} ${listing.address}`.toLowerCase();
+    if (text.includes('railway') || text.includes('bus stand') || text.includes('station') || text.includes('transit')) return true;
+  }
+
+  if (hubSlug === 'homestays' || hubZone === 'homestay') {
+    if (zones.includes('homestays') || zones.includes('homestay') || normalizeToPublicCategory(listing.category) === 'Homestays') return true;
+  }
+
+  if (hubSlug === 'budget-lodges' || hubZone === 'budget') {
+    if (zones.includes('budget-lodges') || zones.includes('budget') || normalizeToPublicCategory(listing.category) === 'Lodges') return true;
+  }
+
+  if (hubSlug === 'ashram-rooms-dharamshala' || hubZone === 'ashram-dharamshala') {
+    if (zones.includes('ashram-rooms-dharamshala') || zones.includes('ashram-dharamshala') || zones.includes('ashram')) return true;
+    const text = `${listing.name} ${listing.location} ${listing.address} ${listing.description}`.toLowerCase();
+    if (text.includes('ashram') || text.includes('dharamshala') || text.includes('choultry')) return true;
+  }
+
+  return false;
+}
+
+function stayMatchesStayHub(stay: StayItem, hub: HubConfig): boolean {
+  if (stay.status === 'Inactive') return false;
+  const zones = (stay.zones || []).map(z => z.toLowerCase().trim());
+  const hubSlug = hub.slug.toLowerCase().trim();
+  const hubZone = (hub.zone || '').toLowerCase().trim();
+  const filterRule = (hub.filterRule || '').toLowerCase().trim();
+
+  if (zones.includes(hubSlug) || zones.includes(hubZone) || zones.includes(filterRule)) return true;
+
+  if (hubSlug === 'near-arunachaleswarar-temple' || hubZone === 'near-temple') {
+    if (stay.categoryType === 'temple' || zones.includes('near-temple') || zones.includes('near-arunachaleswarar-temple')) return true;
+    const text = `${stay.name} ${stay.locality} ${stay.distance}`.toLowerCase();
+    if (text.includes('temple') || text.includes('arunachaleswarar') || text.includes('car street') || text.includes('gopuram')) return true;
+  }
+
+  if (hubSlug === 'near-ramanasramam') {
+    if (stay.categoryType === 'ashram' || zones.includes('near-ramanasramam')) return true;
+    const text = `${stay.name} ${stay.locality} ${stay.distance}`.toLowerCase();
+    if (text.includes('ramana') || text.includes('chengam') || text.includes('ashram')) return true;
+  }
+
+  if (hubSlug === 'girivalam-road') {
+    if (stay.categoryType === 'girivalam' || zones.includes('girivalam-road')) return true;
+    const text = `${stay.name} ${stay.locality} ${stay.distance}`.toLowerCase();
+    if (text.includes('girivalam')) return true;
+  }
+
+  return false;
+}
 
 interface HubPageProps {
   hub: HubConfig;
@@ -27,6 +116,7 @@ export const HubPage: React.FC<HubPageProps> = ({
   initialListings,
   relatedHubs,
 }) => {
+  const { listings, stays, cabs } = usePortalContext();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [sortOption, setSortOption] = useState<'default' | 'price_asc' | 'price_desc'>('default');
   const [isPournamiOpen, setIsPournamiOpen] = useState(false);
@@ -44,16 +134,69 @@ export const HubPage: React.FC<HubPageProps> = ({
     return num ? parseInt(num, 10) : 0;
   };
 
+  // Dynamically resolve listings for this hub from initialListings + live Firestore data
+  const dynamicListings = useMemo(() => {
+    const cardsMap = new Map<string, HubListingCard>();
+
+    if (hubType === 'stay') {
+      // 1. Initial / static listings
+      initialListings.forEach(c => cardsMap.set((c.slug || c.id).toLowerCase(), c));
+
+      // 2. Featured stays
+      stays.forEach(stay => {
+        if (stay.status !== 'Inactive' && stayMatchesStayHub(stay, hub)) {
+          const card = normalizeStayToHubCard(stay);
+          cardsMap.set((card.slug || card.id).toLowerCase(), card);
+        }
+      });
+
+      // 3. Dynamic active listings
+      listings.forEach(listing => {
+        if (listing.status === 'Active' && isAccommodationCategory(listing.category) && listingMatchesStayHub(listing, hub)) {
+          const card = normalizeListingToHubCard(listing);
+          cardsMap.set((card.slug || card.id).toLowerCase(), card);
+        }
+      });
+    } else {
+      // Cab Hub
+      initialListings.forEach(c => cardsMap.set((c.slug || c.id).toLowerCase(), c));
+
+      cabs.forEach(cab => {
+        if (cab.status !== 'Inactive') {
+          const zones = (cab.zones || []).map(z => z.toLowerCase());
+          if (zones.includes(hub.slug.toLowerCase()) || zones.includes(hub.zone.toLowerCase())) {
+            const card = normalizeCabToHubCard(cab);
+            cardsMap.set((card.slug || card.id).toLowerCase(), card);
+          }
+        }
+      });
+
+      listings.forEach(listing => {
+        if (listing.status === 'Active' && listing.category === 'Taxi / Cab Services') {
+          const zones = (listing.zones || []).map(z => z.toLowerCase());
+          if (zones.includes(hub.slug.toLowerCase()) || zones.includes(hub.zone.toLowerCase())) {
+            const card = normalizeListingToHubCard(listing);
+            cardsMap.set((card.slug || card.id).toLowerCase(), card);
+          }
+        }
+      });
+    }
+
+    return Array.from(cardsMap.values());
+  }, [hubType, hub, initialListings, stays, cabs, listings]);
+
   // Sort listings client-side without altering static route URL
-  const sortedListings = [...initialListings].sort((a, b) => {
-    if (sortOption === 'price_asc') {
-      return parsePrice(a.price) - parsePrice(b.price);
-    }
-    if (sortOption === 'price_desc') {
-      return parsePrice(b.price) - parsePrice(a.price);
-    }
-    return 0;
-  });
+  const sortedListings = useMemo(() => {
+    return [...dynamicListings].sort((a, b) => {
+      if (sortOption === 'price_asc') {
+        return parsePrice(a.price) - parsePrice(b.price);
+      }
+      if (sortOption === 'price_desc') {
+        return parsePrice(b.price) - parsePrice(a.price);
+      }
+      return 0;
+    });
+  }, [dynamicListings, sortOption]);
 
   useEffect(() => {
     cleanLegacyHash();
@@ -352,6 +495,9 @@ export const HubPage: React.FC<HubPageProps> = ({
                   const slug = item.slug || slugify(item.name);
                   const detailHref = item.type === 'cab' ? `/travels/${slug}/` : `/hotels/${slug}/`;
 
+                  const placeholderImg = getCategoryPlaceholderImage(item.category, item.zones);
+                  const imgSrc = (item.image && item.image.trim() !== '') ? item.image : placeholderImg;
+
                   return (
                   <article
                     key={item.id}
@@ -370,11 +516,17 @@ export const HubPage: React.FC<HubPageProps> = ({
                     {/* Media Header */}
                     <Link href={detailHref} className="stay-card-media" style={{ height: '210px', position: 'relative', display: 'block', textDecoration: 'none' }}>
                       <img
-                        src={item.image}
+                        src={imgSrc}
                         alt={item.name}
                         loading="lazy"
                         decoding="async"
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        onError={(e) => {
+                          const fallback = getCategoryPlaceholderImage(item.category, item.zones);
+                          if (e.currentTarget.src !== fallback) {
+                            e.currentTarget.src = fallback;
+                          }
+                        }}
                       />
                       <span className="stay-category-badge">{item.category}</span>
                       {item.verified && (

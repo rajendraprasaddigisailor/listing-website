@@ -221,48 +221,7 @@ function initAccordion() {
 /* --------------------------------------------------------------------------
  * 7. Modals (Pournami Stay & Details)
  * -------------------------------------------------------------------------- */
-const staysData = {
-  'sparsa': {
-    name: 'Sparsa Eco-Resort Tiruvannamalai',
-    category: 'Eco-Luxury Resort',
-    locality: 'Chengam Road, Near Ramanasramam',
-    distance: '3.5 km from Arunachaleswarar Temple (1.2 km from Ramanasramam)',
-    price: '₹5,800',
-    image: 'assets/images/stay-resort.jpg',
-    amenities: ['Mount Arunachala View', 'Pure Veg Restaurant', 'Yoga & Meditation Hall', 'Swimming Pool', 'Ayurveda Spa', 'Free Wi-Fi', 'Solar Heated Water'],
-    description: 'A tranquil eco-friendly spiritual retreat surrounded by pristine nature with unobstructed views of holy Mount Arunachala. Built with traditional terracotta tiles, natural stone, and serene courtyards.'
-  },
-  'arunachala-ramana': {
-    name: 'Arunachala Ramana Heritage Residency',
-    category: 'Spiritual Heritage Guest House',
-    locality: 'Mettu Street, Near Ramanasramam',
-    distance: '850 m from Sri Ramanasramam (2.8 km from Main Temple)',
-    price: '₹1,950',
-    image: 'assets/images/stay-ashram.jpg',
-    amenities: ['Spiritual Atmosphere', 'Courtyard Meditation Space', 'Filtered RO Water', 'Air Conditioning', 'Sattvic Meals Available', 'Silent Reading Room'],
-    description: 'A traditional Tamil heritage guesthouse featuring antique wooden columns, central sunlight atrium courtyard, and spotless comfortable rooms designed for meditators and devotees.'
-  },
-  'annamalaivar': {
-    name: 'Annamalai Heights Temple View Hotel',
-    category: 'Boutique Pilgrim Hotel',
-    locality: 'Big Street, East Gopuram',
-    distance: '350 m from Arunachaleswarar Rajagopuram',
-    price: '₹2,650',
-    image: 'assets/images/stay-temple-view.jpg',
-    amenities: ['Rooftop Temple Gopuram View', 'Walking Distance to Sanctum', '24/7 Hot Water', 'Lift Access', 'Vegetarian Dining', 'Travel Desk'],
-    description: 'Strategically located within minutes of the grand Eastern Rajagopuram entrance. The rooftop terrace provides mesmerizing illuminated views of all four towers during evening deeparadhana.'
-  },
-  'shanti-garden': {
-    name: 'Shanti Niketan Garden Cottages',
-    category: 'Pilgrim Garden Cottage',
-    locality: 'Girivalam Outer Ring Road',
-    distance: 'Directly on the 14 km Girivalam Path (Near Yama Lingam)',
-    price: '₹1,600',
-    image: 'assets/images/stay-cottage.jpg',
-    amenities: ['Direct Girivalam Path Access', 'Lush Tropical Garden', 'Peaceful Silence Zone', 'Hammocks & Verandah', 'Clean Attached Bath', 'Tea & Coffee Kitchen'],
-    description: 'Charming stone cottages in a blooming garden setting directly on the sacred Girivalam pradakshina trail. Ideal for devotees who wish to walk Girivalam at dawn or during auspicious Pournami nights.'
-  }
-};
+const staysData = {};
 
 function initModals() {
   const modalOverlay = document.getElementById('modalOverlay');

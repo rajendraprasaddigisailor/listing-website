@@ -7,6 +7,7 @@ import { Link } from './Link';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
 import { trackClickEvent, sendGAEvent } from '../services/analyticsService';
 import type { ListingType } from '../types';
+import { getCategoryPlaceholderImage } from '../utils/categoryUtils';
 
 export interface ExpandableListingItem {
   id: string;
@@ -192,7 +193,18 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
         style={style}
       >
         <motion.div layoutId={imageLayoutId} className="stay-card-media">
-          <img src={listing.image} alt={listing.name} loading="lazy" decoding="async" />
+          <img 
+            src={(listing.image && listing.image.trim() !== '') ? listing.image : getCategoryPlaceholderImage(listing.category)} 
+            alt={listing.name} 
+            loading="lazy" 
+            decoding="async" 
+            onError={(e) => {
+              const fallback = getCategoryPlaceholderImage(listing.category);
+              if (e.currentTarget.src !== fallback) {
+                e.currentTarget.src = fallback;
+              }
+            }}
+          />
           <span className={isCab ? 'route-badge' : 'stay-category-badge'}>
             {listing.badge || listing.category}
           </span>
@@ -390,7 +402,16 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                     layoutId={imageLayoutId}
                     className="expandable-modal-media"
                   >
-                    <img src={listing.image} alt={listing.name} />
+                    <img 
+                      src={(listing.image && listing.image.trim() !== '') ? listing.image : getCategoryPlaceholderImage(listing.category)} 
+                      alt={listing.name} 
+                      onError={(e) => {
+                        const fallback = getCategoryPlaceholderImage(listing.category);
+                        if (e.currentTarget.src !== fallback) {
+                          e.currentTarget.src = fallback;
+                        }
+                      }}
+                    />
                     <span className="stay-category-badge">{listing.badge || listing.category}</span>
                     {listing.verified && (
                       <span className="verified-badge">

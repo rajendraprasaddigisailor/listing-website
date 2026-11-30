@@ -40,3 +40,6 @@ service-account*.json
 *.njsproj
 *.sln
 *.sw?
+
+# Data directory
+data/

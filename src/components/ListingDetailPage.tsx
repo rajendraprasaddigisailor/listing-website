@@ -13,6 +13,7 @@ import { cleanLegacyHash } from '../utils/navigation';
 import type { ListingDetail } from '../data/listingDetails';
 import type { HubConfig } from '../data/hubConfig';
 import type { StayItem, CabRoute } from '../types';
+import { getCategoryPlaceholderImage } from '../utils/categoryUtils';
 
 interface ListingDetailPageProps {
   listing: ListingDetail;
@@ -193,8 +194,14 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                 {/* Hero Media Column */}
                 <div style={{ position: 'relative', minHeight: '340px', maxHeight: '480px', backgroundColor: '#F3F4F6' }}>
                   <img
-                    src={listing.image}
+                    src={(listing.image && listing.image.trim() !== '') ? listing.image : getCategoryPlaceholderImage(listing.category, listing.zones)}
                     alt={listing.name}
+                    onError={(e) => {
+                      const fallback = getCategoryPlaceholderImage(listing.category, listing.zones);
+                      if (e.currentTarget.src !== fallback) {
+                        e.currentTarget.src = fallback;
+                      }
+                    }}
                     style={{
                       width: '100%',
                       height: '100%',
@@ -596,10 +603,16 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                       <Link href={relatedHref} style={{ textDecoration: 'none', color: 'inherit' }}>
                         <div style={{ height: '180px', position: 'relative', backgroundColor: '#F3F4F6' }}>
                           <img
-                            src={related.image}
+                            src={(related.image && related.image.trim() !== '') ? related.image : getCategoryPlaceholderImage(related.category, related.zones)}
                             alt={related.name}
                             loading="lazy"
                             decoding="async"
+                            onError={(e) => {
+                              const fallback = getCategoryPlaceholderImage(related.category, related.zones);
+                              if (e.currentTarget.src !== fallback) {
+                                e.currentTarget.src = fallback;
+                              }
+                            }}
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           />
                           <span className="stay-category-badge">{related.category}</span>

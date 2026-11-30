@@ -56,12 +56,25 @@ export async function getFirestoreListings(): Promise<ListingItem[]> {
   }
 }
 
+function cleanUndefined<T extends Record<string, any>>(obj: T): T {
+  const result: any = Array.isArray(obj) ? [] : {};
+  Object.keys(obj).forEach(key => {
+    if (obj[key] !== undefined) {
+      result[key] = (typeof obj[key] === 'object' && obj[key] !== null && !(obj[key] instanceof Date)) 
+        ? cleanUndefined(obj[key]) 
+        : obj[key];
+    }
+  });
+  return result;
+}
+
 export async function saveFirestoreListing(listing: ListingItem): Promise<void> {
   const docRef = doc(db, COLLECTIONS.LISTINGS, listing.id);
-  await setDoc(docRef, {
+  const data = cleanUndefined({
     ...listing,
     updatedAt: serverTimestamp()
-  }, { merge: true });
+  });
+  await setDoc(docRef, data, { merge: true });
 }
 
 export async function deleteFirestoreListing(id: string): Promise<void> {
@@ -86,10 +99,11 @@ export async function getFirestoreStays(): Promise<StayItem[]> {
 
 export async function saveFirestoreStay(stay: StayItem): Promise<void> {
   const docRef = doc(db, COLLECTIONS.STAYS, stay.id);
-  await setDoc(docRef, {
+  const data = cleanUndefined({
     ...stay,
     updatedAt: serverTimestamp()
-  }, { merge: true });
+  });
+  await setDoc(docRef, data, { merge: true });
 }
 
 export async function deleteFirestoreStay(id: string): Promise<void> {

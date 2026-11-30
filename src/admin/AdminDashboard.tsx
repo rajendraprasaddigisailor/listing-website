@@ -11,6 +11,7 @@ import {
   formatPhoneDisplay 
 } from '../utils/phoneUtils';
 import { slugify, isValidSlug, generateUniqueSlug } from '../utils/slugUtils';
+import { getZoneLabel, getCategoryPlaceholderImage, normalizeToPublicCategory } from '../utils/categoryUtils';
 import { ALL_HUB_SLUGS } from '../data/hubConfig';
 import { app } from '../firebase/config';
 import { getAggregatedClickStats } from '../services/analyticsService';
@@ -318,25 +319,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
   };
 
   const formatZoneDisplay = (zoneKey: string) => {
-    switch (zoneKey) {
-      case 'near-temple': return 'Near Temple';
-      case 'near-ramanasramam': return 'Near Ramanasramam';
-      case 'girivalam-road': return 'Girivalam Road';
-      case 'near-transit': return 'Transit / Bus Stand';
-      case 'budget': return 'Transit / Budget';
-      default: return zoneKey;
-    }
+    return getZoneLabel(zoneKey);
   };
 
   const getPropertyZoneLabel = (item: ListingItem) => {
     if (item.zones && item.zones.length > 0) {
-      return item.zones.map(formatZoneDisplay).join(', ');
+      return item.zones.map(z => getZoneLabel(z)).join(', ');
     }
     const loc = ((item.location || '') + ' ' + (item.address || '')).toLowerCase();
-    if (loc.includes('temple') || loc.includes('gopuram') || loc.includes('car street')) return 'Near Temple';
-    if (loc.includes('ramana') || loc.includes('chengam')) return 'Near Ramanasramam';
-    if (loc.includes('girivalam')) return 'Girivalam Road';
-    if (loc.includes('railway') || loc.includes('bus stand') || loc.includes('transit')) return 'Transit / Bus Stand';
+    if (loc.includes('temple') || loc.includes('gopuram') || loc.includes('car street')) return 'Arunachaleswarar Temple & Car Street';
+    if (loc.includes('ramana') || loc.includes('chengam')) return 'Sri Ramanasramam & Chengam Road';
+    if (loc.includes('girivalam')) return 'Girivalam Path & Outer Ring Road';
+    if (loc.includes('railway') || loc.includes('bus stand') || loc.includes('transit')) return 'Railway Station & Central Bus Stand';
     return item.location || 'Tiruvannamalai';
   };
 
@@ -424,9 +418,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
         const zoneKey = listingZoneFilter;
         const itemZones = item.zones || [];
         const itemLoc = ((item.location || '') + ' ' + (item.address || '')).toLowerCase();
-        const inZones = itemZones.includes(zoneKey);
+        let inZones = itemZones.includes(zoneKey);
+        if (zoneKey === 'near-temple' && (itemZones.includes('near-temple') || itemZones.includes('near-arunachaleswarar-temple'))) inZones = true;
+        if (zoneKey === 'near-transit' && (itemZones.includes('near-transit') || itemZones.includes('near-railway-station-bus-stand'))) inZones = true;
+
         let inLoc = false;
-        if (zoneKey === 'near-temple' && (itemLoc.includes('temple') || itemLoc.includes('gopuram') || itemLoc.includes('car street'))) inLoc = true;
+        if (zoneKey === 'near-temple' && (itemLoc.includes('temple') || itemLoc.includes('gopuram') || itemLoc.includes('car street') || itemLoc.includes('arunachaleswarar'))) inLoc = true;
         if (zoneKey === 'near-ramanasramam' && (itemLoc.includes('ramana') || itemLoc.includes('chengam') || itemLoc.includes('ashram'))) inLoc = true;
         if (zoneKey === 'girivalam-road' && (itemLoc.includes('girivalam') || itemLoc.includes('outer ring'))) inLoc = true;
         if (zoneKey === 'near-transit' && (itemLoc.includes('railway') || itemLoc.includes('bus stand') || itemLoc.includes('transit') || itemLoc.includes('station'))) inLoc = true;
@@ -1702,8 +1699,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                               </td>
                               <td>
                                 <img 
-                                  src={item.image || '/assets/images/placeholder.webp'} 
+                                  src={(item.image && item.image.trim() !== '') ? item.image : getCategoryPlaceholderImage(item.category, item.zones)} 
                                   alt={item.name} 
+                                  onError={(e) => {
+                                    const fallback = getCategoryPlaceholderImage(item.category, item.zones);
+                                    if (e.currentTarget.src !== fallback) {
+                                      e.currentTarget.src = fallback;
+                                    }
+                                  }}
                                   style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', border: '1px solid var(--admin-border)' }} 
                                 />
                               </td>
@@ -1964,8 +1967,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
 
                             <div className="mobile-card-body">
                               <img 
-                                src={item.image || '/assets/images/placeholder.webp'} 
+                                src={(item.image && item.image.trim() !== '') ? item.image : getCategoryPlaceholderImage(item.category, item.zones)} 
                                 alt={item.name} 
+                                onError={(e) => {
+                                  const fallback = getCategoryPlaceholderImage(item.category, item.zones);
+                                  if (e.currentTarget.src !== fallback) {
+                                    e.currentTarget.src = fallback;
+                                  }
+                                }}
                                 className="mobile-card-img"
                               />
                               <div className="mobile-card-details">
@@ -3339,7 +3348,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
               const pagePath = savedListing.category === 'Taxi / Cab Services' 
                 ? `/travels/${savedListing.slug}/` 
                 : `/hotels/${savedListing.slug}/`;
-              showNotification(`Saved. The public page ${pagePath} goes live after the next build and deploy.`);
+              showNotification(`Saved. Visible in the directory now. The page ${pagePath} goes live after the next build and deploy.`);
               setListingModal({ open: false, item: null });
             } catch (err: any) {
               console.error('Error saving listing:', err);
@@ -4181,7 +4190,17 @@ function ViewListingModal({
         </div>
         <div className="admin-modal-body">
           <div style={{ height: '220px', borderRadius: '8px', overflow: 'hidden', marginBottom: '1.25rem' }}>
-            <img src={item.image} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <img 
+              src={(item.image && item.image.trim() !== '') ? item.image : getCategoryPlaceholderImage(item.category, item.zones)} 
+              alt={item.name} 
+              onError={(e) => {
+                const fallback = getCategoryPlaceholderImage(item.category, item.zones);
+                if (e.currentTarget.src !== fallback) {
+                  e.currentTarget.src = fallback;
+                }
+              }}
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+            />
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
             <div>
