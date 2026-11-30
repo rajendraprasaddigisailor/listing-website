@@ -208,12 +208,32 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
           <span className={isCab ? 'route-badge' : 'stay-category-badge'}>
             {listing.badge || listing.category}
           </span>
-          {listing.verified && (
+          {listing.verified ? (
             <span className="verified-badge">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
               Verified
+            </span>
+          ) : (
+            <span className="listed-badge" style={{
+              position: 'absolute',
+              top: '12px',
+              left: '12px',
+              background: 'rgba(15, 23, 42, 0.75)',
+              color: '#F8FAFC',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              padding: '4px 10px',
+              borderRadius: '6px',
+              backdropFilter: 'blur(4px)',
+              letterSpacing: '0.02em',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              zIndex: 2
+            }}>
+              Listed
             </span>
           )}
         </motion.div>
@@ -413,12 +433,32 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                       }}
                     />
                     <span className="stay-category-badge">{listing.badge || listing.category}</span>
-                    {listing.verified && (
+                    {listing.verified ? (
                       <span className="verified-badge">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <polyline points="20 6 9 17 4 12"></polyline>
                         </svg>
                         Verified Directory
+                      </span>
+                    ) : (
+                      <span className="listed-badge" style={{
+                        position: 'absolute',
+                        top: '12px',
+                        left: '12px',
+                        background: 'rgba(15, 23, 42, 0.75)',
+                        color: '#F8FAFC',
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        backdropFilter: 'blur(4px)',
+                        letterSpacing: '0.02em',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        zIndex: 2
+                      }}>
+                        Listed
                       </span>
                     )}
                   </motion.div>

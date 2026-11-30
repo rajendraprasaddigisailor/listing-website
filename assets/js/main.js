@@ -121,25 +121,58 @@ function initDiscoveryTabs() {
 function initStaysFilter() {
   const filterChips = document.querySelectorAll('.filter-chip');
   const stayCards = document.querySelectorAll('.stay-card');
+  const loadMoreBtn = document.getElementById('loadMoreStaysBtn');
+  const loadMoreWrap = document.getElementById('loadMoreStaysWrap');
+  let currentLimit = 12;
 
-  filterChips.forEach(chip => {
-    chip.addEventListener('click', () => {
-      filterChips.forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-
-      const filterValue = chip.getAttribute('data-filter');
-
-      stayCards.forEach(card => {
-        const cardCategory = card.getAttribute('data-category');
-        if (filterValue === 'all' || cardCategory.includes(filterValue)) {
+  function updateVisibility(filterValue) {
+    let matchCount = 0;
+    stayCards.forEach((card) => {
+      const cardCategory = card.getAttribute('data-category') || '';
+      const matches = filterValue === 'all' || cardCategory.includes(filterValue);
+      if (matches) {
+        matchCount++;
+        if (matchCount <= currentLimit) {
           card.style.display = 'flex';
           card.style.animation = 'fadeIn 0.3s ease';
         } else {
           card.style.display = 'none';
         }
-      });
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    if (loadMoreWrap) {
+      if (matchCount > currentLimit) {
+        loadMoreWrap.style.display = 'block';
+        if (loadMoreBtn) {
+          loadMoreBtn.querySelector('span').innerText = `Load More Stays (${matchCount - currentLimit} remaining)`;
+        }
+      } else {
+        loadMoreWrap.style.display = 'none';
+      }
+    }
+  }
+
+  filterChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      filterChips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentLimit = 12;
+      const filterValue = chip.getAttribute('data-filter') || 'all';
+      updateVisibility(filterValue);
     });
   });
+
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => {
+      currentLimit += 12;
+      const activeChip = document.querySelector('.filter-chip.active');
+      const filterValue = activeChip ? activeChip.getAttribute('data-filter') || 'all' : 'all';
+      updateVisibility(filterValue);
+    });
+  }
 }
 
 /* --------------------------------------------------------------------------

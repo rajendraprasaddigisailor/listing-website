@@ -107,6 +107,7 @@ export interface ListingItem {
   slug: string;
   name: string;
   category: ListingCategory;
+  type?: string;
   description: string;
   shortDescription?: string;
   address: string;
@@ -115,6 +116,7 @@ export interface ListingItem {
   phone?: string;
   secondaryPhone?: string;
   whatsappNumber?: string;
+  whatsappMessage?: string;
   price: string;
   image: string;
   status: ListingStatus;
@@ -123,6 +125,7 @@ export interface ListingItem {
   googleMapsUrl?: string;
   amenities?: string[];
   verified?: boolean;
+  needsReview?: boolean;
 }
 
 export type ClickEventType = 'call_click' | 'whatsapp_click' | 'book_click';

@@ -223,7 +223,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                     >
                       {listing.category}
                     </span>
-                    {listing.verified && (
+                    {listing.verified ? (
                       <span 
                         style={{
                           backgroundColor: '#16A34A',
@@ -241,6 +241,23 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                           <polyline points="20 6 9 17 4 12"></polyline>
                         </svg>
                         Verified
+                      </span>
+                    ) : (
+                      <span 
+                        style={{
+                          backgroundColor: 'rgba(15, 23, 42, 0.75)',
+                          color: '#F8FAFC',
+                          padding: '0.35rem 0.75rem',
+                          borderRadius: '6px',
+                          fontSize: '0.8125rem',
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.3rem',
+                          backdropFilter: 'blur(4px)'
+                        }}
+                      >
+                        Listed
                       </span>
                     )}
                   </div>

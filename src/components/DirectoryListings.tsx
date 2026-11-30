@@ -15,7 +15,7 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
   const { listings } = usePortalContext();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const PAGE_SIZE = 6;
+  const PAGE_SIZE = 12;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const getListingType = (listing: ListingItem): ListingType => {
@@ -230,10 +230,32 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
                   />
                   <span className="stay-category-badge">{listing.category}</span>
-                  <span className="verified-badge">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    Direct Listing
-                  </span>
+                  {listing.verified ? (
+                    <span className="verified-badge">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      Verified Directory
+                    </span>
+                  ) : (
+                    <span className="listed-badge" style={{
+                      position: 'absolute',
+                      top: '12px',
+                      left: '12px',
+                      background: 'rgba(15, 23, 42, 0.75)',
+                      color: '#F8FAFC',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      padding: '4px 10px',
+                      borderRadius: '6px',
+                      backdropFilter: 'blur(4px)',
+                      letterSpacing: '0.02em',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      zIndex: 2
+                    }}>
+                      Listed
+                    </span>
+                  )}
                 </Link>
                 <div className="stay-card-body" style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
                   <div className="stay-locality">
@@ -287,7 +309,7 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
                     </div>
 
                     {/* Quick Call & WhatsApp Action Buttons */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed #E2E8F0' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: listing.whatsappNumber ? '1fr 1fr' : '1fr', gap: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed #E2E8F0' }}>
                       <a
                         href={buildTelLink(listing.phone || listing.contactNumber)}
                         onClick={() => handleCallClick(listing)}

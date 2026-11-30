@@ -205,7 +205,7 @@ export const HubPage: React.FC<HubPageProps> = ({
       hub.metaTitle
     );
 
-    // Hub pages that have no real listings yet must have <meta name="robots" content="noindex">
+    // Hub pages with < 2 listings get noindex; >= 2 listings become index, follow
     let robotsMeta = document.querySelector('meta[name="robots"]');
     let created = false;
     if (!robotsMeta) {
@@ -214,7 +214,7 @@ export const HubPage: React.FC<HubPageProps> = ({
       document.head.appendChild(robotsMeta);
       created = true;
     }
-    if (sortedListings.length === 0) {
+    if (sortedListings.length < 2) {
       robotsMeta.setAttribute('content', 'noindex');
     } else {
       robotsMeta.setAttribute('content', 'index, follow');
@@ -249,7 +249,7 @@ export const HubPage: React.FC<HubPageProps> = ({
         distance: item.distanceOrAddress,
         price: item.price,
         image: item.image,
-        verified: item.verified ?? true,
+        verified: Boolean(item.verified),
         amenities: item.amenities || ['Clean Bedding', 'Hot Water', 'Arunachala Darshan View'],
         description: item.description,
         phone: item.phone,
@@ -529,12 +529,32 @@ export const HubPage: React.FC<HubPageProps> = ({
                         }}
                       />
                       <span className="stay-category-badge">{item.category}</span>
-                      {item.verified && (
+                      {item.verified ? (
                         <span className="verified-badge">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <polyline points="20 6 9 17 4 12"></polyline>
                           </svg>
                           Verified Hub
+                        </span>
+                      ) : (
+                        <span className="listed-badge" style={{
+                          position: 'absolute',
+                          top: '12px',
+                          left: '12px',
+                          background: 'rgba(15, 23, 42, 0.75)',
+                          color: '#F8FAFC',
+                          fontSize: '0.75rem',
+                          fontWeight: 600,
+                          padding: '4px 10px',
+                          borderRadius: '6px',
+                          backdropFilter: 'blur(4px)',
+                          letterSpacing: '0.02em',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          zIndex: 2
+                        }}>
+                          Listed
                         </span>
                       )}
                     </Link>

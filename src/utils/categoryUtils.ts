@@ -109,6 +109,52 @@ export function normalizeToPublicCategory(rawType: string | undefined | null): L
 }
 
 /**
+ * Maps property type to public category per specification:
+ * Hotels: Hotel, Resort, Boutique, Premium, 3-Star, State Tourism, Heritage
+ * Lodges: Lodge, Budget, Transit, Economy, Business Lodge, Ashram, Trust, Satram
+ * Homestays: Homestay, Guest House, Serviced Apartments, Family Homestay
+ */
+export function mapPropertyTypeToCategory(propertyType: string | undefined | null): ListingCategory {
+  if (!propertyType) return 'Hotels';
+  const clean = propertyType.toLowerCase().trim();
+
+  // Homestays: Homestay, Guest House, Serviced Apartments, Family Homestay
+  if (
+    clean.includes('serviced apartment') ||
+    clean.includes('family homestay') ||
+    clean.includes('homestay') ||
+    clean.includes('guest house') ||
+    clean.includes('guesthouse')
+  ) {
+    return 'Homestays';
+  }
+
+  // Ashram/Trust/Satram -> Lodges
+  if (
+    clean.includes('ashram') ||
+    clean.includes('trust') ||
+    clean.includes('satram') ||
+    clean.includes('dharamsala') ||
+    clean.includes('choultry')
+  ) {
+    return 'Lodges';
+  }
+
+  // Lodges: Lodge, Budget, Transit, Economy, Business Lodge
+  if (
+    clean.includes('lodge') ||
+    clean.includes('transit') ||
+    clean.includes('economy') ||
+    clean.includes('budget')
+  ) {
+    return 'Lodges';
+  }
+
+  // Hotels: Hotel, Resort, Boutique, Premium, 3-Star, State Tourism, Heritage
+  return 'Hotels';
+}
+
+/**
  * Checks if a listing's category matches the user's selected filter chip.
  */
 export function matchesCategoryFilter(

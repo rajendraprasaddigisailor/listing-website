@@ -31,12 +31,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://tvmyatri.com/stays/chengam-road/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://tvmyatri.com/stays/chengalpattu-highway/</loc>
+    <loc>https://tvmyatri.com/stays/near-railway-station-bus-stand/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -46,12 +41,17 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://tvmyatri.com/stays/resorts/</loc>
+    <loc>https://tvmyatri.com/stays/budget-lodges/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://tvmyatri.com/cabs/chennai-to-tiruvannamalai/</loc>
+    <loc>https://tvmyatri.com/stays/ashram-rooms-dharamshala/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/cabs/chennai-airport-taxi/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -61,18 +61,213 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://tvmyatri.com/cabs/tiruvannamalai-to-tirupati/</loc>
+    <loc>https://tvmyatri.com/cabs/local-auto/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://tvmyatri.com/cabs/local-auto-cab/</loc>
+    <loc>https://tvmyatri.com/cabs/girivalam-auto-tour/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://tvmyatri.com/cabs/girivalam-taxi/</loc>
+    <loc>https://tvmyatri.com/hotels/hotel-arunachala/</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/arudra-residency/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/hotel-trishul/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/hotel-sri-sarvesha-js-palace/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/hotel-ganesh-international/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sannidhi-residency/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/kos-lodge/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/devi-lodge/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sri-kalaimagal-lodge/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sri-poonga-bhavan-lodge/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/ramana-towers/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/aashreya-suites/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/athena-hotel/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sunshine-guest-house/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sesha-bavan-guest-house/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/shanthi-cafe-guest-house/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/arunachala-ramana-home/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/andhra-ashramam-guest-house/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/siva-sannidhi-guest-house/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/malar-guest-house/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sparsa-resort/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sterling-arunai-anantha-resort/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/chola-hotel-resorts/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sri-vijay-balaji-mahal-resorts/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/arunachala-ashram-guest-rooms/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sri-vasavi-sivaganga-trust/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sri-hariharan-reddy-guest-house/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/nirvana-residency/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/green-park-family-stay/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/pradakshina-view-homestay/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/hotel-himalayaa-bergamont/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/hotel-nala-residency/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/hotel-ramakrishna/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/hotel-tamil-nadu-ttdc-aalayam/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/hotel-shiva-residency/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sri-balaji-residency/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sm-lodge/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/venkatesvara-lodge/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sri-surya-lodge/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tvmyatri.com/hotels/sav-lodge/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>

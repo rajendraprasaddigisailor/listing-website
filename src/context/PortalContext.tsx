@@ -51,7 +51,7 @@ import {
 import { slugify, generateUniqueSlug } from '../utils/slugUtils';
 import { normalizeToPublicCategory } from '../utils/categoryUtils';
 
-const INITIAL_LISTINGS: ListingItem[] = [...DIRECTORY_STAYS];
+const STORAGE_KEY = 'tiruvannamalai_portal_state_v7';
 
 const INITIAL_LEADS: AdminLead[] = [];
 
@@ -80,7 +80,18 @@ const INITIAL_SETTINGS: SettingsData = {
   maintenanceMode: false
 };
 
-const STORAGE_KEY = 'tiruvannamalai_portal_state_v6';
+const getDeletedIds = (): Set<string> => {
+  try {
+    const raw = typeof window !== 'undefined' ? localStorage.getItem(`${STORAGE_KEY}_deleted_ids`) : null;
+    if (raw) return new Set(JSON.parse(raw));
+  } catch {}
+  return new Set();
+};
+
+const INITIAL_LISTINGS: ListingItem[] = DIRECTORY_STAYS.filter(item => {
+  const deleted = getDeletedIds();
+  return !deleted.has(item.id) && !deleted.has(item.slug);
+});
 
 const normalizeListings = (items: ListingItem[]): ListingItem[] => {
   return items.map(item => ({
@@ -365,13 +376,18 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (fListings.status === 'fulfilled' && fListings.value) {
         const firestoreItems = fListings.value;
         const mergedMap = new Map<string, ListingItem>();
+        const deleted = getDeletedIds();
         // 1. Seed with static directory stays
         DIRECTORY_STAYS.forEach(item => {
-          mergedMap.set(item.id, item);
+          if (!deleted.has(item.id) && !deleted.has(item.slug)) {
+            mergedMap.set(item.id, item);
+          }
         });
         // 2. Overlay Firestore items (Firestore takes precedence)
         firestoreItems.forEach(item => {
-          mergedMap.set(item.id, item);
+          if (!deleted.has(item.id) && !deleted.has(item.slug)) {
+            mergedMap.set(item.id, item);
+          }
         });
         setListings(normalizeListings(Array.from(mergedMap.values())));
       }
@@ -487,7 +503,20 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const deleteListing = async (id: string): Promise<void> => {
-    await deleteFirestoreListing(id);
+    try {
+      await deleteFirestoreListing(id);
+    } catch (err) {
+      console.warn('Firestore delete notice:', err);
+    }
+    try {
+      const deleted = getDeletedIds();
+      deleted.add(id);
+      const targetItem = listings.find(l => l.id === id);
+      if (targetItem?.slug) deleted.add(targetItem.slug);
+      localStorage.setItem(`${STORAGE_KEY}_deleted_ids`, JSON.stringify(Array.from(deleted)));
+    } catch (err) {
+      console.warn('Failed to record deleted listing id:', err);
+    }
     setListings(prev => prev.filter(item => item.id !== id));
     setStays(prev => prev.filter(s => s.id.toLowerCase() !== id.toLowerCase()));
     recordCacheUpdate();

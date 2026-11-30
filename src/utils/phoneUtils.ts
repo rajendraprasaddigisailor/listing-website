@@ -125,7 +125,7 @@ export function buildTelLink(phone?: string): string {
  * Generates a WhatsApp wa.me link with a pre-filled enquiry message.
  * wa.me requires country code without '+' or special symbols: e.g. 91XXXXXXXXXX
  */
-export function buildWhatsAppLink(number?: string, hotelOrListingName?: string): string {
+export function buildWhatsAppLink(number?: string, hotelOrListingName?: string, customMessage?: string): string {
   if (!number) return '';
 
   // Extract all digits
@@ -140,8 +140,13 @@ export function buildWhatsAppLink(number?: string, hotelOrListingName?: string):
     digits = `91${digits.substring(1)}`;
   }
 
-  const propertyName = hotelOrListingName || 'your property';
-  const message = `Hi, I am interested in ${propertyName} via TVM Yatri. Please share availability and tariff details.`;
+  let message = customMessage;
+  if (!message) {
+    const propertyName = hotelOrListingName ? ` at ${hotelOrListingName}` : '';
+    message = `Namaste, I found your property on TVM Yatri. Do you have rooms available${propertyName} for my travel dates?`;
+  } else {
+    message = message.replace(/\[Date\]/g, 'my travel dates');
+  }
 
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }

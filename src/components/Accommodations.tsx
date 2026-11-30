@@ -20,12 +20,17 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
 }) => {
   const { stays, listings } = usePortalContext();
   const [activeFilter, setActiveFilter] = useState<string>(externalFilter || 'all');
+  const [visibleCount, setVisibleCount] = useState<number>(12);
 
   useEffect(() => {
     if (externalFilter) {
       setActiveFilter(externalFilter);
     }
   }, [externalFilter]);
+
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [activeFilter]);
 
   // Combine featured stays and all active accommodation listings (filter out Inactive status)
   const activeStays = useMemo(() => {
@@ -63,7 +68,7 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
             distance: l.address || l.location || 'Near Temple',
             price: l.price || '₹1,500 / night',
             image: (l.image && l.image.trim() !== '') ? l.image : placeholderImg,
-            verified: l.verified ?? true,
+            verified: Boolean(l.verified),
             amenities: (l.amenities && l.amenities.length > 0) ? l.amenities : ['Hot Water', 'WiFi', 'Power Backup'],
             description: l.shortDescription || l.description || '',
             status: l.status || 'Active',
@@ -204,7 +209,7 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
           </div>
         ) : (
           <div className="stays-grid">
-            {filteredStays.map((stay) => {
+            {filteredStays.slice(0, visibleCount).map((stay) => {
               const slug = stay.slug || slugify(stay.name);
               const detailHref = `/hotels/${slug}/`;
 
@@ -227,10 +232,30 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
                     }}
                   />
                   <span className="stay-category-badge">{stay.category}</span>
-                  {stay.verified && (
+                  {stay.verified ? (
                     <span className="verified-badge">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
                       Verified Directory
+                    </span>
+                  ) : (
+                    <span className="listed-badge" style={{
+                      position: 'absolute',
+                      top: '12px',
+                      left: '12px',
+                      background: 'rgba(15, 23, 42, 0.75)',
+                      color: '#F8FAFC',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      padding: '4px 10px',
+                      borderRadius: '6px',
+                      backdropFilter: 'blur(4px)',
+                      letterSpacing: '0.02em',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      zIndex: 2
+                    }}>
+                      Listed
                     </span>
                   )}
                 </Link>
@@ -288,7 +313,7 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
                     </div>
 
                     {stay.phone && (
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed #E2E8F0', width: '100%' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: stay.whatsappNumber ? '1fr 1fr' : '1fr', gap: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed #E2E8F0', width: '100%' }}>
                         <a
                           href={buildTelLink(stay.phone)}
                           onClick={() => trackClickEvent({ listing_id: stay.id, listing_name: stay.name, listing_type: 'stay', event_type: 'call_click' })}
@@ -317,35 +342,37 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
                           <span>Call</span>
                         </a>
 
-                        <a
-                          href={buildWhatsAppLink(stay.whatsappNumber || stay.phone, stay.name)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => trackClickEvent({ listing_id: stay.id, listing_name: stay.name, listing_type: 'stay', event_type: 'whatsapp_click' })}
-                          className="btn-listing-action btn-listing-whatsapp"
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '0.35rem',
-                            padding: '0.45rem 0.6rem',
-                            borderRadius: 'var(--radius-sm)',
-                            fontSize: '0.8125rem',
-                            fontWeight: 700,
-                            backgroundColor: '#F0FDF4',
-                            color: '#15803D',
-                            border: '1px solid #BBF7D0',
-                            textDecoration: 'none',
-                            transition: 'all 0.2s',
-                            cursor: 'pointer'
-                          }}
-                          title={`WhatsApp message for ${stay.name}`}
-                        >
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                          </svg>
-                          <span>WhatsApp</span>
-                        </a>
+                        {stay.whatsappNumber && (
+                          <a
+                            href={buildWhatsAppLink(stay.whatsappNumber, stay.name)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => trackClickEvent({ listing_id: stay.id, listing_name: stay.name, listing_type: 'stay', event_type: 'whatsapp_click' })}
+                            className="btn-listing-action btn-listing-whatsapp"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '0.35rem',
+                              padding: '0.45rem 0.6rem',
+                              borderRadius: 'var(--radius-sm)',
+                              fontSize: '0.8125rem',
+                              fontWeight: 700,
+                              backgroundColor: '#F0FDF4',
+                              color: '#15803D',
+                              border: '1px solid #BBF7D0',
+                              textDecoration: 'none',
+                              transition: 'all 0.2s',
+                              cursor: 'pointer'
+                            }}
+                            title={`WhatsApp message for ${stay.name}`}
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                            </svg>
+                            <span>WhatsApp</span>
+                          </a>
+                        )}
                       </div>
                     )}
                   </div>
@@ -353,6 +380,20 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
               </article>
             );
           })}
+          </div>
+        )}
+
+        {/* Load More Button for Stays */}
+        {filteredStays.length > visibleCount && (
+          <div style={{ textAlign: 'center', marginTop: '2.5rem', marginBottom: '1.5rem' }}>
+            <button 
+              className="btn-outline-lg" 
+              onClick={() => setVisibleCount(prev => prev + 12)}
+              style={{ cursor: 'pointer', padding: '0.75rem 2rem' }}
+            >
+              <span>Load More Stays ({filteredStays.length - visibleCount} remaining)</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
           </div>
         )}
 

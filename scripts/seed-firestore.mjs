@@ -21,40 +21,29 @@ const __dirname = dirname(__filename);
 
 const EXPECTED_PROJECT_ID = 'tiruvannamalai-portal';
 
-function parseCSV(content) {
-  const lines = content.split('\n').map(l => l.trim()).filter(Boolean);
-  if (lines.length <= 1) return [];
-
-  const headers = lines[0].split(',').map(h => h.trim());
-  const rows = [];
-
-  for (let i = 1; i < lines.length; i++) {
-    const values = lines[i].split(',').map(v => v.trim());
-    if (values.length === headers.length) {
-      const obj = {};
-      headers.forEach((h, idx) => {
-        obj[h] = values[idx];
-      });
-      rows.push(obj);
-    }
-  }
-  return rows;
-}
-
 async function main() {
   console.log('🚀 TVM Yatri Firestore Seed Script Starting...\n');
 
-  const csvPath = resolve(__dirname, '../data/tvm-yatri-stays.csv');
-  if (!existsSync(csvPath)) {
-    console.log('ℹ️  No data/tvm-yatri-stays.csv file found. Nothing to seed.');
+  const staysPath = resolve(__dirname, '../src/data/directoryStays.ts');
+  if (!existsSync(staysPath)) {
+    console.log('ℹ️  No src/data/directoryStays.ts file found. Run node scripts/import-stays.mjs first.');
     return;
   }
 
-  const csvContent = readFileSync(csvPath, 'utf8');
-  const records = parseCSV(csvContent);
+  // Import DIRECTORY_STAYS
+  const { DIRECTORY_STAYS } = await import('../src/data/directoryStays.js').catch(async () => {
+    // If running in typescript or direct mjs, read JSON-like array from directoryStays.ts
+    const content = readFileSync(staysPath, 'utf8');
+    const jsonMatch = content.match(/DIRECTORY_STAYS:\s*ListingItem\[\]\s*=\s*(\[[\s\S]*?\]);\s*export/);
+    if (jsonMatch) {
+      return { DIRECTORY_STAYS: JSON.parse(jsonMatch[1]) };
+    }
+    return { DIRECTORY_STAYS: [] };
+  });
 
+  const records = DIRECTORY_STAYS || [];
   if (records.length === 0) {
-    console.log('ℹ️  data/tvm-yatri-stays.csv has no rows to seed. Zero sample records added.');
+    console.log('ℹ️  directoryStays.ts has no records to seed.');
     return;
   }
 
