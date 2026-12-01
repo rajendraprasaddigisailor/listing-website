@@ -100,6 +100,18 @@ function isAdminUser(): boolean {
 }
 
 /**
+ * Detects device category from current viewport width at tracking time:
+ * < 768 => Mobile, 768..1024 => Tablet, > 1024 => Desktop.
+ */
+function getDeviceType(): 'Mobile' | 'Tablet' | 'Desktop' {
+  if (typeof window === 'undefined') return 'Desktop';
+  const width = window.innerWidth;
+  if (width < 768) return 'Mobile';
+  if (width <= 1024) return 'Tablet';
+  return 'Desktop';
+}
+
+/**
  * 30-second rate limiter per sessionId + type + propertyId.
  * Prevents rapid double-clicks from skewing click counts.
  */
@@ -222,6 +234,7 @@ export function trackEvent(name: string, params?: AnalyticsEventParams): void {
         category: String(params?.category || '').slice(0, 100),
         sourcePath: String(params?.source_page || window.location.pathname).slice(0, 200),
         sessionId: sessionId,
+        deviceType: getDeviceType(),
         createdAt: serverTimestamp()
       };
 

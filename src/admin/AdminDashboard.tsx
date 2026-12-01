@@ -42,6 +42,7 @@ export interface ClickEventDoc {
   category: string;
   sourcePath: string;
   sessionId: string;
+  deviceType?: string;
   createdAt: any;
 }
 
@@ -169,6 +170,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
               category: data.category || 'Hotels',
               sourcePath: data.sourcePath || '/',
               sessionId: data.sessionId || '',
+              deviceType: data.deviceType || '',
               createdAt: data.createdAt
             });
           });

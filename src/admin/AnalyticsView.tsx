@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import type { ListingItem, CabRoute } from '../types';
 import type { ClickEventDoc } from './AdminDashboard';
 import { getZoneLabel } from '../utils/categoryUtils';
@@ -304,6 +304,96 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       maxTrendCount: Math.max(...days.map(t => t.count), 1)
     };
   }, [dateRange, filteredEvents, now]);
+
+  // 7. Device Breakdown per UNIQUE SESSION / visitor (using device type of first event in selected range)
+  const deviceBreakdown = useMemo(() => {
+    const visitorFirstEvent = new Map<string, { ts: number; device: 'Desktop' | 'Mobile' | 'Tablet' | 'Unknown' }>();
+
+    const normalizeDevice = (raw?: string): 'Desktop' | 'Mobile' | 'Tablet' | 'Unknown' => {
+      const val = (raw || '').trim().toLowerCase();
+      if (val === 'mobile') return 'Mobile';
+      if (val === 'tablet') return 'Tablet';
+      if (val === 'desktop') return 'Desktop';
+      return 'Unknown';
+    };
+
+    filteredEvents.forEach((ev, idx) => {
+      const visitorKey = (ev.sessionId || '').trim() || `anon_${ev.id || idx}`;
+      const ts = getDocTimestamp(ev);
+      const device = normalizeDevice(ev.deviceType);
+      const existing = visitorFirstEvent.get(visitorKey);
+
+      // Keep the earliest event in the selected range for this unique visitor
+      if (!existing || (ts > 0 && (existing.ts === 0 || ts < existing.ts))) {
+        visitorFirstEvent.set(visitorKey, { ts, device });
+      }
+    });
+
+    let desktop = 0;
+    let mobile = 0;
+    let tablet = 0;
+    let unknown = 0;
+
+    visitorFirstEvent.forEach(({ device }) => {
+      if (device === 'Desktop') desktop++;
+      else if (device === 'Mobile') mobile++;
+      else if (device === 'Tablet') tablet++;
+      else unknown++;
+    });
+
+    const totalVisitors = visitorFirstEvent.size;
+    const segments = [
+      { key: 'Desktop', label: 'Desktop', count: desktop, color: '#3B82F6' },
+      { key: 'Mobile', label: 'Mobile', count: mobile, color: '#EA580C' },
+      { key: 'Tablet', label: 'Tablet', count: tablet, color: '#10B981' },
+      ...(unknown > 0 ? [{ key: 'Unknown', label: 'Unknown', count: unknown, color: '#94A3B8' }] : [])
+    ];
+
+    return {
+      totalVisitors,
+      desktop,
+      mobile,
+      tablet,
+      unknown,
+      segments
+    };
+  }, [filteredEvents]);
+
+  // 8. Donut draw-in (700ms ease-out) & center visitor count-up (500ms ease-out)
+  const [donutProgress, setDonutProgress] = useState(0);
+  const [animatedVisitorCount, setAnimatedVisitorCount] = useState(0);
+
+  useEffect(() => {
+    const target = deviceBreakdown.totalVisitors;
+    if (target === 0) {
+      setDonutProgress(0);
+      setAnimatedVisitorCount(0);
+      return;
+    }
+
+    let rafId = 0;
+    const startTime = performance.now();
+
+    const step = (nowTs: number) => {
+      const elapsed = nowTs - startTime;
+      const tDonut = Math.min(1, elapsed / 700);
+      const tCount = Math.min(1, elapsed / 500);
+
+      // Cubic ease-out
+      const easeDonut = 1 - Math.pow(1 - tDonut, 3);
+      const easeCount = 1 - Math.pow(1 - tCount, 3);
+
+      setDonutProgress(easeDonut);
+      setAnimatedVisitorCount(Math.round(target * easeCount));
+
+      if (tDonut < 1 || tCount < 1) {
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [deviceBreakdown.totalVisitors, dateRange]);
 
   return (
     <div className="view-content-wrapper analytics-view-content">
@@ -656,6 +746,141 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   );
                 })}
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Chart 3: Device Breakdown (Unique Visitors Donut) */}
+        <div className="admin-table-card analytics-fade-rise" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--admin-navy-900)' }}>
+              Device Breakdown
+            </h3>
+            <span style={{ fontSize: '0.785rem', color: 'var(--admin-text-muted)' }}>
+              Unique Visitors ({timeframeLabel})
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', gap: '1.25rem', flexWrap: 'wrap', marginTop: 'auto', marginBottom: 'auto' }}>
+            {/* Donut SVG */}
+            <div style={{ position: 'relative', width: '160px', height: '160px', flexShrink: 0 }}>
+              <svg viewBox="0 0 160 160" style={{ width: '160px', height: '160px', display: 'block' }}>
+                {deviceBreakdown.totalVisitors === 0 ? (
+                  <circle
+                    cx="80"
+                    cy="80"
+                    r="58"
+                    fill="none"
+                    stroke="#E2E8F0"
+                    strokeWidth="20"
+                  />
+                ) : (
+                  <g transform="rotate(-90 80 80)">
+                    <circle
+                      cx="80"
+                      cy="80"
+                      r="58"
+                      fill="none"
+                      stroke="#F1F5F9"
+                      strokeWidth="20"
+                    />
+                    {(() => {
+                      const radius = 58;
+                      const circumference = 2 * Math.PI * radius;
+                      let cumulativeFrac = 0;
+
+                      return deviceBreakdown.segments.map((seg) => {
+                        if (seg.count <= 0) return null;
+                        const segFrac = seg.count / deviceBreakdown.totalVisitors;
+                        const segStart = cumulativeFrac;
+                        cumulativeFrac += segFrac;
+
+                        const visibleFrac = Math.max(0, Math.min(segFrac, donutProgress - segStart));
+                        if (visibleFrac <= 0) return null;
+
+                        const dashLength = visibleFrac * circumference;
+                        const dashOffset = -segStart * circumference;
+
+                        return (
+                          <circle
+                            key={seg.key}
+                            cx="80"
+                            cy="80"
+                            r={radius}
+                            fill="none"
+                            stroke={seg.color}
+                            strokeWidth="20"
+                            strokeLinecap="butt"
+                            strokeDasharray={`${dashLength} ${circumference}`}
+                            strokeDashoffset={dashOffset}
+                          />
+                        );
+                      });
+                    })()}
+                  </g>
+                )}
+              </svg>
+
+              {/* Center Total Label */}
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  pointerEvents: 'none',
+                  textAlign: 'center',
+                }}
+              >
+                {deviceBreakdown.totalVisitors === 0 ? (
+                  <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#64748B' }}>
+                    No data yet
+                  </span>
+                ) : (
+                  <>
+                    <span style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--admin-navy-900)', lineHeight: 1.1 }}>
+                      {animatedVisitorCount}
+                    </span>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B', marginTop: '0.15rem' }}>
+                      Visitors
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Legend Rows */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', minWidth: '155px', flex: '1 1 155px' }}>
+              {deviceBreakdown.segments.map((seg) => {
+                const pct = deviceBreakdown.totalVisitors > 0
+                  ? Math.round((seg.count / deviceBreakdown.totalVisitors) * 100)
+                  : 0;
+                return (
+                  <div
+                    key={seg.key}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.75rem',
+                      fontSize: '0.84rem',
+                      padding: '0.35rem 0.5rem',
+                      borderRadius: '6px',
+                      backgroundColor: '#F8FAFC',
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: '#1E293B', fontWeight: 600 }}>
+                      <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: seg.color, flexShrink: 0 }} />
+                      {seg.label}
+                    </span>
+                    <strong style={{ color: 'var(--admin-navy-900)', fontWeight: 700 }}>
+                      {seg.count} ({pct}%)
+                    </strong>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

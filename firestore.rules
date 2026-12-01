@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // Validates incoming click events for analytics logging
     function isValidClickEvent(data) {
-      return data.keys().hasOnly(['type', 'propertyId', 'propertyName', 'zone', 'category', 'sourcePath', 'sessionId', 'createdAt'])
+      return data.keys().hasOnly(['type', 'propertyId', 'propertyName', 'zone', 'category', 'sourcePath', 'sessionId', 'deviceType', 'createdAt'])
           && data.type in ['call_click', 'whatsapp_click', 'book_click', 'directions_click', 'view_property']
           && data.propertyId is string && data.propertyId.size() <= 100
           && data.propertyName is string && data.propertyName.size() <= 150
@@ -41,6 +41,7 @@ service cloud.firestore {
           && data.category is string && data.category.size() <= 100
           && data.sourcePath is string && data.sourcePath.size() <= 200
           && data.sessionId is string && data.sessionId.size() <= 100
+          && (!('deviceType' in data) || data.deviceType in ['Mobile', 'Tablet', 'Desktop', 'Unknown'])
           && data.createdAt == request.time;
     }
 
