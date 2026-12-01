@@ -147,6 +147,10 @@ assert(
   'Public clickEvents creation is strictly validated by isValidClickEvent() schema validator'
 );
 assert(
+  /data\.deviceType\s+in\s+\['mobile',\s*'tablet',\s*'desktop'\]/.test(firestoreRules),
+  'clickEvents strictly validates deviceType as mobile, tablet, or desktop'
+);
+assert(
   /match\s+\/clickEvents\/\{eventId\}\s*\{[\s\S]*?allow create:\s*if\s*isValidClickEvent\(request\.resource\.data\);[\s\S]*?allow read,\s*delete:\s*if\s*isAdmin\(\);[\s\S]*?allow update:\s*if\s*false;/.test(firestoreRules),
   'clickEvents allows validated creation, restricts read/delete to admins, and strictly denies update'
 );

@@ -41,7 +41,7 @@ service cloud.firestore {
           && data.category is string && data.category.size() <= 100
           && data.sourcePath is string && data.sourcePath.size() <= 200
           && data.sessionId is string && data.sessionId.size() <= 100
-          && (!('deviceType' in data) || data.deviceType in ['Mobile', 'Tablet', 'Desktop', 'Unknown'])
+          && data.deviceType in ['mobile', 'tablet', 'desktop']
           && data.createdAt == request.time;
     }
 

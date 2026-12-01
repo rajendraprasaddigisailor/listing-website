@@ -100,15 +100,19 @@ function isAdminUser(): boolean {
 }
 
 /**
- * Detects device category from current viewport width at tracking time:
- * < 768 => Mobile, 768..1024 => Tablet, > 1024 => Desktop.
+ * Detects device category once in the browser from viewport width:
+ * < 768 => 'mobile', 768..1024 => 'tablet', > 1024 => 'desktop'.
  */
-function getDeviceType(): 'Mobile' | 'Tablet' | 'Desktop' {
-  if (typeof window === 'undefined') return 'Desktop';
+let cachedDeviceType: 'mobile' | 'tablet' | 'desktop' | null = null;
+
+function getDeviceType(): 'mobile' | 'tablet' | 'desktop' {
+  if (typeof window === 'undefined') return 'desktop';
+  if (cachedDeviceType) return cachedDeviceType;
   const width = window.innerWidth;
-  if (width < 768) return 'Mobile';
-  if (width <= 1024) return 'Tablet';
-  return 'Desktop';
+  if (width < 768) cachedDeviceType = 'mobile';
+  else if (width <= 1024) cachedDeviceType = 'tablet';
+  else cachedDeviceType = 'desktop';
+  return cachedDeviceType;
 }
 
 /**
@@ -151,8 +155,12 @@ export function trackEvent(name: string, params?: AnalyticsEventParams): void {
     return;
   }
 
+  const deviceType = getDeviceType();
+
   // Sanitize parameters for GA4: strictly avoid forwarding any private names, numbers or messages
-  const sanitizedGA4Params: Record<string, unknown> = {};
+  const sanitizedGA4Params: Record<string, unknown> = {
+    device_type: deviceType,
+  };
 
   if (params) {
     if (params.property_id) sanitizedGA4Params.property_id = String(params.property_id).slice(0, 100);
@@ -234,7 +242,7 @@ export function trackEvent(name: string, params?: AnalyticsEventParams): void {
         category: String(params?.category || '').slice(0, 100),
         sourcePath: String(params?.source_page || window.location.pathname).slice(0, 200),
         sessionId: sessionId,
-        deviceType: getDeviceType(),
+        deviceType,
         createdAt: serverTimestamp()
       };
 
