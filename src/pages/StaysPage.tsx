@@ -9,6 +9,7 @@ import { DockNavigation } from '../components/DockNavigation';
 import { STAY_HUBS } from '../data/hubConfig';
 import { trackPageView } from '../services/analyticsService';
 import { cleanLegacyHash } from '../utils/navigation';
+import { updatePageMeta } from '../utils/seo';
 import type { StayItem } from '../types';
 
 export const StaysPage: React.FC = () => {
@@ -18,9 +19,14 @@ export const StaysPage: React.FC = () => {
   const [filter, setFilter] = useState('all');
 
   useEffect(() => {
-    document.title = 'Accommodations & Stays in Tiruvannamalai | TVM Yatri';
+    const title = 'Stays & Accommodations in Tiruvannamalai | TVM Yatri';
+    updatePageMeta({
+      title,
+      description: 'Find verified hotels, lodges, homestays, and ashrams in Tiruvannamalai near Arunachaleswarar Temple, Sri Ramanasramam, and Girivalam Road.',
+      canonicalPath: '/stays/',
+    });
     cleanLegacyHash();
-    trackPageView('/stays/', 'Accommodations & Stays in Tiruvannamalai | TVM Yatri');
+    trackPageView('/stays/', title);
   }, []);
 
   return (

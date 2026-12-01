@@ -3,10 +3,15 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { PortalProvider } from './context/PortalContext';
 import { HomePage } from './pages/HomePage';
+import { ListingsPage } from './pages/ListingsPage';
 import { StaysPage } from './pages/StaysPage';
 import { CabsPage } from './pages/CabsPage';
 import { StayHubPage } from './pages/StayHubPage';
 import { CabHubPage } from './pages/CabHubPage';
+import { GirivalamCalendarPage } from './pages/GirivalamCalendarPage';
+import { AshtaLingamPage } from './pages/AshtaLingamPage';
+import { PournamiPassPage } from './pages/PournamiPassPage';
+import { ContactPage } from './pages/ContactPage';
 import { HotelDetailPage } from './pages/HotelDetailPage';
 import { TravelDetailPage } from './pages/TravelDetailPage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
@@ -40,6 +45,10 @@ export function App() {
             {/* 1. Home Portal */}
             <Route path="/" element={<HomePage />} />
 
+            {/* 1b. Directory Listings */}
+            <Route path="/listings" element={<ListingsPage />} />
+            <Route path="/listings/" element={<ListingsPage />} />
+
             {/* 2. Stays & Accommodations */}
             <Route path="/stays" element={<StaysPage />} />
             <Route path="/stays/" element={<StaysPage />} />
@@ -51,6 +60,16 @@ export function App() {
             <Route path="/cabs/" element={<CabsPage />} />
             <Route path="/cabs/:slug" element={<CabHubPage />} />
             <Route path="/cabs/:slug/" element={<CabHubPage />} />
+
+            {/* 3b. Girivalam, Ashta Lingam, Pournami Pass & Contact */}
+            <Route path="/girivalam-calendar" element={<GirivalamCalendarPage />} />
+            <Route path="/girivalam-calendar/" element={<GirivalamCalendarPage />} />
+            <Route path="/ashta-lingam" element={<AshtaLingamPage />} />
+            <Route path="/ashta-lingam/" element={<AshtaLingamPage />} />
+            <Route path="/pournami-pass" element={<PournamiPassPage />} />
+            <Route path="/pournami-pass/" element={<PournamiPassPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/contact/" element={<ContactPage />} />
 
             {/* 4. Individual Detail Pages */}
             <Route path="/hotels/:slug" element={<HotelDetailPage />} />

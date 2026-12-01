@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Link } from './Link';
 import { navigateToSection } from '../utils/navigation';
 
@@ -9,44 +10,33 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('hero');
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 40);
-
-      const windowHeight = window.innerHeight;
-      const scrollY = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight;
-      
-      if (windowHeight + scrollY >= docHeight - 90) {
-        setActiveSection('contact');
-        return;
-      }
-
-      const sections = ['hero', 'listings', 'stays', 'cabs', 'girivalam', 'ashta-lingam', 'annual-pass', 'about', 'faq', 'contact'];
-      const scrollPosition = scrollY + 220;
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const sectionId = sections[i];
-        const el = document.getElementById(sectionId);
-        if (el && scrollPosition >= el.offsetTop) {
-          if (sectionId === 'faq') {
-            setActiveSection('about');
-          } else {
-            setActiveSection(sectionId);
-          }
-          break;
-        }
-      }
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const isNavActive = (targetPath: string): boolean => {
+    if (targetPath === '/') {
+      return pathname === '/' || pathname === '';
+    }
+    const cleanTarget = targetPath.endsWith('/') ? targetPath.slice(0, -1) : targetPath;
+    if (targetPath === '/stays/') {
+      return pathname === cleanTarget || pathname.startsWith('/stays/') || pathname.startsWith('/hotels/');
+    }
+    if (targetPath === '/cabs/') {
+      return pathname === cleanTarget || pathname.startsWith('/cabs/') || pathname.startsWith('/travels/');
+    }
+    return pathname === cleanTarget || pathname === targetPath || pathname.startsWith(targetPath);
+  };
+
   const handleNavClick = (sectionId: string, e: React.MouseEvent) => {
-    setActiveSection(sectionId);
     navigateToSection(sectionId, e);
   };
 
@@ -80,7 +70,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
         <div className="container header-container">
           
           {/* Brand Logo */}
-          <Link href="/" className="brand-link" onClick={(e) => handleNavClick('hero', e)} aria-label="TVM Yatri home">
+          <Link href="/" className="brand-link" aria-label="TVM Yatri home">
             <img 
               src="/tvm-yatri-logo-transparent.png" 
               alt="TVM Yatri - Tiruvannamalai Stays & Travel Desk" 
@@ -94,76 +84,68 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
           <nav className="desktop-nav" aria-label="Main Navigation">
             <ul className="nav-menu">
               <li>
-                <a 
+                <Link 
                   href="/" 
-                  className={`nav-link ${activeSection === 'hero' ? 'active' : ''}`}
-                  onClick={(e) => handleNavClick('hero', e)}
+                  className={`nav-link ${isNavActive('/') ? 'active' : ''}`}
                 >
                   Home
-                </a>
+                </Link>
               </li>
               <li>
-                <a 
-                  href="/" 
-                  className={`nav-link ${activeSection === 'listings' ? 'active' : ''}`}
-                  onClick={(e) => handleNavClick('listings', e)}
+                <Link 
+                  href="/listings/" 
+                  className={`nav-link ${isNavActive('/listings/') ? 'active' : ''}`}
                 >
                   Listings
-                </a>
+                </Link>
               </li>
               <li>
-                <a 
-                  href="/" 
-                  className={`nav-link ${activeSection === 'stays' ? 'active' : ''}`}
-                  onClick={(e) => handleNavClick('stays', e)}
+                <Link 
+                  href="/stays/" 
+                  className={`nav-link ${isNavActive('/stays/') ? 'active' : ''}`}
                 >
                   Stays
-                </a>
+                </Link>
               </li>
               <li>
-                <a 
-                  href="/" 
-                  className={`nav-link ${activeSection === 'cabs' ? 'active' : ''}`}
-                  onClick={(e) => handleNavClick('cabs', e)}
+                <Link 
+                  href="/cabs/" 
+                  className={`nav-link ${isNavActive('/cabs/') ? 'active' : ''}`}
                 >
                   Cabs
-                </a>
+                </Link>
               </li>
               <li>
-                <a 
-                  href="/" 
-                  className={`nav-link ${activeSection === 'girivalam' ? 'active' : ''}`}
-                  onClick={(e) => handleNavClick('girivalam', e)}
+                <Link 
+                  href="/girivalam-calendar/" 
+                  className={`nav-link ${isNavActive('/girivalam-calendar/') ? 'active' : ''}`}
                 >
                   Girivalam Calendar
-                </a>
+                </Link>
               </li>
               <li>
-                <a 
-                  href="/" 
-                  className={`nav-link ${activeSection === 'ashta-lingam' ? 'active' : ''}`}
-                  onClick={(e) => handleNavClick('ashta-lingam', e)}
+                <Link 
+                  href="/ashta-lingam/" 
+                  className={`nav-link ${isNavActive('/ashta-lingam/') ? 'active' : ''}`}
                 >
                   Ashta Lingam
-                </a>
+                </Link>
               </li>
               <li>
-                <a 
-                  href="/" 
-                  className={`nav-link ${activeSection === 'annual-pass' ? 'active' : ''}`}
-                  onClick={(e) => handleNavClick('annual-pass', e)}
+                <Link 
+                  href="/pournami-pass/" 
+                  className={`nav-link ${isNavActive('/pournami-pass/') ? 'active' : ''}`}
                 >
                   Pournami Pass
-                </a>
+                </Link>
               </li>
               <li>
-                <a 
-                  href="/" 
-                  className={`nav-link ${activeSection === 'contact' ? 'active' : ''}`}
-                  onClick={(e) => handleNavClick('contact', e)}
+                <Link 
+                  href="/contact/" 
+                  className={`nav-link ${isNavActive('/contact/') ? 'active' : ''}`}
                 >
                   Contact
-                </a>
+                </Link>
               </li>
             </ul>
           </nav>
@@ -191,7 +173,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
       <div className={`mobile-nav-overlay ${mobileMenuOpen ? 'open' : ''}`} onClick={closeMobileMenu} aria-hidden={!mobileMenuOpen}>
         <div className="mobile-nav-drawer" onClick={(e) => e.stopPropagation()}>
           <div className="mobile-nav-header">
-            <Link href="/" className="brand-link" onClick={(e) => { closeMobileMenu(); handleNavClick('hero', e); }} aria-label="TVM Yatri home">
+            <Link href="/" className="brand-link" onClick={closeMobileMenu} aria-label="TVM Yatri home">
               <img 
                 src="/tvm-yatri-logo-transparent.png" 
                 alt="TVM Yatri - Tiruvannamalai Stays & Travel Desk" 
@@ -210,39 +192,39 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
 
           <ul className="mobile-nav-list">
             <li className="mobile-nav-item">
-              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('hero', e); }}>
+              <Link href="/" onClick={closeMobileMenu}>
                 Home
-              </a>
+              </Link>
             </li>
             <li className="mobile-nav-item">
-              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('listings', e); }}>
+              <Link href="/listings/" onClick={closeMobileMenu}>
                 City Directory Listings
-              </a>
+              </Link>
             </li>
             <li className="mobile-nav-item">
-              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('stays', e); }}>
+              <Link href="/stays/" onClick={closeMobileMenu}>
                 Stays & Ashrams
-              </a>
+              </Link>
             </li>
             <li className="mobile-nav-item">
-              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('cabs', e); }}>
+              <Link href="/cabs/" onClick={closeMobileMenu}>
                 Taxi & Cabs
-              </a>
+              </Link>
             </li>
             <li className="mobile-nav-item">
-              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('girivalam', e); }}>
+              <Link href="/girivalam-calendar/" onClick={closeMobileMenu}>
                 Girivalam Calendar
-              </a>
+              </Link>
             </li>
             <li className="mobile-nav-item">
-              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('ashta-lingam', e); }}>
+              <Link href="/ashta-lingam/" onClick={closeMobileMenu}>
                 Ashta Lingams & Rasi
-              </a>
+              </Link>
             </li>
             <li className="mobile-nav-item">
-              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('annual-pass', e); }}>
+              <Link href="/pournami-pass/" onClick={closeMobileMenu}>
                 Annual Pournami Pass
-              </a>
+              </Link>
             </li>
             <li className="mobile-nav-item">
               <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('about', e); }}>
@@ -255,9 +237,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
               </a>
             </li>
             <li className="mobile-nav-item">
-              <a href="/" onClick={(e) => { closeMobileMenu(); handleNavClick('contact', e); }}>
+              <Link href="/contact/" onClick={closeMobileMenu}>
                 Contact & Helplines
-              </a>
+              </Link>
             </li>
           </ul>
 

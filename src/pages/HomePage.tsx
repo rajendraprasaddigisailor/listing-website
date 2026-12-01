@@ -19,6 +19,7 @@ import { Toast } from '../components/Toast';
 import { DockNavigation } from '../components/DockNavigation';
 import { trackPageView } from '../services/analyticsService';
 import { scrollToSection, handleInitialScrollTarget } from '../utils/navigation';
+import { updatePageMeta } from '../utils/seo';
 import type { StayItem, CabRoute, ListingItem } from '../types';
 
 export const HomePage: React.FC = () => {
@@ -37,8 +38,13 @@ export const HomePage: React.FC = () => {
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
-    document.title = 'Tiruvannamalai Stays, Cabs & Girivalam Directory | TVM Yatri';
-    trackPageView('/', 'Tiruvannamalai Stays, Cabs & Girivalam Directory | TVM Yatri');
+    const title = 'Tiruvannamalai Stays, Cabs & Girivalam Directory | TVM Yatri';
+    updatePageMeta({
+      title,
+      description: 'Official pilgrimage directory for Tiruvannamalai. Discover peaceful stays, verified cab services, Pournami Girivalam calendar dates, and Ashta Lingam spiritual guides around Mount Arunachala.',
+      canonicalPath: '/',
+    });
+    trackPageView('/', title);
     handleInitialScrollTarget();
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {

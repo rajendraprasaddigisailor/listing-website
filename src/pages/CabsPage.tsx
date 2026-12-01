@@ -10,6 +10,7 @@ import { CAB_HUBS } from '../data/hubConfig';
 import { usePortalContext } from '../context/PortalContext';
 import { trackPageView } from '../services/analyticsService';
 import { cleanLegacyHash } from '../utils/navigation';
+import { updatePageMeta } from '../utils/seo';
 import type { CabRoute } from '../types';
 
 export const CabsPage: React.FC = () => {
@@ -19,9 +20,14 @@ export const CabsPage: React.FC = () => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'Cab Services & Taxi Booking in Tiruvannamalai | TVM Yatri';
+    const title = 'Cab Services & Taxi Booking | TVM Yatri';
+    updatePageMeta({
+      title,
+      description: 'Book verified airport taxis, Chennai and Bangalore highway cabs, and local Tiruvannamalai Girivalam auto tours with TVM Yatri.',
+      canonicalPath: '/cabs/',
+    });
     cleanLegacyHash();
-    trackPageView('/cabs/', 'Cab Services & Taxi Booking in Tiruvannamalai | TVM Yatri');
+    trackPageView('/cabs/', title);
   }, []);
 
   const handleOpenGeneralCabModal = () => {
