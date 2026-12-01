@@ -11,12 +11,14 @@ interface AccommodationsProps {
   onSelectStay: (stay: StayItem) => void;
   onOpenPournamiModal: () => void;
   selectedFilter?: string;
+  isHomePage?: boolean;
 }
 
 export const Accommodations: React.FC<AccommodationsProps> = ({
   onSelectStay,
   onOpenPournamiModal,
-  selectedFilter: externalFilter
+  selectedFilter: externalFilter,
+  isHomePage = false
 }) => {
   const { stays, listings } = usePortalContext();
   const [activeFilter, setActiveFilter] = useState<string>(externalFilter || 'all');
@@ -99,11 +101,13 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
         <div className="section-header">
           <span className="section-tag">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-            Verified Pilgrim Stays & Ashrams
+            {isHomePage ? 'Pilgrim Stays & Ashrams' : 'Verified Pilgrim Stays & Ashrams'}
           </span>
           <h2 className="section-title">Accommodations in Tiruvannamalai</h2>
           <p className="section-subtitle">
-            Physically verified hotels, spiritual ashrams, and serene guest houses located along Chengam Road, near Sri Arunachaleswarar Temple, and the 14 km Girivalam path.
+            {isHomePage
+              ? 'Hotels, spiritual ashrams, and serene guest houses located along Chengam Road, near Sri Arunachaleswarar Temple, and the 14 km Girivalam path.'
+              : 'Physically verified hotels, spiritual ashrams, and serene guest houses located along Chengam Road, near Sri Arunachaleswarar Temple, and the 14 km Girivalam path.'}
           </p>
         </div>
 

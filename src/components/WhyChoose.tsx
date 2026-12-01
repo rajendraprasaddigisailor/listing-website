@@ -12,7 +12,7 @@ export const WhyChoose: React.FC = () => {
           </span>
           <h2 className="section-title">Guiding Pilgrims & Visitors in Tiruvannamalai</h2>
           <p className="section-subtitle">
-            An authentic, verified, community-first portal built to assist devotees, meditators, and travelers with truthful on-ground information.
+            An authentic, community-first portal built to assist devotees, meditators, and travelers with truthful on-ground information.
           </p>
         </div>
 
@@ -26,9 +26,9 @@ export const WhyChoose: React.FC = () => {
                 <polyline points="9 12 11 14 15 10"></polyline>
               </svg>
             </div>
-            <h3 className="pillar-title">On-Ground Verification</h3>
+            <h3 className="pillar-title">On-Ground Checks</h3>
             <p className="pillar-desc">
-              Every ashram, heritage residency, and hotel in our directory is physically verified in Tiruvannamalai to confirm accurate distances to Arunachaleswarar Temple and the Girivalam path.
+              Every ashram, heritage residency, and hotel in our directory is physically checked in Tiruvannamalai to confirm accurate distances to Arunachaleswarar Temple and the Girivalam path.
             </p>
           </div>
 
@@ -39,7 +39,7 @@ export const WhyChoose: React.FC = () => {
                 <polyline points="12 6 12 12 16 14"></polyline>
               </svg>
             </div>
-            <h3 className="pillar-title">Panchangam-Verified Schedules</h3>
+            <h3 className="pillar-title">Panchangam-Aligned Schedules</h3>
             <p className="pillar-desc">
               Girivalam Pournami (Full Moon) start and end timings are synchronized directly with traditional Tamil panchangam and Sri Arunachaleswarar Devasthanam calendar announcements.
             </p>

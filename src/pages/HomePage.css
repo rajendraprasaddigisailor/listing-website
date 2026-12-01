@@ -1,0 +1,481 @@
+/* ==========================================================================
+   TVM Yatri — Home Page (/) Hand-Crafted Temple Town Theme
+   Strictly scoped under .home-temple-page so no other routes are affected.
+   ========================================================================== */
+
+.home-temple-page {
+  --home-kumkum: #9B2C1D;
+  --home-kumkum-hover: #7F2316;
+  --home-turmeric: #E0A526;
+  --home-sandstone: #F6EFE3;
+  --home-sandstone-alt: #EFE6D6;
+  --home-surface: #FCF9F2;
+  --home-indigo: #1F2A44;
+  --home-text: #2B2B2B;
+  --home-muted: #5C554C;
+  --home-border: #D9CEBE;
+
+  background-color: var(--home-sandstone);
+  color: var(--home-text);
+  font-family: 'Mukta', 'Noto Sans Tamil', sans-serif;
+  font-size: 16.5px;
+  line-height: 1.65;
+}
+
+/* Typography Scale & Title Case (No all-caps/small-caps on headings) */
+.home-temple-page h1,
+.home-temple-page h2,
+.home-temple-page h3,
+.home-temple-page .section-title,
+.home-temple-page .hero-heading,
+.home-temple-page .annual-pass-title,
+.home-temple-page .girivalam-banner-title,
+.home-temple-page .pillar-title,
+.home-temple-page .service-card-title {
+  font-family: 'Noto Serif', 'Noto Serif Tamil', Georgia, serif;
+  text-transform: none;
+  font-variant: normal;
+  letter-spacing: -0.01em;
+}
+
+.home-temple-page h2,
+.home-temple-page .section-title,
+.home-temple-page .annual-pass-title,
+.home-temple-page .girivalam-banner-title {
+  font-size: 32px;
+  line-height: 1.25;
+  color: var(--home-indigo);
+}
+
+.home-temple-page h3,
+.home-temple-page .pillar-title,
+.home-temple-page .service-card-title {
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--home-indigo);
+}
+
+.home-temple-page p,
+.home-temple-page .section-subtitle {
+  font-size: 16.5px;
+  color: var(--home-muted);
+}
+
+/* Remove template pill decoration from section tags; keep clean text kicker */
+.home-temple-page .section-tag,
+.home-temple-page .annual-pass-tag,
+.home-temple-page .girivalam-banner-tag {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  color: var(--home-kumkum);
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  box-shadow: none;
+}
+
+.home-temple-page .section-tag svg {
+  color: var(--home-turmeric);
+}
+
+/* Remove looping / glowing animations on Home */
+.home-temple-page .pulse-dot,
+.home-temple-page .hero-alert-pulse,
+.home-temple-page .live-pulse-dot {
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+/* Solid Kumkum Red Buttons with 4px corner radius (no orange gradients or glow) */
+.home-temple-page .btn-primary,
+.home-temple-page .btn-pournami,
+.home-temple-page .btn-view-details,
+.home-temple-page .btn-book-cab,
+.home-temple-page .btn-annual-pass,
+.home-temple-page .footer-form-submit,
+.home-temple-page .btn-search-primary {
+  background: var(--home-kumkum) !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border: 1px solid var(--home-kumkum) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+.home-temple-page .btn-primary:hover,
+.home-temple-page .btn-pournami:hover,
+.home-temple-page .btn-view-details:hover,
+.home-temple-page .btn-book-cab:hover,
+.home-temple-page .btn-annual-pass:hover,
+.home-temple-page .footer-form-submit:hover,
+.home-temple-page .btn-search-primary:hover {
+  background: var(--home-kumkum-hover) !important;
+  border-color: var(--home-kumkum-hover) !important;
+  transform: none;
+  box-shadow: none !important;
+}
+
+.home-temple-page .btn-secondary {
+  background: rgba(31, 42, 68, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   HERO SECTION (Left-aligned over photo, Tamil subtitle, stats row w/ dividers)
+   -------------------------------------------------------------------------- */
+.home-temple-page .hero-content {
+  text-align: left;
+  margin-left: 0;
+  margin-right: auto;
+  max-width: 780px;
+}
+
+.home-temple-page .hero-location-badge {
+  background: rgba(31, 42, 68, 0.75);
+  border: 1px solid rgba(224, 165, 38, 0.45);
+  border-radius: 4px;
+  color: #FCF9F2;
+  margin-bottom: 16px;
+}
+
+.home-temple-page .hero-location-badge svg {
+  color: var(--home-turmeric);
+}
+
+.home-temple-page .hero-heading {
+  font-size: clamp(2.25rem, 4.2vw, 3.125rem); /* 36px mobile -> 50px desktop */
+  line-height: 1.16;
+  color: #FFFFFF;
+  margin-bottom: 8px;
+}
+
+.home-temple-page .hero-title-accent {
+  color: #F6EFE3;
+  border-bottom: 2px solid var(--home-turmeric);
+}
+
+.home-temple-page .hero-tamil-subtitle {
+  font-family: 'Noto Serif Tamil', 'Noto Sans Tamil', serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: rgba(246, 239, 227, 0.92);
+  margin-bottom: 16px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.home-temple-page .hero-subheading {
+  margin-left: 0;
+  margin-right: 0;
+  margin-bottom: 24px;
+  font-size: 1.0625rem;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.home-temple-page .hero-cta-group {
+  justify-content: flex-start;
+  margin-bottom: 32px;
+}
+
+.home-temple-page .hero-guide-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  background: rgba(31, 42, 68, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  padding: 12px 16px;
+}
+
+.home-temple-page .hero-guide-item {
+  padding: 4px 16px;
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+  text-align: left;
+}
+
+.home-temple-page .hero-guide-item:first-child {
+  padding-left: 0;
+}
+
+.home-temple-page .hero-guide-item:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.home-temple-page .hero-guide-sep {
+  display: none;
+}
+
+.home-temple-page .guide-label {
+  color: var(--home-turmeric);
+  font-size: 0.875rem;
+}
+
+/* --------------------------------------------------------------------------
+   CARDS & SURFACES (1px warm-grey border, no shadow, 6px radius, 8px spacing)
+   -------------------------------------------------------------------------- */
+.home-temple-page .discovery-panel,
+.home-temple-page .directory-filter-card,
+.home-temple-page .listing-card,
+.home-temple-page .stay-card,
+.home-temple-page .cab-card,
+.home-temple-page .cab-empty-state-card,
+.home-temple-page .trust-pillar-card,
+.home-temple-page .annual-service-card,
+.home-temple-page .zodiac-selector-container,
+.home-temple-page .ashta-lingam-card,
+.home-temple-page .faq-item,
+.home-temple-page .calendar-card,
+.home-temple-page .pilgrim-guidelines-panel {
+  background-color: var(--home-surface) !important;
+  border: 1px solid var(--home-border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+.home-temple-page .filter-chip {
+  background: var(--home-surface);
+  border: 1px solid var(--home-border);
+  border-radius: 4px;
+  color: var(--home-text);
+  box-shadow: none;
+}
+
+.home-temple-page .filter-chip.active {
+  background: var(--home-indigo);
+  border-color: var(--home-indigo);
+  color: #FFFFFF;
+}
+
+/* Reduce decorative pills inside cards */
+.home-temple-page .verified-badge,
+.home-temple-page .card-badge {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   ALTERNATING SECTION RHYTHM (8px scale spacing)
+   -------------------------------------------------------------------------- */
+.home-temple-page main > section {
+  padding: 64px 0 !important;
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+.home-temple-page .directory-listings-section {
+  background: var(--home-sandstone) !important;
+}
+
+.home-temple-page .accommodations-section {
+  background: var(--home-sandstone-alt) !important;
+}
+
+.home-temple-page .cabs-section {
+  background: var(--home-sandstone) !important;
+}
+
+.home-temple-page .girivalam-section {
+  background: var(--home-sandstone-alt) !important;
+}
+
+.home-temple-page .ashta-lingam-section {
+  background: var(--home-sandstone) !important;
+}
+
+.home-temple-page .annual-pass-section {
+  background: var(--home-sandstone-alt) !important;
+}
+
+.home-temple-page .why-section {
+  background: var(--home-sandstone) !important;
+}
+
+.home-temple-page .faq-section {
+  background: var(--home-sandstone-alt) !important;
+}
+
+/* Left-align section headers on Home instead of centered templates */
+.home-temple-page .section-header {
+  text-align: left;
+  margin-left: 0;
+  margin-right: 0;
+  max-width: 680px;
+  margin-bottom: 32px;
+}
+
+.home-temple-page .section-subtitle {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Cabs section as a clean horizontal LIST rather than a card grid */
+.home-temple-page .cabs-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.home-temple-page .cab-card {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.home-temple-page .cab-card .cab-image-wrapper {
+  height: 100%;
+  min-height: 180px;
+}
+
+/* WhyChoose section: Side-by-side intro + pillars list */
+.home-temple-page .why-section .container {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 32px 48px;
+  align-items: start;
+}
+
+.home-temple-page .why-section .section-header {
+  margin-bottom: 0;
+}
+
+.home-temple-page .why-section .trust-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.home-temple-page .why-section .pilgrim-guidelines-panel {
+  grid-column: 1 / -1;
+}
+
+/* Annual Pass card in Deep Indigo instead of generic gradient */
+.home-temple-page .annual-pass-card {
+  background: var(--home-indigo) !important;
+  background-image: none !important;
+  border: 1px solid var(--home-indigo) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+.home-temple-page .annual-pass-title {
+  color: #FFFFFF !important;
+}
+
+.home-temple-page .annual-pass-tag {
+  color: var(--home-turmeric) !important;
+}
+
+.home-temple-page .annual-pass-card .annual-service-card {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+.home-temple-page .annual-pass-card .service-card-title {
+  color: #FFFFFF !important;
+}
+
+.home-temple-page .annual-pass-card .service-card-desc {
+  color: rgba(246, 239, 227, 0.85) !important;
+}
+
+/* Deep Indigo Footer on Home only */
+.home-temple-page .site-footer {
+  background: var(--home-indigo);
+}
+
+.home-temple-page .footer-enquiry-banner {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+}
+
+/* Kolam / Temple Border Section Divider */
+.home-kolam-divider {
+  width: 100%;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--home-sandstone);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Subtle 250ms fade-up once on scroll */
+.home-temple-page main > section:not(.hero-section) {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 250ms ease-out, transform 250ms ease-out;
+}
+
+.home-temple-page main > section:not(.hero-section).home-section-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-temple-page main > section:not(.hero-section) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE BREAKPOINTS (Tablet <= 1024px & Mobile 375px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .home-temple-page .why-section .container {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .home-temple-page main > section {
+    padding: 48px 0 !important;
+  }
+
+  .home-temple-page h2,
+  .home-temple-page .section-title,
+  .home-temple-page .annual-pass-title,
+  .home-temple-page .girivalam-banner-title {
+    font-size: 26px;
+  }
+
+  .home-temple-page .cab-card {
+    grid-template-columns: 1fr;
+  }
+
+  .home-temple-page .cab-card .cab-image-wrapper {
+    height: 190px;
+  }
+
+  .home-temple-page .why-section .trust-pillars-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-temple-page .hero-guide-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .home-temple-page .hero-guide-item {
+    padding: 4px 0;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    width: 100%;
+  }
+
+  .home-temple-page .hero-guide-item:last-child {
+    border-bottom: none;
+  }
+}

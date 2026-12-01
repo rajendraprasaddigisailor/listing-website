@@ -6,6 +6,7 @@ import './GirivalamCalendar.css';
 interface GirivalamCalendarProps {
   onOpenPournamiModal: () => void;
   isAuthorizedAdmin?: boolean;
+  isHomePage?: boolean;
 }
 
 interface EventModalState {
@@ -28,7 +29,8 @@ const WEEKDAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'F
 
 export const GirivalamCalendar: React.FC<GirivalamCalendarProps> = ({ 
   onOpenPournamiModal,
-  isAuthorizedAdmin = false
+  isAuthorizedAdmin = false,
+  isHomePage = false
 }) => {
   const { events, addEvent, updateEvent, deleteEvent } = usePortalContext();
 
@@ -212,7 +214,7 @@ export const GirivalamCalendar: React.FC<GirivalamCalendarProps> = ({
 
           <p className="girivalam-banner-desc">
             Circumambulate the sacred Arunachala hill along the 14-kilometer pathway during auspicious Pournami (Full Moon) tithi periods. 
-            View official verified pradakshina timings, traditional Tamil lunar months, and plan your stay with ease.
+            View {isHomePage ? 'official pradakshina timings' : 'official verified pradakshina timings'}, traditional Tamil lunar months, and plan your stay with ease.
           </p>
 
           <div className="girivalam-banner-pills">
@@ -227,7 +229,7 @@ export const GirivalamCalendar: React.FC<GirivalamCalendarProps> = ({
                 <circle cx="12" cy="12" r="10"></circle>
                 <polyline points="12 6 12 12 16 14"></polyline>
               </svg>
-              Verified Tithi Timings
+              {isHomePage ? 'Panchangam Tithi Timings' : 'Verified Tithi Timings'}
             </div>
             <div className="girivalam-banner-pill">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

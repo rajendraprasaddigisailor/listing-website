@@ -47,20 +47,14 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStaysClick, onPlanGirivalam
         </div>
 
         <h1 className="hero-heading">
-          {siteContent.heroTitle.includes('Tiruvannamalai') ? (
-            siteContent.heroTitle.split('Tiruvannamalai').map((part, index, arr) => (
-              <React.Fragment key={index}>
-                {part}
-                {index < arr.length - 1 && <span className="hero-title-accent">Tiruvannamalai</span>}
-              </React.Fragment>
-            ))
-          ) : (
-            <span className="hero-title-accent">{siteContent.heroTitle}</span>
-          )}
+          Stays, cabs and Girivalam help for <span className="hero-title-accent">Tiruvannamalai</span>
         </h1>
+        <div className="hero-tamil-subtitle" lang="ta">
+          திருவண்ணாமலை
+        </div>
 
         <p className="hero-subheading">
-          {siteContent.heroSubtitle}
+          Where to stay, how to get here, and when Pournami begins, in one place.
         </p>
 
         <div className="hero-cta-group">
@@ -76,7 +70,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStaysClick, onPlanGirivalam
               }
             }}
           >
-            <span>Explore Verified Stays</span>
+            <span>Explore Stays</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>

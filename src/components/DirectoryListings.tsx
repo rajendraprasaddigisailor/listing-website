@@ -9,9 +9,10 @@ import { matchesCategoryFilter, getCategoryPlaceholderImage } from '../utils/cat
 
 interface DirectoryListingsProps {
   onSelectListing: (listing: ListingItem) => void;
+  isHomePage?: boolean;
 }
 
-export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectListing }) => {
+export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectListing, isHomePage = false }) => {
   const { listings } = usePortalContext();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -111,7 +112,7 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6h16M4 12h16M4 18h11"></path><circle cx="19" cy="18" r="2"></circle></svg>
             Complete City Directory
           </span>
-          <h2 className="section-title">Verified Tiruvannamalai Listings</h2>
+          <h2 className="section-title">{isHomePage ? 'Tiruvannamalai Directory Listings' : 'Verified Tiruvannamalai Listings'}</h2>
           <p className="section-subtitle">
             Hotels, traditional lodges, peaceful homestays, pure vegetarian restaurants, sacred sites, and 24/7 cabs.
           </p>

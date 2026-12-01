@@ -3,9 +3,10 @@ import { usePortalContext } from '../context/PortalContext';
 
 interface AnnualPournamiPassProps {
   onOpenPassModal: () => void;
+  isHomePage?: boolean;
 }
 
-export const AnnualPournamiPass: React.FC<AnnualPournamiPassProps> = ({ onOpenPassModal }) => {
+export const AnnualPournamiPass: React.FC<AnnualPournamiPassProps> = ({ onOpenPassModal, isHomePage = false }) => {
   const { siteContent } = usePortalContext();
 
   return (
@@ -45,7 +46,7 @@ export const AnnualPournamiPass: React.FC<AnnualPournamiPassProps> = ({ onOpenPa
               </div>
               <h3 className="service-card-title">Advance Stay Coordination</h3>
               <p className="service-card-desc">
-                Advance room reservation coordination across verified hotels and guest houses for all 12 Pournami nights of the year, including during the grand Karthigai Deepam festival.
+                Advance room reservation coordination across {isHomePage ? 'local hotels and guest houses' : 'verified hotels and guest houses'} for all 12 Pournami nights of the year, including during the grand Karthigai Deepam festival.
               </p>
             </div>
 

@@ -20,7 +20,22 @@ import { DockNavigation } from '../components/DockNavigation';
 import { trackPageView } from '../services/analyticsService';
 import { scrollToSection, handleInitialScrollTarget } from '../utils/navigation';
 import { updatePageMeta } from '../utils/seo';
+import './HomePage.css';
 import type { StayItem, CabRoute, ListingItem } from '../types';
+
+const KolamDivider: React.FC = () => (
+  <div className="home-kolam-divider" aria-hidden="true">
+    <svg width="100%" height="16" viewBox="0 0 1200 16" preserveAspectRatio="none" fill="none">
+      <defs>
+        <pattern id="tvmKolamPattern" width="48" height="16" patternUnits="userSpaceOnUse">
+          <path d="M0 8 H16 M24 2 L30 8 L24 14 L18 8 Z M32 8 H48" stroke="#9B2C1D" strokeWidth="1.2" />
+          <circle cx="24" cy="8" r="1.8" fill="#1F2A44" />
+        </pattern>
+      </defs>
+      <rect width="1200" height="16" fill="url(#tvmKolamPattern)" />
+    </svg>
+  </div>
+);
 
 export const HomePage: React.FC = () => {
   const { cabs } = usePortalContext();
@@ -71,9 +86,30 @@ export const HomePage: React.FC = () => {
 
     window.addEventListener('scroll', handleScroll, { passive: true });
 
+    // Subtle 250ms fade-up once on scroll for Home sections
+    const sections = Array.from(document.querySelectorAll('.home-temple-page main > section:not(.hero-section)'));
+    let observer: IntersectionObserver | null = null;
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('home-section-visible');
+              observer?.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      );
+      sections.forEach((sec) => observer?.observe(sec));
+    } else {
+      sections.forEach((sec) => sec.classList.add('home-section-visible'));
+    }
+
     return () => {
       unsubscribe();
       window.removeEventListener('scroll', handleScroll);
+      observer?.disconnect();
     };
   }, []);
 
@@ -117,7 +153,7 @@ export const HomePage: React.FC = () => {
   };
 
   return (
-    <div className="app-root">
+    <div className="app-root home-temple-page">
       {/* 1. Header & Navigation */}
       <Header onOpenPournamiModal={() => setIsPournamiOpen(true)} />
 
@@ -135,42 +171,63 @@ export const HomePage: React.FC = () => {
           onJumpToGirivalam={() => scrollToSection('girivalam')}
         />
 
+        <KolamDivider />
+
         {/* 4. Complete City Directory Listings */}
         <DirectoryListings
+          isHomePage
           onSelectListing={(listing) => setSelectedListing(listing)}
         />
 
+        <KolamDivider />
+
         {/* 5. Featured Pilgrim Accommodations */}
         <Accommodations
+          isHomePage
           selectedFilter={staysFilter}
           onSelectStay={(stay) => setSelectedStay(stay)}
           onOpenPournamiModal={() => setIsPournamiOpen(true)}
         />
 
+        <KolamDivider />
+
         {/* 6. Cab & Taxi Services */}
         <CabServices
+          isHomePage
           onSelectRoute={(route) => setSelectedRoute(route)}
           onOpenGeneralCabModal={handleOpenGeneralCabModal}
         />
 
+        <KolamDivider />
+
         {/* 7. Auspicious Girivalam Calendar */}
         <GirivalamCalendar
+          isHomePage
           onOpenPournamiModal={() => setIsPournamiOpen(true)}
           isAuthorizedAdmin={isAuthorizedAdmin}
         />
+
+        <KolamDivider />
 
         {/* 8. Ashta Lingam & Zodiac Rasi Guide */}
         <AshtaLingam
           onOpenLingamModal={(lingamName) => setSelectedLingam(lingamName)}
         />
 
+        <KolamDivider />
+
         {/* 9. Annual Pournami Pass Membership Program */}
         <AnnualPournamiPass
+          isHomePage
           onOpenPassModal={() => setIsPassOpen(true)}
         />
 
+        <KolamDivider />
+
         {/* 10. Why Use This Portal (Trust Highlights) */}
         <WhyChoose />
+
+        <KolamDivider />
 
         {/* 11. Travel Guide and FAQ */}
         <TravelGuideFaq />

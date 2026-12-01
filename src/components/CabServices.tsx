@@ -8,9 +8,10 @@ import { slugify } from '../utils/slugUtils';
 interface CabServicesProps {
   onSelectRoute: (route: CabRoute) => void;
   onOpenGeneralCabModal: () => void;
+  isHomePage?: boolean;
 }
 
-export const CabServices: React.FC<CabServicesProps> = ({ onSelectRoute, onOpenGeneralCabModal }) => {
+export const CabServices: React.FC<CabServicesProps> = ({ onSelectRoute, onOpenGeneralCabModal, isHomePage = false }) => {
   const { cabs } = usePortalContext();
 
   const activeCabs = cabs.filter(c => c.status !== 'Inactive');
@@ -24,7 +25,7 @@ export const CabServices: React.FC<CabServicesProps> = ({ onSelectRoute, onOpenG
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon></svg>
             Pilgrim Transit & Outstation Taxi
           </span>
-          <h2 className="section-title">Verified Cab & Taxi Services</h2>
+          <h2 className="section-title">{isHomePage ? 'Cab & Taxi Services' : 'Verified Cab & Taxi Services'}</h2>
           <p className="section-subtitle">
             Fixed-tariff airport transfers from Chennai (MAA) and Bangalore (BLR), Katpadi railway pickups, and local Girivalam transport with courteous local drivers.
           </p>
