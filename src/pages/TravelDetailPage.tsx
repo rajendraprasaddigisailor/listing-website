@@ -28,7 +28,7 @@ export const TravelDetailPage: React.FC = () => {
         return;
       }
       setTravel(found);
-      document.title = `${found.name} - ${found.locality}, Tiruvannamalai | TVM Yatri`;
+      document.title = `${found.name} | TVM Yatri`;
       const related = await getRelatedTravels(found.slug, found.zones);
       if (isMounted) {
         setRelatedListings(related);

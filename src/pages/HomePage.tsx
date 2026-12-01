@@ -37,8 +37,8 @@ export const HomePage: React.FC = () => {
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
-    document.title = 'TVM Yatri - Tiruvannamalai Stays, Cabs & Darshan Portal';
-    trackPageView('/', 'TVM Yatri - Tiruvannamalai Stays, Cabs & Darshan Portal');
+    document.title = 'Tiruvannamalai Stays, Cabs & Girivalam Directory | TVM Yatri';
+    trackPageView('/', 'Tiruvannamalai Stays, Cabs & Girivalam Directory | TVM Yatri');
     handleInitialScrollTarget();
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {

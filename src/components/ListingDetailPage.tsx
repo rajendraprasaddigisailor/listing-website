@@ -8,7 +8,7 @@ import { DockNavigation } from './DockNavigation';
 import { Modals } from './Modals';
 import { Toast } from './Toast';
 import { buildTelLink, buildWhatsAppLink, formatPhoneDisplay } from '../utils/phoneUtils';
-import { trackClickEvent, trackPageView } from '../services/analyticsService';
+import { trackClickEvent, trackPageView, trackEvent } from '../services/analyticsService';
 import { cleanLegacyHash } from '../utils/navigation';
 import type { ListingDetail } from '../data/listingDetails';
 import type { HubConfig } from '../data/hubConfig';
@@ -38,8 +38,16 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
   useEffect(() => {
     cleanLegacyHash();
     const pagePath = isStay ? `/hotels/${listing.slug}/` : `/travels/${listing.slug}/`;
-    trackPageView(pagePath, `${listing.name} - ${listing.locality}, Tiruvannamalai | TVM Yatri`);
-  }, [listing.slug, listing.name, listing.locality, isStay]);
+    trackPageView(pagePath, `${listing.name} | TVM Yatri`);
+    trackEvent('view_property', {
+      property_id: listing.id,
+      property_name: listing.name,
+      property_slug: listing.slug,
+      zone: listing.zones?.[0] || '',
+      category: listing.category,
+      source_page: pagePath
+    });
+  }, [listing.slug, listing.name, listing.zones, listing.category, isStay]);
 
   const parentHubHref = primaryHub 
     ? (isStay ? `/stays/${primaryHub.slug}/` : `/cabs/${primaryHub.slug}/`) 
@@ -51,6 +59,14 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
   const mapsUrl = listing.googleMapsUrl || `https://www.google.com/maps/search/?api=1&query=${mapsSearchQuery}`;
 
   const handleCallClick = () => {
+    trackEvent('call_click', {
+      property_id: listing.id,
+      property_name: listing.name,
+      property_slug: listing.slug,
+      zone: listing.zones?.[0] || '',
+      category: listing.category,
+      source_page: isStay ? `/hotels/${listing.slug}/` : `/travels/${listing.slug}/`
+    });
     trackClickEvent({
       listing_id: listing.id,
       listing_name: listing.name,
@@ -60,6 +76,14 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
   };
 
   const handleWhatsAppClick = () => {
+    trackEvent('whatsapp_click', {
+      property_id: listing.id,
+      property_name: listing.name,
+      property_slug: listing.slug,
+      zone: listing.zones?.[0] || '',
+      category: listing.category,
+      source_page: isStay ? `/hotels/${listing.slug}/` : `/travels/${listing.slug}/`
+    });
     trackClickEvent({
       listing_id: listing.id,
       listing_name: listing.name,
@@ -69,6 +93,14 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
   };
 
   const handleBookClick = () => {
+    trackEvent('book_click', {
+      property_id: listing.id,
+      property_name: listing.name,
+      property_slug: listing.slug,
+      zone: listing.zones?.[0] || '',
+      category: listing.category,
+      source_page: isStay ? `/hotels/${listing.slug}/` : `/travels/${listing.slug}/`
+    });
     trackClickEvent({
       listing_id: listing.id,
       listing_name: listing.name,
@@ -422,6 +454,16 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                       href={mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => {
+                        trackEvent('directions_click', {
+                          property_id: listing.id,
+                          property_name: listing.name,
+                          property_slug: listing.slug,
+                          zone: listing.zones?.[0] || '',
+                          category: listing.category,
+                          source_page: isStay ? `/hotels/${listing.slug}/` : `/travels/${listing.slug}/`
+                        });
+                      }}
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',

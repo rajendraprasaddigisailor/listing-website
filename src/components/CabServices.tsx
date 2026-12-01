@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from './Link';
 import type { CabRoute } from '../types';
 import { usePortalContext } from '../context/PortalContext';
-import { trackClickEvent } from '../services/analyticsService';
+import { trackClickEvent, trackEvent } from '../services/analyticsService';
 import { slugify } from '../utils/slugUtils';
 
 interface CabServicesProps {
@@ -138,7 +138,10 @@ export const CabServices: React.FC<CabServicesProps> = ({ onSelectRoute, onOpenG
                             listing_id: route.id,
                             listing_name: route.title,
                             listing_type: 'cab',
-                            event_type: 'book_click'
+                            event_type: 'book_click',
+                            property_slug: slug,
+                            category: 'Taxi / Cab Services',
+                            zone: 'Transit Hub',
                           });
                         }}
                         style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
@@ -154,7 +157,13 @@ export const CabServices: React.FC<CabServicesProps> = ({ onSelectRoute, onOpenG
         )}
 
         <div className="section-cta-center">
-          <button className="btn-outline-lg" onClick={onOpenGeneralCabModal}>
+          <button className="btn-outline-lg" onClick={() => {
+            trackEvent('cab_enquiry_click', {
+              category: 'Taxi / Cab Services',
+              source_page: typeof window !== 'undefined' ? window.location.pathname : '/cabs/'
+            });
+            onOpenGeneralCabModal();
+          }}>
             <span>Explore All Cab Services & Get Quote</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </button>

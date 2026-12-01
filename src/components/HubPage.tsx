@@ -678,7 +678,10 @@ export const HubPage: React.FC<HubPageProps> = ({
                                 listing_id: item.id,
                                 listing_name: item.name,
                                 listing_type: item.type === 'cab' ? 'cab' : 'stay',
-                                event_type: 'book_click'
+                                event_type: 'book_click',
+                                property_slug: item.slug || slugify(item.name),
+                                category: item.category,
+                                zone: item.zones?.[0] || item.locality,
                               });
                             }}
                             aria-label={`Book or view details for ${item.name}`}
@@ -718,6 +721,9 @@ export const HubPage: React.FC<HubPageProps> = ({
                                 listing_name: item.name,
                                 listing_type: item.type || hubType,
                                 event_type: 'call_click',
+                                property_slug: item.slug || slugify(item.name),
+                                category: item.category,
+                                zone: item.zones?.[0] || item.locality,
                               })
                             }
                             className="btn-listing-action btn-listing-call"
@@ -754,6 +760,9 @@ export const HubPage: React.FC<HubPageProps> = ({
                                 listing_name: item.name,
                                 listing_type: item.type || hubType,
                                 event_type: 'whatsapp_click',
+                                property_slug: item.slug || slugify(item.name),
+                                category: item.category,
+                                zone: item.zones?.[0] || item.locality,
                               })
                             }
                             className="btn-listing-action btn-listing-whatsapp"

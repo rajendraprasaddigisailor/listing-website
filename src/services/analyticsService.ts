@@ -10,6 +10,8 @@
 
 import { logClickToFirestore, getFirestoreClicks, incrementListingStats } from './firebaseService';
 import { getEnv, isDev } from '../utils/envUtils';
+import { trackEvent } from '../lib/analytics';
+export { trackEvent };
 import type { 
   ClickEventType, 
   ListingType, 
@@ -37,6 +39,7 @@ let lastTrackedTime = 0;
  */
 export function sendGAEvent(eventName: string, eventParams?: Record<string, unknown>): void {
   if (typeof window === 'undefined') return;
+  if (window.location.pathname.startsWith('/admin')) return;
 
   try {
     window.dataLayer = window.dataLayer || [];
@@ -140,6 +143,10 @@ export function trackPageView(page_path?: string, page_title?: string): void {
   if (typeof window === 'undefined') return;
 
   const path = page_path || (window.location.pathname + window.location.search) || '/';
+  if (path.startsWith('/admin') || window.location.pathname.startsWith('/admin')) {
+    return;
+  }
+
   const title = page_title || document.title || 'TVM Yatri';
   const now = Date.now();
 
@@ -167,17 +174,22 @@ export async function trackClick(params: {
   listing_name: string;
   listing_type: ListingType;
   event_type: ClickEventType;
+  property_slug?: string;
+  zone?: string;
+  category?: string;
 }): Promise<void> {
   const now = new Date();
   const timestamp = now.toISOString();
   const timestamp_ms = now.getTime();
 
-  // 1. Fire Google Analytics 4 Custom Event (independent of database)
-  sendGAEvent(params.event_type, {
-    listing_id: params.listing_id,
-    listing_name: params.listing_name,
-    listing_type: params.listing_type,
-    timestamp: timestamp
+  // 1. Dispatch through standard trackEvent (GA4 + clickEvents collection)
+  trackEvent(params.event_type, {
+    property_id: params.listing_id,
+    property_name: params.listing_name,
+    property_slug: params.property_slug,
+    zone: params.zone,
+    category: params.category || params.listing_type,
+    source_page: typeof window !== 'undefined' ? window.location.pathname : '/'
   });
 
   // 2. Save locally in localStorage as an instant offline-resilient cache

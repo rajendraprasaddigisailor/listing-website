@@ -1,7 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from '../components/Link';
 
 export const NotFoundPage: React.FC = () => {
+  useEffect(() => {
+    document.title = 'Page Not Found | TVM Yatri';
+  }, []);
   return (
     <div
       style={{

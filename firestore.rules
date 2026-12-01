@@ -31,6 +31,19 @@ service cloud.firestore {
           && data.createdAt == request.time;
     }
 
+    // Validates incoming click events for analytics logging
+    function isValidClickEvent(data) {
+      return data.keys().hasOnly(['type', 'propertyId', 'propertyName', 'zone', 'category', 'sourcePath', 'sessionId', 'createdAt'])
+          && data.type in ['call_click', 'whatsapp_click', 'book_click', 'directions_click', 'view_property']
+          && data.propertyId is string && data.propertyId.size() <= 100
+          && data.propertyName is string && data.propertyName.size() <= 150
+          && data.zone is string && data.zone.size() <= 100
+          && data.category is string && data.category.size() <= 100
+          && data.sourcePath is string && data.sourcePath.size() <= 200
+          && data.sessionId is string && data.sessionId.size() <= 100
+          && data.createdAt == request.time;
+    }
+
     // Validates legacy public leads/enquiries
     function isValidLead(data) {
       return data.guestName is string && data.guestName.size() > 0 && data.guestName.size() <= 100
@@ -132,6 +145,15 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if true;
       allow delete: if isAdmin();
+    }
+
+    // 12. Admin Analytics Click Events Log
+    // Public: Visitors can record click events with strict schema and timestamp
+    // Admin: Verified administrators can read and delete logs; updates strictly forbidden
+    match /clickEvents/{eventId} {
+      allow create: if isValidClickEvent(request.resource.data);
+      allow read, delete: if isAdmin();
+      allow update: if false;
     }
 
     // Fallback: Deny any unspecified collections

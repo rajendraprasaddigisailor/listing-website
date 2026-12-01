@@ -3,7 +3,7 @@ import { Link } from './Link';
 import type { ListingItem, ListingType } from '../types';
 import { usePortalContext } from '../context/PortalContext';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
-import { trackClickEvent } from '../services/analyticsService';
+import { trackClickEvent, trackEvent } from '../services/analyticsService';
 import { slugify } from '../utils/slugUtils';
 import { matchesCategoryFilter, getCategoryPlaceholderImage } from '../utils/categoryUtils';
 
@@ -27,7 +27,10 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
       listing_id: listing.id,
       listing_name: listing.name,
       listing_type: getListingType(listing),
-      event_type: 'call_click'
+      event_type: 'call_click',
+      property_slug: listing.slug || slugify(listing.name),
+      category: listing.category,
+      zone: listing.zones?.[0] || listing.location,
     });
   };
 
@@ -36,7 +39,10 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
       listing_id: listing.id,
       listing_name: listing.name,
       listing_type: getListingType(listing),
-      event_type: 'whatsapp_click'
+      event_type: 'whatsapp_click',
+      property_slug: listing.slug || slugify(listing.name),
+      category: listing.category,
+      zone: listing.zones?.[0] || listing.location,
     });
   };
 
@@ -45,7 +51,10 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
       listing_id: listing.id,
       listing_name: listing.name,
       listing_type: getListingType(listing),
-      event_type: 'book_click'
+      event_type: 'book_click',
+      property_slug: listing.slug || slugify(listing.name),
+      category: listing.category,
+      zone: listing.zones?.[0] || listing.location,
     });
     onSelectListing(listing);
   };
@@ -54,6 +63,19 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
   React.useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [searchTerm, selectedCategory]);
+
+  // Debounced search event tracking
+  React.useEffect(() => {
+    if (!searchTerm.trim()) return;
+    const timer = setTimeout(() => {
+      trackEvent('search_used', {
+        search_text: searchTerm.trim().slice(0, 40),
+        search_term: searchTerm.trim().slice(0, 40),
+        source_page: typeof window !== 'undefined' ? window.location.pathname : '/'
+      });
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   // Strict Rule: Inactive listings must NOT appear publicly
   const activeListings = listings.filter(l => l.status === 'Active');
@@ -125,7 +147,14 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
             {categories.map(cat => (
               <button
                 key={cat.value}
-                onClick={() => setSelectedCategory(cat.value)}
+                onClick={() => {
+                  setSelectedCategory(cat.value);
+                  trackEvent('filter_used', {
+                    chip_name: cat.label,
+                    category: cat.value,
+                    source_page: typeof window !== 'undefined' ? window.location.pathname : '/'
+                  });
+                }}
                 className={`directory-cat-chip ${selectedCategory === cat.value ? 'active' : ''}`}
               >
                 {cat.label}
@@ -288,7 +317,10 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
                             listing_id: listing.id,
                             listing_name: listing.name,
                             listing_type: getListingType(listing),
-                            event_type: 'book_click'
+                            event_type: 'book_click',
+                            property_slug: listing.slug || slugify(listing.name),
+                            category: listing.category,
+                            zone: listing.zones?.[0] || listing.location,
                           });
                         }}
                         aria-label={`View details and book ${listing.name}`}

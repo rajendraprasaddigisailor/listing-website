@@ -3,7 +3,7 @@ import { Link } from './Link';
 import type { StayItem } from '../types';
 import { usePortalContext } from '../context/PortalContext';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
-import { trackClickEvent } from '../services/analyticsService';
+import { trackClickEvent, trackEvent } from '../services/analyticsService';
 import { slugify } from '../utils/slugUtils';
 import { isAccommodationCategory, getCategoryPlaceholderImage } from '../utils/categoryUtils';
 
@@ -111,31 +111,46 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
         <div className="accommodations-filter-bar">
           <button 
             className={`filter-chip ${activeFilter === 'all' ? 'active' : ''}`}
-            onClick={() => setActiveFilter('all')}
+            onClick={() => {
+              setActiveFilter('all');
+              trackEvent('filter_used', { chip_name: 'All Accommodations', category: 'all', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays/' });
+            }}
           >
             All Accommodations ({activeStays.length})
           </button>
           <button 
             className={`filter-chip ${activeFilter === 'temple' ? 'active' : ''}`}
-            onClick={() => setActiveFilter('temple')}
+            onClick={() => {
+              setActiveFilter('temple');
+              trackEvent('filter_used', { chip_name: 'Near Temple', category: 'temple', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays/' });
+            }}
           >
             Near Temple
           </button>
           <button 
             className={`filter-chip ${activeFilter === 'girivalam' ? 'active' : ''}`}
-            onClick={() => setActiveFilter('girivalam')}
+            onClick={() => {
+              setActiveFilter('girivalam');
+              trackEvent('filter_used', { chip_name: 'Girivalam Path', category: 'girivalam', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays/' });
+            }}
           >
             Girivalam Path
           </button>
           <button 
             className={`filter-chip ${activeFilter === 'resort' ? 'active' : ''}`}
-            onClick={() => setActiveFilter('resort')}
+            onClick={() => {
+              setActiveFilter('resort');
+              trackEvent('filter_used', { chip_name: 'Luxury & Resorts', category: 'resort', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays/' });
+            }}
           >
             Luxury & Resorts
           </button>
           <button 
             className={`filter-chip ${activeFilter === 'ashram' ? 'active' : ''}`}
-            onClick={() => setActiveFilter('ashram')}
+            onClick={() => {
+              setActiveFilter('ashram');
+              trackEvent('filter_used', { chip_name: 'Spiritual Ashrams', category: 'ashram', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays/' });
+            }}
           >
             Spiritual Ashrams
           </button>
@@ -292,7 +307,10 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
                             listing_id: stay.id,
                             listing_name: stay.name,
                             listing_type: 'stay',
-                            event_type: 'book_click'
+                            event_type: 'book_click',
+                            property_slug: stay.slug || slugify(stay.name),
+                            category: stay.category,
+                            zone: stay.zones?.[0] || stay.locality,
                           });
                         }}
                         aria-label={`View Details for ${stay.name}`}
@@ -316,7 +334,15 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
                       <div style={{ display: 'grid', gridTemplateColumns: stay.whatsappNumber ? '1fr 1fr' : '1fr', gap: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed #E2E8F0', width: '100%' }}>
                         <a
                           href={buildTelLink(stay.phone)}
-                          onClick={() => trackClickEvent({ listing_id: stay.id, listing_name: stay.name, listing_type: 'stay', event_type: 'call_click' })}
+                          onClick={() => trackClickEvent({
+                            listing_id: stay.id,
+                            listing_name: stay.name,
+                            listing_type: 'stay',
+                            event_type: 'call_click',
+                            property_slug: stay.slug || slugify(stay.name),
+                            category: stay.category,
+                            zone: stay.zones?.[0] || stay.locality,
+                          })}
                           className="btn-listing-action btn-listing-call"
                           style={{
                             display: 'inline-flex',
@@ -347,7 +373,15 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
                             href={buildWhatsAppLink(stay.whatsappNumber, stay.name)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            onClick={() => trackClickEvent({ listing_id: stay.id, listing_name: stay.name, listing_type: 'stay', event_type: 'whatsapp_click' })}
+                            onClick={() => trackClickEvent({
+                              listing_id: stay.id,
+                              listing_name: stay.name,
+                              listing_type: 'stay',
+                              event_type: 'whatsapp_click',
+                              property_slug: stay.slug || slugify(stay.name),
+                              category: stay.category,
+                              zone: stay.zones?.[0] || stay.locality,
+                            })}
                             className="btn-listing-action btn-listing-whatsapp"
                             style={{
                               display: 'inline-flex',

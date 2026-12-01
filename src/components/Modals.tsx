@@ -7,7 +7,7 @@ import {
   formatPhoneDisplay, 
   validateAndFormatIndianPhone 
 } from '../utils/phoneUtils';
-import { trackClickEvent } from '../services/analyticsService';
+import { trackClickEvent, trackEvent } from '../services/analyticsService';
 import './PournamiModal.css';
 
 interface ModalsProps {
@@ -313,7 +313,18 @@ export const Modals: React.FC<ModalsProps> = ({
       listing_id: selectedRoute.id,
       listing_name: selectedRoute.title,
       listing_type: 'cab',
-      event_type: 'book_click'
+      event_type: 'book_click',
+      property_slug: selectedRoute.slug || '',
+      category: 'Taxi / Cab Services',
+      zone: 'Transit Hub',
+    });
+
+    trackEvent('cab_enquiry_click', {
+      property_id: selectedRoute.id,
+      property_name: selectedRoute.title,
+      property_slug: selectedRoute.slug || '',
+      category: 'Taxi / Cab Services',
+      source_page: typeof window !== 'undefined' ? window.location.pathname : '/cabs/'
     });
 
     const leadData = {

@@ -139,10 +139,15 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
     setIsOpen(true);
     // Expand event sent to GA4 only (never to Firestore)
     sendGAEvent('expand_card', {
+      property_id: listing.id,
+      property_name: listing.name,
+      property_slug: listing.slug,
+      category: listing.category,
+      section_id: sectionId,
+      source_page: typeof window !== 'undefined' ? window.location.pathname : '/',
       listing_id: listing.id,
       listing_name: listing.name,
       listing_type: listing.type,
-      section_id: sectionId,
     });
   };
 
@@ -311,6 +316,8 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                     listing_name: listing.name,
                     listing_type: listing.type,
                     event_type: 'book_click',
+                    property_slug: listing.slug,
+                    category: listing.category
                   });
                 }}
                 aria-label={`${detailsBtnLabel} for ${listing.name}`}
@@ -335,6 +342,8 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                         listing_name: listing.name,
                         listing_type: listing.type,
                         event_type: 'call_click',
+                        property_slug: listing.slug,
+                        category: listing.category
                       });
                     }}
                     className="btn-listing-action btn-listing-call"
@@ -360,6 +369,8 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                         listing_name: listing.name,
                         listing_type: listing.type,
                         event_type: 'whatsapp_click',
+                        property_slug: listing.slug,
+                        category: listing.category
                       });
                     }}
                     className="btn-listing-action btn-listing-whatsapp"
@@ -531,6 +542,8 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                               listing_name: listing.name,
                               listing_type: listing.type,
                               event_type: 'book_click',
+                              property_slug: listing.slug,
+                              category: listing.category
                             });
                             handleClose();
                           }}
@@ -565,6 +578,8 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                                   listing_name: listing.name,
                                   listing_type: listing.type,
                                   event_type: 'call_click',
+                                  property_slug: listing.slug,
+                                  category: listing.category
                                 });
                               }}
                               className="btn-listing-action btn-listing-call"
@@ -604,6 +619,8 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                                   listing_name: listing.name,
                                   listing_type: listing.type,
                                   event_type: 'whatsapp_click',
+                                  property_slug: listing.slug,
+                                  category: listing.category
                                 });
                               }}
                               className="btn-listing-action btn-listing-whatsapp"

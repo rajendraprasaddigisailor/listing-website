@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { auth, verifyAdminAuthorization } from '../firebase';
 import { AdminDashboard } from '../admin/AdminDashboard';
-import { trackPageView } from '../services/analyticsService';
 
 export const AdminDashboardPage: React.FC = () => {
   const navigate = useNavigate();
@@ -13,7 +12,6 @@ export const AdminDashboardPage: React.FC = () => {
 
   useEffect(() => {
     document.title = 'Admin Dashboard | TVM Yatri';
-    trackPageView('/admin/dashboard/', 'Admin Dashboard | TVM Yatri');
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setCurrentUser(user);

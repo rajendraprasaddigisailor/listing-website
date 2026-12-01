@@ -141,7 +141,17 @@ assert(
   'Click tracking allows public logging and restricts reads/management to verified admins'
 );
 
-// Rule Invariant 3.10: Default Deny Fallback
+// Rule Invariant 3.10: Admin Analytics Click Events Collection
+assert(
+  firestoreRules.includes('isValidClickEvent(request.resource.data)'),
+  'Public clickEvents creation is strictly validated by isValidClickEvent() schema validator'
+);
+assert(
+  /match\s+\/clickEvents\/\{eventId\}\s*\{[\s\S]*?allow create:\s*if\s*isValidClickEvent\(request\.resource\.data\);[\s\S]*?allow read,\s*delete:\s*if\s*isAdmin\(\);[\s\S]*?allow update:\s*if\s*false;/.test(firestoreRules),
+  'clickEvents allows validated creation, restricts read/delete to admins, and strictly denies update'
+);
+
+// Rule Invariant 3.11: Default Deny Fallback
 assert(
   /match\s+\/\{document=\*\*\}\s*\{[\s\S]*?allow read,\s*write:\s*if\s*false;/.test(firestoreRules),
   'Catch-all default-deny rule is active for all undefined Firestore collections'
