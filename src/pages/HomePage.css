@@ -278,12 +278,25 @@
 }
 
 /* --------------------------------------------------------------------------
-   ALTERNATING SECTION RHYTHM (8px scale spacing)
+   ALTERNATING SECTION RHYTHM (8px scale spacing, opaque & z-index: 2 over fixed hero)
    -------------------------------------------------------------------------- */
-.home-temple-page main > section {
+.home-temple-page main > section:not(.hero-section),
+.home-temple-page .home-kolam-divider,
+.home-temple-page .site-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.home-temple-page main > section:not(.hero-section) {
   padding: 64px 0 !important;
   border-top: none !important;
   border-bottom: none !important;
+}
+
+.home-temple-page .discovery-section {
+  background: var(--home-sandstone) !important;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 .home-temple-page .directory-listings-section {

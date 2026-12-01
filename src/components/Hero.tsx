@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { navigateToSection } from '../utils/navigation';
 import './Hero.css';
 
@@ -8,9 +8,30 @@ interface HeroProps {
 }
 
 export const Hero: React.FC<HeroProps> = ({ onExploreStaysClick, onPlanGirivalamClick }) => {
+  const heroRef = useRef<HTMLElement | null>(null);
+  const [isHeroInView, setIsHeroInView] = useState(true);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsHeroInView(entry.isIntersecting);
+        }
+      },
+      { threshold: 0 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="hero-section" id="hero" aria-label="Tiruvannamalai Spiritual Portal">
-      <div className="hero-bg-wrapper">
+    <section className="hero-section" id="hero" ref={heroRef} aria-label="Tiruvannamalai Spiritual Portal">
+      <div className={`hero-bg-wrapper ${isHeroInView ? '' : 'hero-bg-hidden'}`}>
         <picture>
           <source srcSet="/assets/images/hero-arunachala.webp" type="image/webp" />
           <img 

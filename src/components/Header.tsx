@@ -16,14 +16,30 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
   const isHome = pathname === '/' || pathname === '';
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 24);
-    };
+    if (!isHome) {
+      setScrolled(false);
+      return;
+    }
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    const heroEl = document.getElementById('hero');
+    if (!heroEl || typeof IntersectionObserver === 'undefined') {
+      setScrolled(false);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setScrolled(!entry.isIntersecting);
+        }
+      },
+      { threshold: 0, rootMargin: '-84px 0px 0px 0px' }
+    );
+
+    observer.observe(heroEl);
+    return () => observer.disconnect();
+  }, [isHome]);
 
   const isNavActive = (targetPath: string): boolean => {
     if (targetPath === '/') {
