@@ -125,13 +125,19 @@
 }
 
 /* --------------------------------------------------------------------------
-   HERO SECTION (Left-aligned over photo, Tamil subtitle, stats row w/ dividers)
+   HERO SECTION (Aligned with navbar .container, max 720px text column)
    -------------------------------------------------------------------------- */
+.home-temple-page .hero-section {
+  display: flex;
+  align-items: center;
+}
+
 .home-temple-page .hero-content {
   text-align: left;
-  margin-left: 0;
+  width: 100%;
+  max-width: var(--container-max);
+  margin-left: auto;
   margin-right: auto;
-  max-width: 780px;
 }
 
 .home-temple-page .hero-location-badge {
@@ -150,6 +156,7 @@
   font-size: clamp(2.25rem, 4.2vw, 3.125rem); /* 36px mobile -> 50px desktop */
   line-height: 1.16;
   color: #FFFFFF;
+  max-width: 720px;
   margin-bottom: 8px;
 }
 
@@ -163,11 +170,13 @@
   font-size: 1.25rem;
   font-weight: 400;
   color: rgba(246, 239, 227, 0.92);
+  max-width: 720px;
   margin-bottom: 16px;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 
 .home-temple-page .hero-subheading {
+  max-width: 720px;
   margin-left: 0;
   margin-right: 0;
   margin-bottom: 24px;
@@ -177,6 +186,7 @@
 
 .home-temple-page .hero-cta-group {
   justify-content: flex-start;
+  max-width: 720px;
   margin-bottom: 32px;
 }
 
@@ -185,6 +195,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
+  width: 100%;
+  max-width: 720px;
   gap: 0;
   background: rgba(31, 42, 68, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -439,6 +451,11 @@
 }
 
 @media (max-width: 768px) {
+  .home-temple-page .hero-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
   .home-temple-page main > section {
     padding: 48px 0 !important;
   }

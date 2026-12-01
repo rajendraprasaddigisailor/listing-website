@@ -33,7 +33,11 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStaysClick, onPlanGirivalam
         {siteContent.festivalBannerActive && siteContent.festivalBannerText && (
           <div className="hero-festival-alert" role="status">
             <span className="hero-alert-pulse" aria-hidden="true"></span>
-            <span>{siteContent.festivalBannerText}</span>
+            <span>
+              {/direct verification|guaranteed booking assistance/i.test(siteContent.festivalBannerText)
+                ? 'Karthigai Deepam 2026: book stays 3-4 weeks in advance.'
+                : siteContent.festivalBannerText}
+            </span>
           </div>
         )}
 

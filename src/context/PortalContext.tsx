@@ -62,7 +62,7 @@ const INITIAL_SITE_CONTENT: SiteContent = {
   heroSubtitle: 'Complete pilgrim companion for Arunachala devotees. Verified hotels, airport taxis, authentic Pournami panchangam timings, and sacred Ashta Lingam guidance.',
   emergencyNotice: 'Karthigai Maha Deepam 2026: Official darshan passes, special bus parking & round-the-clock pilgrim help desk active.',
   festivalBannerActive: true,
-  festivalBannerText: 'Karthigai Deepam 2026: Book stays 3-4 weeks in advance. Direct verification and guaranteed booking assistance.',
+  festivalBannerText: 'Karthigai Deepam 2026: book stays 3-4 weeks in advance.',
   helplinePhone: '',
   portalEmail: siteConfig.email,
   pournamiPassPrice: '₹14,999 / year',
