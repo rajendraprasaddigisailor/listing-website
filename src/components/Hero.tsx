@@ -29,7 +29,8 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStaysClick, onPlanGirivalam
       </div>
 
       <div className="container hero-content">
-        {/* Dynamic Festival / Emergency Alert Banner */}
+        <div className="hero-column">
+          {/* Dynamic Festival / Emergency Alert Banner */}
         {siteContent.festivalBannerActive && siteContent.festivalBannerText && (
           <div className="hero-festival-alert" role="status">
             <span className="hero-alert-pulse" aria-hidden="true"></span>
@@ -109,6 +110,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStaysClick, onPlanGirivalam
             <span className="guide-label">Sri Ramanasramam</span>
             <span className="guide-val">Chengam Road Sanctuary</span>
           </div>
+        </div>
         </div>
       </div>
     </section>
