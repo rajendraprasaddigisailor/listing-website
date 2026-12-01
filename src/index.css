@@ -568,18 +568,16 @@ section[id],
   height: 100%;
   object-fit: cover;
   object-position: center 38%;
-  filter: brightness(0.92);
-  transform: scale(1.02);
 }
 
 .hero-overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    180deg,
-    rgba(15, 17, 21, 0.45) 0%,
-    rgba(15, 17, 21, 0.72) 48%,
-    rgba(15, 17, 21, 0.94) 100%
+    to bottom,
+    rgba(0, 0, 0, 0.15) 0%,
+    rgba(0, 0, 0, 0.25) 45%,
+    rgba(0, 0, 0, 0.45) 100%
   );
   z-index: 2;
 }
@@ -642,7 +640,7 @@ section[id],
   letter-spacing: -0.01em;
   color: #ffffff;
   margin-bottom: 1.25rem;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
 .hero-title-accent {
@@ -658,7 +656,7 @@ section[id],
   color: rgba(255, 255, 255, 0.92);
   max-width: 720px;
   margin: 0 auto 2.25rem;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
 .hero-cta-group {
