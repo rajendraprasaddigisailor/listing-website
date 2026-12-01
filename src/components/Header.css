@@ -1,0 +1,303 @@
+/* ==========================================================================
+   TVM Yatri — Luxury Heritage Fixed Header (Scoped to Header Wrapper)
+   ========================================================================== */
+
+.site-header,
+.mobile-nav-overlay {
+  --ink: #0E1020;
+  --ink-2: #171A2E;
+  --gold: #D9A94A;
+  --gold-light: #F0CF8A;
+  --ivory: #FBF6EC;
+}
+
+/* Keep non-Home pages readable below the fixed 84px header */
+.app-root:not(.home-temple-page) {
+  padding-top: 84px;
+}
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  font-family: 'Inter', sans-serif;
+  transition:
+    background-color 300ms ease,
+    backdrop-filter 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+/* Home top: transparent over hero */
+.site-header.is-home:not(.scrolled) {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+}
+
+/* Home scrolled + all inner pages: dark ink glass */
+.site-header.scrolled,
+.site-header.is-inner {
+  background: rgba(14, 16, 32, 0.72);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+}
+
+.site-header .header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 84px;
+  transition: height 300ms ease;
+}
+
+.site-header.scrolled .header-container {
+  height: 72px;
+}
+
+/* Ivory plate behind logo so dark emblem text stays crisp on dark header */
+.site-header .brand-link,
+.mobile-nav-header .brand-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ivory);
+  border-radius: 12px;
+  padding: 6px 10px;
+  min-height: 44px;
+  text-decoration: none;
+  transition: transform 250ms ease;
+}
+
+.site-header .brand-link:hover {
+  transform: translateY(-1px);
+}
+
+.site-header .brand-logo-img {
+  height: 48px;
+  width: auto;
+  display: block;
+}
+
+.mobile-nav-header .brand-logo-img {
+  height: 42px;
+  width: auto;
+  display: block;
+}
+
+/* Desktop Navigation Links */
+.site-header .nav-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-header .nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(251, 246, 236, 0.82);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 250ms ease;
+}
+
+.site-header .nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 2px;
+  background-color: var(--gold);
+  border-radius: 999px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 250ms ease;
+}
+
+.site-header .nav-link:hover {
+  color: #ffffff;
+}
+
+.site-header .nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+.site-header .nav-link.active {
+  color: var(--gold);
+}
+
+.site-header .nav-link.active::after {
+  transform: scaleX(1);
+}
+
+/* Header CTA: Book Pournami Stay */
+.site-header .btn-pournami {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #F0CF8A, #D9A94A) !important;
+  color: #1A1406 !important;
+  font-family: 'Inter', sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: none !important;
+  box-shadow: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 250ms ease, box-shadow 250ms ease;
+}
+
+.site-header .btn-pournami:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(217, 169, 74, 0.35) !important;
+}
+
+.site-header .btn-pournami .pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #1A1406;
+  box-shadow: 0 0 0 0 rgba(26, 20, 6, 0.45);
+  animation: header-dot-pulse 2.2s ease-in-out infinite !important;
+}
+
+@keyframes header-dot-pulse {
+  0%, 100% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgba(26, 20, 6, 0.4);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 5px rgba(26, 20, 6, 0);
+  }
+}
+
+/* Mobile Toggle Button */
+.site-header .mobile-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--ivory);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+/* Focus rings */
+.site-header a:focus-visible,
+.site-header button:focus-visible,
+.mobile-nav-overlay a:focus-visible,
+.mobile-nav-overlay button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* Mobile Drawer Glass Restyle */
+.mobile-nav-overlay {
+  background-color: rgba(14, 16, 32, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.mobile-nav-drawer {
+  background: rgba(14, 16, 32, 0.88);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--ivory);
+  font-family: 'Inter', sans-serif;
+}
+
+.mobile-nav-header {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.mobile-close-btn {
+  min-width: 44px;
+  min-height: 44px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--ivory);
+}
+
+.mobile-nav-item a,
+.mobile-nav-item button {
+  min-height: 44px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  color: rgba(251, 246, 236, 0.86);
+  border-radius: 10px;
+}
+
+.mobile-nav-item a:hover,
+.mobile-nav-item button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--gold-light);
+}
+
+.mobile-nav-footer {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+.mobile-nav-footer .btn-primary {
+  height: 48px;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #F0CF8A, #D9A94A) !important;
+  color: #1A1406 !important;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  border: none !important;
+}
+
+@media (max-width: 1180px) {
+  .site-header .nav-menu {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .site-header .desktop-nav {
+    display: none;
+  }
+  .site-header .mobile-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .site-header .header-container,
+  .site-header .nav-link,
+  .site-header .nav-link::after,
+  .site-header .btn-pournami {
+    transition: none;
+  }
+  .site-header .btn-pournami .pulse-dot {
+    animation: none !important;
+  }
+}

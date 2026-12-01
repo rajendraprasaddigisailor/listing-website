@@ -1,0 +1,485 @@
+/* ==========================================================================
+   TVM Yatri — Luxury Heritage Home Hero (Scoped to .home-temple-page .hero-section)
+   ========================================================================== */
+
+.home-temple-page .hero-section {
+  --ink: #0E1020;
+  --ink-2: #171A2E;
+  --gold: #D9A94A;
+  --gold-light: #F0CF8A;
+  --ivory: #FBF6EC;
+
+  position: relative;
+  min-height: clamp(680px, 100svh, 940px);
+  display: flex;
+  align-items: center;
+  padding: 96px 0 56px !important;
+  background: var(--ink);
+  color: var(--ivory);
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+}
+
+.home-temple-page .hero-bg-wrapper {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.home-temple-page .hero-bg-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 35% 40%;
+  filter: none;
+  transform: scale(1.12);
+  will-change: transform;
+  animation:
+    heroIntroZoom 1.6s ease-out forwards,
+    heroSlowZoom 24s ease-in-out 1.6s alternate infinite;
+}
+
+@keyframes heroIntroZoom {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes heroSlowZoom {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1.14);
+  }
+}
+
+/* Stacked pointer-events-none overlays */
+.home-temple-page .hero-overlay,
+.home-temple-page .hero-overlay-bottom,
+.home-temple-page .hero-overlay-top {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.home-temple-page .hero-overlay {
+  background: linear-gradient(
+    270deg,
+    rgba(14, 16, 32, 0.82) 0%,
+    rgba(14, 16, 32, 0.5) 45%,
+    rgba(14, 16, 32, 0) 75%
+  );
+}
+
+.home-temple-page .hero-overlay-bottom {
+  background: linear-gradient(
+    0deg,
+    rgba(14, 16, 32, 0.9) 0%,
+    rgba(14, 16, 32, 0) 38%
+  );
+}
+
+.home-temple-page .hero-overlay-top {
+  background: linear-gradient(
+    180deg,
+    rgba(14, 16, 32, 0.55),
+    rgba(14, 16, 32, 0) 160px
+  );
+}
+
+/* Content Column (Right-aligned inside .container) */
+.home-temple-page .hero-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+}
+
+.home-temple-page .hero-column {
+  width: 100%;
+  max-width: 640px;
+  text-align: left;
+  padding-bottom: 56px;
+}
+
+/* Staggered Load Sequence */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Announcement Pill */
+.home-temple-page .hero-festival-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 999px;
+  padding: 8px 14px;
+  margin-bottom: 0;
+  color: var(--ivory);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  animation: heroFadeUp 700ms ease-out 0ms both;
+}
+
+.home-temple-page .hero-alert-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--gold);
+  box-shadow: 0 0 0 0 rgba(217, 169, 74, 0.5);
+  animation: heroGoldDotPulse 2.2s ease-in-out infinite !important;
+  flex-shrink: 0;
+}
+
+@keyframes heroGoldDotPulse {
+  0%, 100% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgba(217, 169, 74, 0.55);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 6px rgba(217, 169, 74, 0);
+  }
+}
+
+/* Location Eyebrow (no box, 24px gold line before it) */
+.home-temple-page .hero-location-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin-top: 20px;
+  margin-bottom: 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+  animation: heroFadeUp 700ms ease-out 80ms both;
+}
+
+.home-temple-page .hero-location-badge::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background-color: var(--gold);
+  flex-shrink: 0;
+}
+
+.home-temple-page .hero-location-badge svg {
+  width: 14px;
+  height: 14px;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+/* Display H1 */
+.home-temple-page .hero-heading {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(44px, 5.2vw, 84px);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: rgba(251, 246, 236, 0.92);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+  margin-top: 16px;
+  margin-bottom: 0;
+  animation: heroFadeUp 700ms ease-out 160ms both;
+}
+
+.home-temple-page .hero-title-accent {
+  position: relative;
+  display: inline-block;
+  font-weight: 600;
+  border-bottom: none;
+  background: linear-gradient(90deg, #F0CF8A, #D9A94A);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.home-temple-page .hero-title-accent::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background: linear-gradient(90deg, #F0CF8A, #D9A94A);
+  border-radius: 999px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: heroUnderlineDraw 900ms ease-out 700ms forwards;
+}
+
+@keyframes heroUnderlineDraw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Tamil Subtitle */
+.home-temple-page .hero-tamil-subtitle {
+  font-family: 'Noto Serif Tamil', serif;
+  font-size: 28px;
+  line-height: 1.3;
+  font-weight: 400;
+  color: rgba(251, 246, 236, 0.85);
+  margin-top: 10px;
+  margin-bottom: 0;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+  animation: heroFadeUp 700ms ease-out 260ms both;
+}
+
+/* Hero Body Subtitle */
+.home-temple-page .hero-subheading {
+  font-family: 'Inter', sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+  font-weight: 400;
+  color: rgba(251, 246, 236, 0.82);
+  max-width: 520px;
+  margin-top: 20px;
+  margin-bottom: 0;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+  animation: heroFadeUp 700ms ease-out 340ms both;
+}
+
+/* CTA Buttons */
+.home-temple-page .hero-cta-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 32px;
+  margin-bottom: 0;
+  animation: heroFadeUp 700ms ease-out 420ms both;
+}
+
+.home-temple-page .hero-cta-group .btn-primary {
+  height: 56px;
+  padding: 0 28px;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #F0CF8A, #D9A94A) !important;
+  color: #1A1406 !important;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  border: none !important;
+  box-shadow: 0 10px 30px rgba(217, 169, 74, 0.28) !important;
+  transition: transform 250ms ease, box-shadow 250ms ease;
+}
+
+.home-temple-page .hero-cta-group .btn-primary svg {
+  transition: transform 250ms ease;
+}
+
+.home-temple-page .hero-cta-group .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(217, 169, 74, 0.38) !important;
+}
+
+.home-temple-page .hero-cta-group .btn-primary:hover svg {
+  transform: translateX(4px);
+}
+
+.home-temple-page .hero-cta-group .btn-secondary {
+  height: 56px;
+  padding: 0 24px;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  color: var(--ivory) !important;
+  font-family: 'Inter', sans-serif;
+  font-size: 15.5px;
+  font-weight: 500;
+  box-shadow: none !important;
+  transition: background-color 250ms ease, border-color 250ms ease, transform 250ms ease;
+}
+
+.home-temple-page .hero-cta-group .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* Facts Glass Panel */
+.home-temple-page .hero-guide-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px 20px;
+  width: 100%;
+  margin-top: 44px;
+  background: rgba(14, 16, 32, 0.45);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 22px 28px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  animation: heroFadeUp 700ms ease-out 520ms both;
+}
+
+.home-temple-page .hero-guide-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 16px;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: left;
+}
+
+.home-temple-page .hero-guide-item:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.home-temple-page .hero-guide-sep {
+  display: none;
+}
+
+.home-temple-page .guide-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+}
+
+.home-temple-page .guide-val {
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(251, 246, 236, 0.9);
+}
+
+/* Focus Rings */
+.home-temple-page .hero-section a:focus-visible,
+.home-temple-page .hero-section button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1100px) {
+  .home-temple-page .hero-overlay {
+    background: linear-gradient(
+      0deg,
+      rgba(14, 16, 32, 0.88) 0%,
+      rgba(14, 16, 32, 0.68) 55%,
+      rgba(14, 16, 32, 0.35) 100%
+    );
+  }
+
+  .home-temple-page .hero-content {
+    justify-content: flex-start;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .home-temple-page .hero-column {
+    max-width: 100%;
+    padding-bottom: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-temple-page .hero-section {
+    padding: 96px 0 40px !important;
+  }
+
+  .home-temple-page .hero-cta-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .home-temple-page .hero-cta-group .btn-primary,
+  .home-temple-page .hero-cta-group .btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .home-temple-page .hero-guide-strip {
+    grid-template-columns: 1fr;
+    padding: 18px 20px;
+    margin-top: 28px;
+  }
+
+  .home-temple-page .hero-guide-item {
+    padding-right: 0;
+    padding-bottom: 12px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .home-temple-page .hero-guide-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-temple-page .hero-bg-image {
+    animation: none;
+    transform: scale(1.06);
+  }
+
+  .home-temple-page .hero-festival-alert,
+  .home-temple-page .hero-location-badge,
+  .home-temple-page .hero-heading,
+  .home-temple-page .hero-tamil-subtitle,
+  .home-temple-page .hero-subheading,
+  .home-temple-page .hero-cta-group,
+  .home-temple-page .hero-guide-strip {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .home-temple-page .hero-title-accent::after {
+    animation: none;
+    transform: scaleX(1);
+  }
+
+  .home-temple-page .hero-alert-pulse {
+    animation: none !important;
+  }
+
+  .home-temple-page .hero-cta-group .btn-primary,
+  .home-temple-page .hero-cta-group .btn-primary svg,
+  .home-temple-page .hero-cta-group .btn-secondary {
+    transition: none;
+  }
+}

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Link } from './Link';
 import { navigateToSection } from '../utils/navigation';
+import './Header.css';
 
 interface HeaderProps {
   onOpenPournamiModal: () => void;
@@ -12,9 +13,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { pathname } = useLocation();
 
+  const isHome = pathname === '/' || pathname === '';
+
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      setScrolled(window.scrollY > 24);
     };
 
     handleScroll();
@@ -66,7 +69,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
 
   return (
     <>
-      <header className={`site-header ${scrolled ? 'scrolled' : ''}`} id="siteHeader">
+      <header className={`site-header ${isHome ? 'is-home' : 'is-inner'} ${scrolled ? 'scrolled' : ''}`} id="siteHeader">
         <div className="container header-container">
           
           {/* Brand Logo */}
