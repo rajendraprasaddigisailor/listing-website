@@ -271,20 +271,33 @@
 /* Mobile & Touch Responsive Styles */
 @media (max-width: 768px) {
   .magic-dock-nav {
-    bottom: 0.85rem;
-    max-width: calc(100vw - 1rem);
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 24px);
   }
 
   .magic-dock-panel {
-    gap: 4px;
-    padding: 5px 8px;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 6px 10px;
     overflow-x: auto;
+    scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    max-width: 100%;
   }
 
   .magic-dock-panel::-webkit-scrollbar {
     display: none;
+  }
+
+  .magic-dock-item-wrapper {
+    scroll-snap-align: center;
+    flex-shrink: 0;
+  }
+
+  .magic-dock-action {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   /* Keep tooltips readable but non-intrusive on mobile touch */
@@ -297,12 +310,13 @@
 
 @media (max-width: 480px) {
   .magic-dock-nav {
-    bottom: 0.65rem;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 24px);
   }
 
   .magic-dock-panel {
-    gap: 3px;
-    padding: 4px 6px;
+    gap: 8px;
+    padding: 6px 10px;
   }
 
   .magic-dock-separator {

@@ -210,6 +210,18 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
           </div>
 
           <ul className="mobile-nav-list">
+            <li className="mobile-nav-item mobile-nav-cta-item">
+              <button
+                className="btn-pournami mobile-drawer-pournami-btn"
+                onClick={() => {
+                  closeMobileMenu();
+                  onOpenPournamiModal();
+                }}
+              >
+                <span className="pulse-dot"></span>
+                <span>Book Pournami Stay</span>
+              </button>
+            </li>
             <li className="mobile-nav-item">
               <Link href="/" onClick={closeMobileMenu}>
                 Home

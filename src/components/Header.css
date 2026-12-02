@@ -300,6 +300,23 @@
   border: none !important;
 }
 
+.mobile-nav-cta-item {
+  display: none;
+}
+
+.mobile-drawer-pournami-btn {
+  width: 100%;
+  height: 48px !important;
+  justify-content: center !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #F0CF8A, #D9A94A) !important;
+  color: #1A1406 !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  border: none !important;
+}
+
 @media (max-width: 1180px) {
   .site-header .nav-menu {
     gap: 20px;
@@ -312,6 +329,59 @@
   }
   .site-header .mobile-toggle {
     display: inline-flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-root:not(.home-temple-page) {
+    padding-top: calc(64px + env(safe-area-inset-top));
+  }
+
+  .site-header {
+    padding-top: env(safe-area-inset-top);
+    overflow-x: clip;
+  }
+
+  .site-header .header-container,
+  .site-header.scrolled .header-container {
+    height: 64px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .site-header .brand-link {
+    padding: 4px;
+    border-radius: 10px;
+    max-width: 56px;
+    min-height: 40px;
+    overflow: hidden;
+  }
+
+  .site-header .brand-logo-img {
+    height: 40px;
+    width: auto;
+    max-width: 48px;
+    object-fit: contain;
+  }
+
+  .site-header .header-actions .btn-pournami {
+    display: none;
+  }
+
+  .site-header .mobile-toggle {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mobile-nav-cta-item {
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .mobile-nav-footer {
+    display: none;
   }
 }
 

@@ -30,12 +30,9 @@ export const DockNavigation: React.FC<DockNavigationProps> = ({ onOpenPournamiMo
   }, []);
 
   const isMobile = viewportWidth < 768;
-  const isSmallMobile = viewportWidth <= 414;
-  const isUltraSmallMobile = viewportWidth <= 340;
-
-  const iconSize = isUltraSmallMobile ? 30 : isSmallMobile ? 34 : isMobile ? 38 : 42;
-  const dockMagnification = isSmallMobile ? (isUltraSmallMobile ? 36 : 42) : (isMobile ? 48 : 58);
-  const dockDistance = isSmallMobile ? 70 : 130;
+  const iconSize = isMobile ? 44 : 42;
+  const dockMagnification = isMobile ? 44 : 58;
+  const dockDistance = isMobile ? 0 : 130;
 
   // Track active section as user scrolls through the portal
   useEffect(() => {
