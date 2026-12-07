@@ -10,6 +10,7 @@ import { Toast } from './Toast';
 import { buildTelLink, buildWhatsAppLink, formatPhoneDisplay } from '../utils/phoneUtils';
 import { trackClickEvent, trackPageView, trackEvent, trackAndFollowLink } from '../services/analyticsService';
 import { cleanLegacyHash } from '../utils/navigation';
+import { updatePageMeta } from '../utils/seo';
 import type { ListingDetail } from '../data/listingDetails';
 import type { HubConfig } from '../data/hubConfig';
 import type { StayItem, CabRoute } from '../types';
@@ -37,8 +38,14 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
 
   useEffect(() => {
     cleanLegacyHash();
-    const pagePath = isStay ? `/hotels/${listing.slug}/` : `/travels/${listing.slug}/`;
-    trackPageView(pagePath, `${listing.name} | TVM Yatri`);
+    const pagePath = isStay ? `/hotels/${listing.slug}` : `/travels/${listing.slug}`;
+    const pageTitle = `${listing.name} | TVM Yatri`;
+    updatePageMeta({
+      title: pageTitle,
+      description: listing.description || `${listing.name} in Tiruvannamalai — verified pilgrim directory listing on TVM Yatri.`,
+      canonicalPath: pagePath,
+    });
+    trackPageView(pagePath, pageTitle);
     trackEvent('view_property', {
       property_id: listing.id,
       property_name: listing.name,
@@ -47,11 +54,11 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
       category: listing.category,
       source_page: pagePath
     });
-  }, [listing.slug, listing.name, listing.zones, listing.category, isStay]);
+  }, [listing.slug, listing.name, listing.description, listing.zones, listing.category, listing.id, isStay]);
 
   const parentHubHref = primaryHub 
-    ? (isStay ? `/stays/${primaryHub.slug}/` : `/cabs/${primaryHub.slug}/`) 
-    : (isStay ? '/stays/' : '/cabs/');
+    ? (isStay ? `/stays/${primaryHub.slug}` : `/cabs/${primaryHub.slug}`) 
+    : (isStay ? '/stays' : '/cabs');
   const parentHubLabel = primaryHub ? primaryHub.h1 : (isStay ? 'Stays' : 'Cabs');
 
   // Google Maps search query using strictly Name and Locality (never exposing private mailing address)
@@ -176,7 +183,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
               </li>
               <li aria-hidden="true" style={{ color: '#94A3B8' }}>/</li>
               <li>
-                <Link href={isStay ? '/stays/' : '/cabs/'} style={{ color: '#64748B', textDecoration: 'none', fontWeight: 500 }}>
+                <Link href={isStay ? '/stays' : '/cabs'} style={{ color: '#64748B', textDecoration: 'none', fontWeight: 500 }}>
                   {isStay ? 'Stays' : 'Cabs'}
                 </Link>
               </li>
@@ -455,7 +462,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                           property_slug: listing.slug,
                           zone: listing.zones?.[0] || '',
                           category: listing.category,
-                          source_page: isStay ? `/hotels/${listing.slug}/` : `/travels/${listing.slug}/`
+                          source_page: isStay ? `/hotels/${listing.slug}` : `/travels/${listing.slug}`
                         });
                         void trackAndFollowLink(e, mapsUrl, '_blank', p);
                       }}
@@ -564,7 +571,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                   {matchingHubs.map((hub) => (
                     <Link
                       key={hub.slug}
-                      href={isStay ? `/stays/${hub.slug}/` : `/cabs/${hub.slug}/`}
+                      href={isStay ? `/stays/${hub.slug}` : `/cabs/${hub.slug}`}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -637,8 +644,8 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
               >
                 {relatedListings.map((related) => {
                   const relatedHref = related.type === 'cab' 
-                    ? `/travels/${related.slug}/` 
-                    : `/hotels/${related.slug}/`;
+                    ? `/travels/${related.slug}` 
+                    : `/hotels/${related.slug}`;
 
                   return (
                     <article

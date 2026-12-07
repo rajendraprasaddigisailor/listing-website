@@ -22,9 +22,7 @@ function staticRouteHtmlPlugin() {
       if (!fs.existsSync(indexHtmlPath)) return;
       const html = fs.readFileSync(indexHtmlPath, 'utf-8');
       for (const route of STATIC_NAV_ROUTES) {
-        const routeDir = path.join(distDir, route);
-        fs.mkdirSync(routeDir, { recursive: true });
-        fs.writeFileSync(path.join(routeDir, 'index.html'), html, 'utf-8');
+        fs.writeFileSync(path.join(distDir, `${route}.html`), html, 'utf-8');
       }
     },
   };

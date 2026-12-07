@@ -63,7 +63,7 @@ export const NotFoundPage: React.FC = () => {
           Return Home
         </Link>
         <Link
-          to="/stays/"
+          to="/stays"
           style={{
             padding: '0.75rem 1.5rem',
             backgroundColor: '#FFFFFF',
@@ -77,7 +77,7 @@ export const NotFoundPage: React.FC = () => {
           Browse Stays
         </Link>
         <Link
-          to="/cabs/"
+          to="/cabs"
           style={{
             padding: '0.75rem 1.5rem',
             backgroundColor: '#FFFFFF',

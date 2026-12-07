@@ -46,13 +46,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
       return pathname === '/' || pathname === '';
     }
     const cleanTarget = targetPath.endsWith('/') ? targetPath.slice(0, -1) : targetPath;
-    if (targetPath === '/stays/') {
-      return pathname === cleanTarget || pathname.startsWith('/stays/') || pathname.startsWith('/hotels/');
+    if (cleanTarget === '/stays') {
+      return pathname === '/stays' || pathname.startsWith('/stays/') || pathname.startsWith('/hotels/');
     }
-    if (targetPath === '/cabs/') {
-      return pathname === cleanTarget || pathname.startsWith('/cabs/') || pathname.startsWith('/travels/');
+    if (cleanTarget === '/cabs') {
+      return pathname === '/cabs' || pathname.startsWith('/cabs/') || pathname.startsWith('/travels/');
     }
-    return pathname === cleanTarget || pathname === targetPath || pathname.startsWith(targetPath);
+    return pathname === cleanTarget || pathname.startsWith(`${cleanTarget}/`);
   };
 
   const handleNavClick = (sectionId: string, e: React.MouseEvent) => {
@@ -112,56 +112,56 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
               </li>
               <li>
                 <Link 
-                  href="/listings/" 
-                  className={`nav-link ${isNavActive('/listings/') ? 'active' : ''}`}
+                  href="/listings" 
+                  className={`nav-link ${isNavActive('/listings') ? 'active' : ''}`}
                 >
                   Listings
                 </Link>
               </li>
               <li>
                 <Link 
-                  href="/stays/" 
-                  className={`nav-link ${isNavActive('/stays/') ? 'active' : ''}`}
+                  href="/stays" 
+                  className={`nav-link ${isNavActive('/stays') ? 'active' : ''}`}
                 >
                   Stays
                 </Link>
               </li>
               <li>
                 <Link 
-                  href="/cabs/" 
-                  className={`nav-link ${isNavActive('/cabs/') ? 'active' : ''}`}
+                  href="/cabs" 
+                  className={`nav-link ${isNavActive('/cabs') ? 'active' : ''}`}
                 >
                   Cabs
                 </Link>
               </li>
               <li>
                 <Link 
-                  href="/girivalam-calendar/" 
-                  className={`nav-link ${isNavActive('/girivalam-calendar/') ? 'active' : ''}`}
+                  href="/girivalam-calendar" 
+                  className={`nav-link ${isNavActive('/girivalam-calendar') ? 'active' : ''}`}
                 >
                   Girivalam Calendar
                 </Link>
               </li>
               <li>
                 <Link 
-                  href="/ashta-lingam/" 
-                  className={`nav-link ${isNavActive('/ashta-lingam/') ? 'active' : ''}`}
+                  href="/ashta-lingam" 
+                  className={`nav-link ${isNavActive('/ashta-lingam') ? 'active' : ''}`}
                 >
                   Ashta Lingam
                 </Link>
               </li>
               <li>
                 <Link 
-                  href="/pournami-pass/" 
-                  className={`nav-link ${isNavActive('/pournami-pass/') ? 'active' : ''}`}
+                  href="/pournami-pass" 
+                  className={`nav-link ${isNavActive('/pournami-pass') ? 'active' : ''}`}
                 >
                   Pournami Pass
                 </Link>
               </li>
               <li>
                 <Link 
-                  href="/contact/" 
-                  className={`nav-link ${isNavActive('/contact/') ? 'active' : ''}`}
+                  href="/contact" 
+                  className={`nav-link ${isNavActive('/contact') ? 'active' : ''}`}
                 >
                   Contact
                 </Link>
@@ -228,32 +228,32 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
               </Link>
             </li>
             <li className="mobile-nav-item">
-              <Link href="/listings/" onClick={closeMobileMenu}>
+              <Link href="/listings" onClick={closeMobileMenu}>
                 City Directory Listings
               </Link>
             </li>
             <li className="mobile-nav-item">
-              <Link href="/stays/" onClick={closeMobileMenu}>
+              <Link href="/stays" onClick={closeMobileMenu}>
                 Stays & Ashrams
               </Link>
             </li>
             <li className="mobile-nav-item">
-              <Link href="/cabs/" onClick={closeMobileMenu}>
+              <Link href="/cabs" onClick={closeMobileMenu}>
                 Taxi & Cabs
               </Link>
             </li>
             <li className="mobile-nav-item">
-              <Link href="/girivalam-calendar/" onClick={closeMobileMenu}>
+              <Link href="/girivalam-calendar" onClick={closeMobileMenu}>
                 Girivalam Calendar
               </Link>
             </li>
             <li className="mobile-nav-item">
-              <Link href="/ashta-lingam/" onClick={closeMobileMenu}>
+              <Link href="/ashta-lingam" onClick={closeMobileMenu}>
                 Ashta Lingams & Rasi
               </Link>
             </li>
             <li className="mobile-nav-item">
-              <Link href="/pournami-pass/" onClick={closeMobileMenu}>
+              <Link href="/pournami-pass" onClick={closeMobileMenu}>
                 Annual Pournami Pass
               </Link>
             </li>
@@ -268,7 +268,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPournamiModal }) => {
               </a>
             </li>
             <li className="mobile-nav-item">
-              <Link href="/contact/" onClick={closeMobileMenu}>
+              <Link href="/contact" onClick={closeMobileMenu}>
                 Contact & Helplines
               </Link>
             </li>

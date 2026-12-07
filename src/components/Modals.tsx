@@ -197,7 +197,7 @@ export const Modals: React.FC<ModalsProps> = ({
       checkOut: '',
       guests: '',
       message: specialReq.trim() ? specialReq.trim().slice(0, 500) : `Enquiry for ${selectedStay.name} (${selectedStay.category})`,
-      source: typeof window !== 'undefined' ? window.location.pathname : `/hotels/${selectedStay.slug || ''}/`,
+      source: typeof window !== 'undefined' ? window.location.pathname : `/hotels/${selectedStay.slug || ''}`,
       status: 'new' as const
     };
 
@@ -324,7 +324,7 @@ export const Modals: React.FC<ModalsProps> = ({
       property_name: selectedRoute.title,
       property_slug: selectedRoute.slug || '',
       category: 'Taxi / Cab Services',
-      source_page: typeof window !== 'undefined' ? window.location.pathname : '/cabs/'
+      source_page: typeof window !== 'undefined' ? window.location.pathname : '/cabs'
     });
 
     const leadData = {
@@ -338,7 +338,7 @@ export const Modals: React.FC<ModalsProps> = ({
       checkOut: tripType,
       guests: vehicleType,
       message: `${vehicleType} • ${tripType} • Pickup: ${pickupDateTime || 'As scheduled'} • Distance: ${selectedRoute.distance}`.slice(0, 500),
-      source: typeof window !== 'undefined' ? window.location.pathname : `/cabs/${selectedRoute.slug || ''}/`,
+      source: typeof window !== 'undefined' ? window.location.pathname : (selectedRoute.slug ? `/cabs/${selectedRoute.slug}` : '/cabs'),
       status: 'new' as const
     };
 

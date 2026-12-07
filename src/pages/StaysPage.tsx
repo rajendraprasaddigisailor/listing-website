@@ -23,10 +23,10 @@ export const StaysPage: React.FC = () => {
     updatePageMeta({
       title,
       description: 'Find verified hotels, lodges, homestays, and ashrams in Tiruvannamalai near Arunachaleswarar Temple, Sri Ramanasramam, and Girivalam Road.',
-      canonicalPath: '/stays/',
+      canonicalPath: '/stays',
     });
     cleanLegacyHash();
-    trackPageView('/stays/', title);
+    trackPageView('/stays', title);
   }, []);
 
   return (
@@ -73,7 +73,7 @@ export const StaysPage: React.FC = () => {
               {Object.values(STAY_HUBS).map((hub) => (
                 <Link
                   key={hub.slug}
-                  to={`/stays/${hub.slug}/`}
+                  to={`/stays/${hub.slug}`}
                   style={{
                     display: 'flex',
                     flexDirection: 'column',

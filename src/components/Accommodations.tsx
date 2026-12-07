@@ -117,7 +117,7 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
             className={`filter-chip ${activeFilter === 'all' ? 'active' : ''}`}
             onClick={() => {
               setActiveFilter('all');
-              trackEvent('filter_used', { chip_name: 'All Accommodations', category: 'all', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays/' });
+              trackEvent('filter_used', { chip_name: 'All Accommodations', category: 'all', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays' });
             }}
           >
             All Accommodations ({activeStays.length})
@@ -126,7 +126,7 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
             className={`filter-chip ${activeFilter === 'temple' ? 'active' : ''}`}
             onClick={() => {
               setActiveFilter('temple');
-              trackEvent('filter_used', { chip_name: 'Near Temple', category: 'temple', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays/' });
+              trackEvent('filter_used', { chip_name: 'Near Temple', category: 'temple', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays' });
             }}
           >
             Near Temple
@@ -135,7 +135,7 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
             className={`filter-chip ${activeFilter === 'girivalam' ? 'active' : ''}`}
             onClick={() => {
               setActiveFilter('girivalam');
-              trackEvent('filter_used', { chip_name: 'Girivalam Path', category: 'girivalam', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays/' });
+              trackEvent('filter_used', { chip_name: 'Girivalam Path', category: 'girivalam', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays' });
             }}
           >
             Girivalam Path
@@ -144,7 +144,7 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
             className={`filter-chip ${activeFilter === 'resort' ? 'active' : ''}`}
             onClick={() => {
               setActiveFilter('resort');
-              trackEvent('filter_used', { chip_name: 'Luxury & Resorts', category: 'resort', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays/' });
+              trackEvent('filter_used', { chip_name: 'Luxury & Resorts', category: 'resort', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays' });
             }}
           >
             Luxury & Resorts
@@ -153,7 +153,7 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
             className={`filter-chip ${activeFilter === 'ashram' ? 'active' : ''}`}
             onClick={() => {
               setActiveFilter('ashram');
-              trackEvent('filter_used', { chip_name: 'Spiritual Ashrams', category: 'ashram', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays/' });
+              trackEvent('filter_used', { chip_name: 'Spiritual Ashrams', category: 'ashram', source_page: typeof window !== 'undefined' ? window.location.pathname : '/stays' });
             }}
           >
             Spiritual Ashrams
@@ -230,7 +230,7 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
           <div className="stays-grid">
             {filteredStays.slice(0, visibleCount).map((stay) => {
               const slug = stay.slug || slugify(stay.name);
-              const detailHref = `/hotels/${slug}/`;
+              const detailHref = `/hotels/${slug}`;
 
               const placeholderImg = getCategoryPlaceholderImage(stay.category, stay.zones);
               const imgSrc = (stay.image && stay.image.trim() !== '') ? stay.image : placeholderImg;

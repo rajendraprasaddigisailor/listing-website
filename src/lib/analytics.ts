@@ -15,6 +15,7 @@ import type React from 'react';
 import { collection, doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { isDev } from '../utils/envUtils';
+import { stripTrailingSlash } from './urls';
 
 declare global {
   interface Window {
@@ -314,7 +315,10 @@ let lastTrackedTime = 0;
 export function trackPageView(page_path?: string, page_title?: string): void {
   if (typeof window === 'undefined') return;
 
-  const path = page_path || (window.location.pathname + window.location.search) || '/';
+  const rawPath = page_path || (window.location.pathname + window.location.search) || '/';
+  const [pathnamePart, searchPart] = rawPath.split('?');
+  const cleanPathname = stripTrailingSlash(pathnamePart || '/');
+  const path = searchPart ? `${cleanPathname}?${searchPart}` : cleanPathname;
 
   // Requirement 2: Do not send any analytics from /admin routes
   if (path.startsWith('/admin') || window.location.pathname.startsWith('/admin')) {

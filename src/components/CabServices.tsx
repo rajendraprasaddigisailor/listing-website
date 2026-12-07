@@ -93,7 +93,7 @@ export const CabServices: React.FC<CabServicesProps> = ({ onSelectRoute, onOpenG
           <div className="routes-grid">
             {activeCabs.map((route) => {
               const slug = route.slug || slugify(route.title);
-              const detailHref = `/travels/${slug}/`;
+              const detailHref = `/travels/${slug}`;
 
               return (
                 <article key={route.id} className="route-card">
@@ -161,7 +161,7 @@ export const CabServices: React.FC<CabServicesProps> = ({ onSelectRoute, onOpenG
           <button className="btn-outline-lg" onClick={() => {
             trackEvent('cab_enquiry_click', {
               category: 'Taxi / Cab Services',
-              source_page: typeof window !== 'undefined' ? window.location.pathname : '/cabs/'
+              source_page: typeof window !== 'undefined' ? window.location.pathname : '/cabs'
             });
             onOpenGeneralCabModal();
           }}>

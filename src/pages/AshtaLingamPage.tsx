@@ -20,10 +20,10 @@ export const AshtaLingamPage: React.FC = () => {
     updatePageMeta({
       title,
       description: 'Explore the 8 sacred Ashta Lingam shrines along the 14 km Tiruvannamalai Girivalam path and find your presiding Lingam by Zodiac Rasi.',
-      canonicalPath: '/ashta-lingam/',
+      canonicalPath: '/ashta-lingam',
     });
     cleanLegacyHash();
-    trackPageView('/ashta-lingam/', title);
+    trackPageView('/ashta-lingam', title);
   }, []);
 
   return (

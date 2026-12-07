@@ -9,6 +9,7 @@ import { usePortalContext } from '../context/PortalContext';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
 import { trackClick, trackPageView, trackAndFollowLink } from '../services/analyticsService';
 import { cleanLegacyHash } from '../utils/navigation';
+import { updatePageMeta } from '../utils/seo';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { Modals } from './Modals';
@@ -200,10 +201,13 @@ export const HubPage: React.FC<HubPageProps> = ({
 
   useEffect(() => {
     cleanLegacyHash();
-    trackPageView(
-      hubType === 'stay' ? `/stays/${hub.slug}/` : `/cabs/${hub.slug}/`,
-      hub.metaTitle
-    );
+    const hubPath = hubType === 'stay' ? `/stays/${hub.slug}` : `/cabs/${hub.slug}`;
+    updatePageMeta({
+      title: hub.metaTitle,
+      description: hub.metaDescription,
+      canonicalPath: hubPath,
+    });
+    trackPageView(hubPath, hub.metaTitle);
 
     // Hub pages with < 2 listings get noindex; >= 2 listings become index, follow
     let robotsMeta = document.querySelector('meta[name="robots"]');
@@ -291,7 +295,7 @@ export const HubPage: React.FC<HubPageProps> = ({
           <div className="container" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: '#64748B' }}>
             <Link href="/" style={{ color: '#64748B', textDecoration: 'none' }}>Home</Link>
             <span>/</span>
-            <Link href={hubType === 'stay' ? '/stays/' : '/cabs/'} style={{ color: '#64748B', textDecoration: 'none' }}>
+            <Link href={hubType === 'stay' ? '/stays' : '/cabs'} style={{ color: '#64748B', textDecoration: 'none' }}>
               {hubType === 'stay' ? 'Stays' : 'Cabs'}
             </Link>
             <span>/</span>
@@ -494,7 +498,7 @@ export const HubPage: React.FC<HubPageProps> = ({
               >
                 {sortedListings.map((item) => {
                   const slug = item.slug || slugify(item.name);
-                  const detailHref = item.type === 'cab' ? `/travels/${slug}/` : `/hotels/${slug}/`;
+                  const detailHref = item.type === 'cab' ? `/travels/${slug}` : `/hotels/${slug}`;
 
                   const placeholderImg = getCategoryPlaceholderImage(item.category, item.zones);
                   const imgSrc = (item.image && item.image.trim() !== '') ? item.image : placeholderImg;
@@ -921,7 +925,7 @@ export const HubPage: React.FC<HubPageProps> = ({
                 }}
               >
                 {relatedHubs.map((related) => {
-                  const href = hubType === 'stay' ? `/stays/${related.slug}/` : `/cabs/${related.slug}/`;
+                  const href = hubType === 'stay' ? `/stays/${related.slug}` : `/cabs/${related.slug}`;
                   return (
                     <Link
                       key={related.slug}

@@ -70,7 +70,7 @@ export function cleanLegacyHash(): void {
   const rawHash = window.location.hash.replace(/^#/, '').toLowerCase();
   if (rawHash === 'stays') {
     if (window.location.pathname !== '/stays/' && window.location.pathname !== '/stays') {
-      window.location.replace('/stays/');
+      window.location.replace('/stays');
       return;
     }
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -79,7 +79,7 @@ export function cleanLegacyHash(): void {
 
   if (rawHash === 'cabs') {
     if (window.location.pathname !== '/cabs/' && window.location.pathname !== '/cabs') {
-      window.location.replace('/cabs/');
+      window.location.replace('/cabs');
       return;
     }
     window.history.replaceState(null, '', window.location.pathname + window.location.search);

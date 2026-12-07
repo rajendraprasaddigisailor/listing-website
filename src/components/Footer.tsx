@@ -201,9 +201,9 @@ export const Footer: React.FC<FooterProps> = ({ onNotify }) => {
           <div>
             <h4 className="footer-col-title">Sacred Landmarks</h4>
             <ul className="footer-links-list">
-              <li><Link href="/stays/near-arunachaleswarar-temple/">Arunachaleswarar Temple (East Gopuram)</Link></li>
-              <li><Link href="/stays/near-ramanasramam/">Sri Ramanasramam (Chengam Road)</Link></li>
-              <li><Link href="/stays/">Yogi Ramsuratkumar Ashram</Link></li>
+              <li><Link href="/stays/near-arunachaleswarar-temple">Arunachaleswarar Temple (East Gopuram)</Link></li>
+              <li><Link href="/stays/near-ramanasramam">Sri Ramanasramam (Chengam Road)</Link></li>
+              <li><Link href="/stays">Yogi Ramsuratkumar Ashram</Link></li>
               <li><a href="/" onClick={(e) => navigateToSection('ashta-lingam', e)}>Indra Lingam (1st Cardinal Shrine)</a></li>
               <li><a href="/" onClick={(e) => navigateToSection('ashta-lingam', e)}>Yama Lingam (3rd Cardinal Shrine)</a></li>
               <li><a href="/" onClick={(e) => navigateToSection('ashta-lingam', e)}>Kubera Lingam (7th Cardinal Shrine)</a></li>

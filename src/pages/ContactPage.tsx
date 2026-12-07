@@ -21,10 +21,10 @@ export const ContactPage: React.FC = () => {
     updatePageMeta({
       title,
       description: 'Contact TVM Yatri Tiruvannamalai Pilgrim Support Desk at 517, Thamarai Nagar, Thiruvannamalai 606601 for stay enquiries, cabs, and Girivalam guidance.',
-      canonicalPath: '/contact/',
+      canonicalPath: '/contact',
     });
     cleanLegacyHash();
-    trackPageView('/contact/', title);
+    trackPageView('/contact', title);
   }, []);
 
   return (

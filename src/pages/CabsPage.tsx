@@ -24,10 +24,10 @@ export const CabsPage: React.FC = () => {
     updatePageMeta({
       title,
       description: 'Book verified airport taxis, Chennai and Bangalore highway cabs, and local Tiruvannamalai Girivalam auto tours with TVM Yatri.',
-      canonicalPath: '/cabs/',
+      canonicalPath: '/cabs',
     });
     cleanLegacyHash();
-    trackPageView('/cabs/', title);
+    trackPageView('/cabs', title);
   }, []);
 
   const handleOpenGeneralCabModal = () => {
@@ -82,7 +82,7 @@ export const CabsPage: React.FC = () => {
               {Object.values(CAB_HUBS).map((hub) => (
                 <Link
                   key={hub.slug}
-                  to={`/cabs/${hub.slug}/`}
+                  to={`/cabs/${hub.slug}`}
                   style={{
                     display: 'flex',
                     flexDirection: 'column',

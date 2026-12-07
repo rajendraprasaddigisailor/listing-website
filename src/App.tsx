@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { stripTrailingSlash } from './lib/urls';
 import { ThemeProvider } from './context/ThemeContext';
 import { PortalProvider } from './context/PortalContext';
 import { HomePage } from './pages/HomePage';
@@ -35,11 +36,20 @@ function ScrollToTop() {
   return null;
 }
 
+function TrailingSlashRedirect() {
+  const { pathname, search, hash } = useLocation();
+  if (pathname.length > 1 && pathname.endsWith('/')) {
+    return <Navigate to={`${stripTrailingSlash(pathname)}${search}${hash}`} replace />;
+  }
+  return null;
+}
+
 export function App() {
   return (
     <ThemeProvider>
       <PortalProvider>
         <BrowserRouter>
+          <TrailingSlashRedirect />
           <ScrollToTop />
           <Routes>
             {/* 1. Home Portal */}

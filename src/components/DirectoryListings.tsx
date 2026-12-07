@@ -241,7 +241,7 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
             {displayedListings.map(listing => {
               const isCab = listing.category === 'Taxi / Cab Services';
               const slug = listing.slug || slugify(listing.name);
-              const detailHref = isCab ? `/travels/${slug}/` : `/hotels/${slug}/`;
+              const detailHref = isCab ? `/travels/${slug}` : `/hotels/${slug}`;
 
               const placeholderImg = getCategoryPlaceholderImage(listing.category, listing.zones);
               const imgSrc = listing.image && listing.image.trim() !== '' ? listing.image : placeholderImg;

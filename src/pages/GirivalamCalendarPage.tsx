@@ -22,10 +22,10 @@ export const GirivalamCalendarPage: React.FC = () => {
     updatePageMeta({
       title,
       description: 'Official Tiruvannamalai Pournami Girivalam calendar with exact full moon timings, auspicious dates, and stay booking assistance.',
-      canonicalPath: '/girivalam-calendar/',
+      canonicalPath: '/girivalam-calendar',
     });
     cleanLegacyHash();
-    trackPageView('/girivalam-calendar/', title);
+    trackPageView('/girivalam-calendar', title);
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {

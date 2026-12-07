@@ -3334,8 +3334,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExit, user, on
                 await addListing(savedListing);
               }
               const pagePath = savedListing.category === 'Taxi / Cab Services' 
-                ? `/travels/${savedListing.slug}/` 
-                : `/hotels/${savedListing.slug}/`;
+                ? `/travels/${savedListing.slug}` 
+                : `/hotels/${savedListing.slug}`;
               showNotification(`Saved. Visible in the directory now. The page ${pagePath} goes live after the next build and deploy.`);
               setListingModal({ open: false, item: null });
             } catch (err: any) {

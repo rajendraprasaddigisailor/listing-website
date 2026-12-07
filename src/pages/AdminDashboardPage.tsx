@@ -21,13 +21,13 @@ export const AdminDashboardPage: React.FC = () => {
           if (authResult.isAuthorized) {
             setIsAuthorized(true);
           } else {
-            navigate('/admin/login/');
+            navigate('/admin/login');
           }
         } catch {
-          navigate('/admin/login/');
+          navigate('/admin/login');
         }
       } else {
-        navigate('/admin/login/');
+        navigate('/admin/login');
       }
       setIsLoading(false);
     });
@@ -42,7 +42,7 @@ export const AdminDashboardPage: React.FC = () => {
   const handleSignOut = async () => {
     try {
       await signOut(auth);
-      navigate('/admin/login/');
+      navigate('/admin/login');
     } catch (err) {
       console.error('Sign out error:', err);
     }

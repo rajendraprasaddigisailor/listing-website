@@ -14,7 +14,7 @@ export const AdminLoginPage: React.FC = () => {
   };
 
   const handleLoginSuccess = () => {
-    navigate('/admin/dashboard/');
+    navigate('/admin/dashboard');
   };
 
   return (

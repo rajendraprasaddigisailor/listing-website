@@ -21,10 +21,10 @@ export const ListingsPage: React.FC = () => {
     updatePageMeta({
       title,
       description: 'Browse verified hotels, lodges, homestays, ashrams, and pilgrim travel services in Tiruvannamalai near Arunachaleswarar Temple and Girivalam Road.',
-      canonicalPath: '/listings/',
+      canonicalPath: '/listings',
     });
     cleanLegacyHash();
-    trackPageView('/listings/', title);
+    trackPageView('/listings', title);
   }, []);
 
   return (

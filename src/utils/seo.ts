@@ -1,4 +1,4 @@
-const SITE_ORIGIN = 'https://tvmyatri.com';
+import { absoluteUrl } from '../lib/urls';
 
 export interface PageMetaOptions {
   title: string;
@@ -7,8 +7,8 @@ export interface PageMetaOptions {
 }
 
 /**
- * Updates document <title>, <meta name="description">, and <link rel="canonical">
- * for the active route.
+ * Updates document <title>, <meta name="description">, <link rel="canonical">,
+ * and Open Graph / Twitter URLs for the active route.
  */
 export function updatePageMeta({ title, description, canonicalPath }: PageMetaOptions): void {
   if (typeof document === 'undefined') return;
@@ -23,8 +23,7 @@ export function updatePageMeta({ title, description, canonicalPath }: PageMetaOp
   }
   descMeta.setAttribute('content', description);
 
-  const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
-  const canonicalUrl = `${SITE_ORIGIN}${normalizedPath}`;
+  const canonicalUrl = absoluteUrl(canonicalPath);
 
   let canonicalLink = document.querySelector('link[rel="canonical"]');
   if (!canonicalLink) {
@@ -33,4 +32,10 @@ export function updatePageMeta({ title, description, canonicalPath }: PageMetaOp
     document.head.appendChild(canonicalLink);
   }
   canonicalLink.setAttribute('href', canonicalUrl);
+
+  const ogUrl = document.querySelector('meta[property="og:url"]');
+  if (ogUrl) ogUrl.setAttribute('content', canonicalUrl);
+
+  const twUrl = document.querySelector('meta[name="twitter:url"]');
+  if (twUrl) twUrl.setAttribute('content', canonicalUrl);
 }

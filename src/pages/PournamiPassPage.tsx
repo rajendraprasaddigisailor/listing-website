@@ -20,10 +20,10 @@ export const PournamiPassPage: React.FC = () => {
     updatePageMeta({
       title,
       description: 'Annual Pournami Pilgrimage Desk for regular Tiruvannamalai devotees: advance Pournami stay coordination, transit, and local guidance.',
-      canonicalPath: '/pournami-pass/',
+      canonicalPath: '/pournami-pass',
     });
     cleanLegacyHash();
-    trackPageView('/pournami-pass/', title);
+    trackPageView('/pournami-pass', title);
   }, []);
 
   return (

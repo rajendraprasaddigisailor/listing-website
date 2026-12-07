@@ -60,7 +60,7 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
   const titleLayoutId = shouldReduceMotion ? undefined : `title-${sectionId}-${listing.id}`;
 
   const isCab = listing.type === 'cab' || listing.category === 'Taxi / Cab Services';
-  const detailHref = isCab ? `/travels/${listing.slug}/` : `/hotels/${listing.slug}/`;
+  const detailHref = isCab ? `/travels/${listing.slug}` : `/hotels/${listing.slug}`;
   const effectivePhone = listing.phone;
   const hasPhone = Boolean(effectivePhone);
   const hasWhatsApp = Boolean(listing.whatsappNumber);
