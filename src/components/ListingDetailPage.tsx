@@ -8,7 +8,7 @@ import { DockNavigation } from './DockNavigation';
 import { Modals } from './Modals';
 import { Toast } from './Toast';
 import { buildTelLink, buildWhatsAppLink, formatPhoneDisplay } from '../utils/phoneUtils';
-import { trackClickEvent, trackPageView, trackEvent } from '../services/analyticsService';
+import { trackClickEvent, trackPageView, trackEvent, trackAndFollowLink } from '../services/analyticsService';
 import { cleanLegacyHash } from '../utils/navigation';
 import type { ListingDetail } from '../data/listingDetails';
 import type { HubConfig } from '../data/hubConfig';
@@ -58,38 +58,32 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
   const mapsSearchQuery = encodeURIComponent(`${listing.name} ${listing.locality} Tiruvannamalai`);
   const mapsUrl = listing.googleMapsUrl || `https://www.google.com/maps/search/?api=1&query=${mapsSearchQuery}`;
 
-  const handleCallClick = () => {
-    trackEvent('call_click', {
-      property_id: listing.id,
-      property_name: listing.name,
-      property_slug: listing.slug,
-      zone: listing.zones?.[0] || '',
-      category: listing.category,
-      source_page: isStay ? `/hotels/${listing.slug}/` : `/travels/${listing.slug}/`
-    });
-    trackClickEvent({
+  const handleCallClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const href = buildTelLink(listing.phone);
+    const p = trackClickEvent({
       listing_id: listing.id,
       listing_name: listing.name,
       listing_type: listing.type,
-      event_type: 'call_click'
+      event_type: 'call_click',
+      property_slug: listing.slug,
+      zone: listing.zones?.[0] || '',
+      category: listing.category,
     });
+    void trackAndFollowLink(e, href, '_self', p);
   };
 
-  const handleWhatsAppClick = () => {
-    trackEvent('whatsapp_click', {
-      property_id: listing.id,
-      property_name: listing.name,
-      property_slug: listing.slug,
-      zone: listing.zones?.[0] || '',
-      category: listing.category,
-      source_page: isStay ? `/hotels/${listing.slug}/` : `/travels/${listing.slug}/`
-    });
-    trackClickEvent({
+  const handleWhatsAppClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const href = buildWhatsAppLink(listing.whatsappNumber, listing.name);
+    const p = trackClickEvent({
       listing_id: listing.id,
       listing_name: listing.name,
       listing_type: listing.type,
-      event_type: 'whatsapp_click'
+      event_type: 'whatsapp_click',
+      property_slug: listing.slug,
+      zone: listing.zones?.[0] || '',
+      category: listing.category,
     });
+    void trackAndFollowLink(e, href, '_blank', p);
   };
 
   const handleBookClick = () => {
@@ -454,8 +448,8 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                       href={mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => {
-                        trackEvent('directions_click', {
+                      onClick={(e) => {
+                        const p = trackEvent('directions_click', {
                           property_id: listing.id,
                           property_name: listing.name,
                           property_slug: listing.slug,
@@ -463,6 +457,7 @@ export const ListingDetailPage: React.FC<ListingDetailPageProps> = ({
                           category: listing.category,
                           source_page: isStay ? `/hotels/${listing.slug}/` : `/travels/${listing.slug}/`
                         });
+                        void trackAndFollowLink(e, mapsUrl, '_blank', p);
                       }}
                       style={{
                         display: 'inline-flex',

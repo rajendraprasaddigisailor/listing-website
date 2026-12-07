@@ -3,7 +3,7 @@ import { Link } from './Link';
 import type { ListingItem, ListingType } from '../types';
 import { usePortalContext } from '../context/PortalContext';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
-import { trackClickEvent, trackEvent } from '../services/analyticsService';
+import { trackClickEvent, trackEvent, trackAndFollowLink } from '../services/analyticsService';
 import { slugify } from '../utils/slugUtils';
 import { matchesCategoryFilter, getCategoryPlaceholderImage } from '../utils/categoryUtils';
 
@@ -23,8 +23,8 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
     return listing.category === 'Taxi / Cab Services' ? 'cab' : 'stay';
   };
 
-  const handleCallClick = (listing: ListingItem) => {
-    trackClickEvent({
+  const handleCallClick = (e: React.MouseEvent<HTMLAnchorElement>, listing: ListingItem, href: string) => {
+    const p = trackClickEvent({
       listing_id: listing.id,
       listing_name: listing.name,
       listing_type: getListingType(listing),
@@ -33,10 +33,11 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
       category: listing.category,
       zone: listing.zones?.[0] || listing.location,
     });
+    void trackAndFollowLink(e, href, '_self', p);
   };
 
-  const handleWhatsAppClick = (listing: ListingItem) => {
-    trackClickEvent({
+  const handleWhatsAppClick = (e: React.MouseEvent<HTMLAnchorElement>, listing: ListingItem, href: string) => {
+    const p = trackClickEvent({
       listing_id: listing.id,
       listing_name: listing.name,
       listing_type: getListingType(listing),
@@ -45,6 +46,7 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
       category: listing.category,
       zone: listing.zones?.[0] || listing.location,
     });
+    void trackAndFollowLink(e, href, '_blank', p);
   };
 
   const handleBookClick = (listing: ListingItem) => {
@@ -345,7 +347,7 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
                     <div style={{ display: 'grid', gridTemplateColumns: listing.whatsappNumber ? '1fr 1fr' : '1fr', gap: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed #E2E8F0' }}>
                       <a
                         href={buildTelLink(listing.phone || listing.contactNumber)}
-                        onClick={() => handleCallClick(listing)}
+                        onClick={(e) => handleCallClick(e, listing, buildTelLink(listing.phone || listing.contactNumber))}
                         className="btn-listing-action btn-listing-call"
                         style={{
                           display: 'inline-flex',
@@ -376,7 +378,7 @@ export const DirectoryListings: React.FC<DirectoryListingsProps> = ({ onSelectLi
                           href={buildWhatsAppLink(listing.whatsappNumber, listing.name)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() => handleWhatsAppClick(listing)}
+                          onClick={(e) => handleWhatsAppClick(e, listing, buildWhatsAppLink(listing.whatsappNumber, listing.name))}
                           className="btn-listing-action btn-listing-whatsapp"
                           style={{
                             display: 'inline-flex',

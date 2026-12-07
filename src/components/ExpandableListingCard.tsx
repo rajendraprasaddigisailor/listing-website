@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Link } from './Link';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
-import { trackClickEvent, sendGAEvent } from '../services/analyticsService';
+import { trackClickEvent, sendGAEvent, trackAndFollowLink } from '../services/analyticsService';
 import type { ListingType } from '../types';
 import { getCategoryPlaceholderImage } from '../utils/categoryUtils';
 
@@ -337,7 +337,8 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                     href={buildTelLink(effectivePhone)}
                     onClick={(e) => {
                       e.stopPropagation();
-                      trackClickEvent({
+                      const href = buildTelLink(effectivePhone);
+                      const p = trackClickEvent({
                         listing_id: listing.id,
                         listing_name: listing.name,
                         listing_type: listing.type,
@@ -345,6 +346,7 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                         property_slug: listing.slug,
                         category: listing.category
                       });
+                      void trackAndFollowLink(e, href, '_self', p);
                     }}
                     className="btn-listing-action btn-listing-call"
                     title={`Call ${listing.name}`}
@@ -364,7 +366,8 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                     rel="noopener noreferrer"
                     onClick={(e) => {
                       e.stopPropagation();
-                      trackClickEvent({
+                      const href = buildWhatsAppLink(listing.whatsappNumber, listing.name);
+                      const p = trackClickEvent({
                         listing_id: listing.id,
                         listing_name: listing.name,
                         listing_type: listing.type,
@@ -372,6 +375,7 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                         property_slug: listing.slug,
                         category: listing.category
                       });
+                      void trackAndFollowLink(e, href, '_blank', p);
                     }}
                     className="btn-listing-action btn-listing-whatsapp"
                     title={`WhatsApp enquiry for ${listing.name}`}
@@ -573,7 +577,8 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                               href={buildTelLink(effectivePhone)}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                trackClickEvent({
+                                const href = buildTelLink(effectivePhone);
+                                const p = trackClickEvent({
                                   listing_id: listing.id,
                                   listing_name: listing.name,
                                   listing_type: listing.type,
@@ -581,6 +586,7 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                                   property_slug: listing.slug,
                                   category: listing.category
                                 });
+                                void trackAndFollowLink(e, href, '_self', p);
                               }}
                               className="btn-listing-action btn-listing-call"
                               style={{
@@ -614,7 +620,8 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                               rel="noopener noreferrer"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                trackClickEvent({
+                                const href = buildWhatsAppLink(listing.whatsappNumber, listing.name);
+                                const p = trackClickEvent({
                                   listing_id: listing.id,
                                   listing_name: listing.name,
                                   listing_type: listing.type,
@@ -622,6 +629,7 @@ export const ExpandableListingCard: React.FC<ExpandableListingCardProps> = ({
                                   property_slug: listing.slug,
                                   category: listing.category
                                 });
+                                void trackAndFollowLink(e, href, '_blank', p);
                               }}
                               className="btn-listing-action btn-listing-whatsapp"
                               style={{

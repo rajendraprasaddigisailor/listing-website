@@ -11,6 +11,7 @@
  * ============================================================================
  */
 
+import type React from 'react';
 import { collection, doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { isDev } from '../utils/envUtils';
@@ -140,8 +141,8 @@ function isThrottled(sessionId: string, type: string, propertyId: string): boole
  * PART A: GA4 Event Tracking
  * PART B: Firestore Click Logging
  */
-export function trackEvent(name: string, params?: AnalyticsEventParams): void {
-  if (typeof window === 'undefined') return;
+export function trackEvent(name: string, params?: AnalyticsEventParams): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
 
   if (isDev) {
     console.log(`[Analytics dev] trackEvent called: "${name}"`, params);
@@ -152,7 +153,7 @@ export function trackEvent(name: string, params?: AnalyticsEventParams): void {
     if (isDev) {
       console.log(`[Analytics dev] Skipped event "${name}": Currently on /admin route`);
     }
-    return;
+    return Promise.resolve();
   }
 
   const deviceType = getDeviceType();
@@ -205,7 +206,7 @@ export function trackEvent(name: string, params?: AnalyticsEventParams): void {
       if (isDev) {
         console.warn(`[Analytics dev] Skipped Firestore write for "${name}": Admin check returned true`);
       }
-      return;
+      return Promise.resolve();
     }
 
     // Check 2: Bot check
@@ -213,7 +214,7 @@ export function trackEvent(name: string, params?: AnalyticsEventParams): void {
       if (isDev) {
         console.warn(`[Analytics dev] Skipped Firestore write for "${name}": Bot detected (webdriver: ${navigator.webdriver})`);
       }
-      return;
+      return Promise.resolve();
     }
 
     const sessionId = getAnonymousSessionId();
@@ -224,14 +225,13 @@ export function trackEvent(name: string, params?: AnalyticsEventParams): void {
       if (isDev) {
         console.warn(`[Analytics dev] Skipped Firestore write for "${name}": 30s rate-limit throttled for session ${sessionId} and property ${propertyId}`);
       }
-      return;
+      return Promise.resolve();
     }
 
     if (isDev) {
       console.log(`[Analytics dev] Attempting Firestore write to "clickEvents" for "${name}"`, { sessionId, propertyId });
     }
 
-    // Fire-and-forget write to Firestore; logs error to dev console
     try {
       const docRef = doc(collection(db, 'clickEvents'));
       const clickDoc = {
@@ -246,10 +246,10 @@ export function trackEvent(name: string, params?: AnalyticsEventParams): void {
         createdAt: serverTimestamp()
       };
 
-      setDoc(docRef, clickDoc)
+      return setDoc(docRef, clickDoc)
         .then(() => {
           if (isDev) {
-            console.log(`[Analytics dev] Successfully wrote clickEvent "${docRef.id}" to Firestore`);
+            console.log(`tracked ${name} ${propertyId}`);
           }
         })
         .catch((err: any) => {
@@ -257,7 +257,50 @@ export function trackEvent(name: string, params?: AnalyticsEventParams): void {
         });
     } catch (err: any) {
       console.error(`[Analytics] Unexpected error preparing clickEvents write:`, err);
+      return Promise.resolve();
     }
+  }
+
+  return Promise.resolve();
+}
+
+/**
+ * Waits up to `timeoutMs` (default 400ms) for the tracking write to finish before
+ * following an external link (tel:, wa.me, Google Maps). Always opens the link
+ * even if the write fails or times out.
+ */
+export async function trackAndFollowLink(
+  e: React.MouseEvent<HTMLAnchorElement>,
+  href: string,
+  target: '_blank' | '_self' | undefined,
+  trackPromise: Promise<void>,
+  timeoutMs = 400
+): Promise<void> {
+  if (!href) return;
+
+  // Allow modifier clicks (Cmd/Ctrl/Shift/Middle click) to work natively
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+    return;
+  }
+
+  e.preventDefault();
+
+  try {
+    await Promise.race([
+      trackPromise.catch(() => {}),
+      new Promise<void>((resolve) => setTimeout(resolve, timeoutMs)),
+    ]);
+  } catch {
+    // Never block link navigation
+  }
+
+  if (target === '_blank') {
+    const opened = window.open(href, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      window.location.href = href;
+    }
+  } else {
+    window.location.href = href;
   }
 }
 

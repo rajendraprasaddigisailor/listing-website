@@ -3,7 +3,7 @@ import { Link } from './Link';
 import type { StayItem } from '../types';
 import { usePortalContext } from '../context/PortalContext';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
-import { trackClickEvent, trackEvent } from '../services/analyticsService';
+import { trackClickEvent, trackEvent, trackAndFollowLink } from '../services/analyticsService';
 import { slugify } from '../utils/slugUtils';
 import { isAccommodationCategory, getCategoryPlaceholderImage } from '../utils/categoryUtils';
 
@@ -338,15 +338,19 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
                       <div style={{ display: 'grid', gridTemplateColumns: stay.whatsappNumber ? '1fr 1fr' : '1fr', gap: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed #E2E8F0', width: '100%' }}>
                         <a
                           href={buildTelLink(stay.phone)}
-                          onClick={() => trackClickEvent({
-                            listing_id: stay.id,
-                            listing_name: stay.name,
-                            listing_type: 'stay',
-                            event_type: 'call_click',
-                            property_slug: stay.slug || slugify(stay.name),
-                            category: stay.category,
-                            zone: stay.zones?.[0] || stay.locality,
-                          })}
+                          onClick={(e) => {
+                            const href = buildTelLink(stay.phone);
+                            const p = trackClickEvent({
+                              listing_id: stay.id,
+                              listing_name: stay.name,
+                              listing_type: 'stay',
+                              event_type: 'call_click',
+                              property_slug: stay.slug || slugify(stay.name),
+                              category: stay.category,
+                              zone: stay.zones?.[0] || stay.locality,
+                            });
+                            void trackAndFollowLink(e, href, '_self', p);
+                          }}
                           className="btn-listing-action btn-listing-call"
                           style={{
                             display: 'inline-flex',
@@ -377,15 +381,19 @@ export const Accommodations: React.FC<AccommodationsProps> = ({
                             href={buildWhatsAppLink(stay.whatsappNumber, stay.name)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            onClick={() => trackClickEvent({
-                              listing_id: stay.id,
-                              listing_name: stay.name,
-                              listing_type: 'stay',
-                              event_type: 'whatsapp_click',
-                              property_slug: stay.slug || slugify(stay.name),
-                              category: stay.category,
-                              zone: stay.zones?.[0] || stay.locality,
-                            })}
+                            onClick={(e) => {
+                              const href = buildWhatsAppLink(stay.whatsappNumber!, stay.name);
+                              const p = trackClickEvent({
+                                listing_id: stay.id,
+                                listing_name: stay.name,
+                                listing_type: 'stay',
+                                event_type: 'whatsapp_click',
+                                property_slug: stay.slug || slugify(stay.name),
+                                category: stay.category,
+                                zone: stay.zones?.[0] || stay.locality,
+                              });
+                              void trackAndFollowLink(e, href, '_blank', p);
+                            }}
                             className="btn-listing-action btn-listing-whatsapp"
                             style={{
                               display: 'inline-flex',

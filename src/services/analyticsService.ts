@@ -10,8 +10,8 @@
 
 import { logClickToFirestore, getFirestoreClicks, incrementListingStats } from './firebaseService';
 import { getEnv, isDev } from '../utils/envUtils';
-import { trackEvent } from '../lib/analytics';
-export { trackEvent };
+import { trackEvent, trackAndFollowLink } from '../lib/analytics';
+export { trackEvent, trackAndFollowLink };
 import type { 
   ClickEventType, 
   ListingType, 
@@ -183,7 +183,7 @@ export async function trackClick(params: {
   const timestamp_ms = now.getTime();
 
   // 1. Dispatch through standard trackEvent (GA4 + clickEvents collection)
-  trackEvent(params.event_type, {
+  const clickEventPromise = trackEvent(params.event_type, {
     property_id: params.listing_id,
     property_name: params.listing_name,
     property_slug: params.property_slug,
@@ -215,27 +215,26 @@ export async function trackClick(params: {
     }
   }
 
-  // 3. Persist to Firestore backend collection: 'clicks'
-  // Wrapped in its own try/catch so database errors NEVER affect GA4 or UI behavior
-  try {
-    await logClickToFirestore({
-      listing_id: params.listing_id,
-      listing_name: params.listing_name,
-      listing_type: params.listing_type,
-      event_type: params.event_type,
-      timestamp,
-      timestamp_ms
-    });
-  } catch (err) {
+  // 3. Persist to Firestore backend collection: 'clicks' in parallel
+  logClickToFirestore({
+    listing_id: params.listing_id,
+    listing_name: params.listing_name,
+    listing_type: params.listing_type,
+    event_type: params.event_type,
+    timestamp,
+    timestamp_ms
+  }).catch((err) => {
     if (isDev) {
       console.warn('Firestore click log notice (GA4 event was already dispatched):', err);
     }
-  }
+  });
 
   // 4. Increment listingStats aggregated counter in Firestore
   if (params.event_type === 'call_click' || params.event_type === 'whatsapp_click') {
     incrementListingStats(params.listing_id, params.event_type).catch(() => {});
   }
+
+  return clickEventPromise;
 }
 
 /**

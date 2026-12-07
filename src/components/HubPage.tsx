@@ -7,7 +7,7 @@ import type { HubConfig } from '../data/hubConfig';
 import { normalizeStayToHubCard, normalizeListingToHubCard, normalizeCabToHubCard } from '../data/hubConfig';
 import { usePortalContext } from '../context/PortalContext';
 import { buildTelLink, buildWhatsAppLink } from '../utils/phoneUtils';
-import { trackClick, trackPageView } from '../services/analyticsService';
+import { trackClick, trackPageView, trackAndFollowLink } from '../services/analyticsService';
 import { cleanLegacyHash } from '../utils/navigation';
 import { Header } from './Header';
 import { Footer } from './Footer';
@@ -451,14 +451,15 @@ export const HubPage: React.FC<HubPageProps> = ({
                   href={emptyHelpdeskWhatsApp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() =>
-                    trackClick({
+                  onClick={(e) => {
+                    const p = trackClick({
                       listing_id: `hub-${hub.slug}`,
                       listing_name: `${hub.h1} - Enquiry`,
                       listing_type: hubType,
                       event_type: 'whatsapp_click',
-                    })
-                  }
+                    });
+                    void trackAndFollowLink(e, emptyHelpdeskWhatsApp, '_blank', p);
+                  }}
                   className="btn-primary"
                   style={{
                     display: 'inline-flex',
@@ -715,8 +716,9 @@ export const HubPage: React.FC<HubPageProps> = ({
                         >
                           <a
                             href={buildTelLink(item.phone)}
-                            onClick={() =>
-                              trackClick({
+                            onClick={(e) => {
+                              const href = buildTelLink(item.phone);
+                              const p = trackClick({
                                 listing_id: item.id,
                                 listing_name: item.name,
                                 listing_type: item.type || hubType,
@@ -724,8 +726,9 @@ export const HubPage: React.FC<HubPageProps> = ({
                                 property_slug: item.slug || slugify(item.name),
                                 category: item.category,
                                 zone: item.zones?.[0] || item.locality,
-                              })
-                            }
+                              });
+                              void trackAndFollowLink(e, href, '_self', p);
+                            }}
                             className="btn-listing-action btn-listing-call"
                             style={{
                               display: 'inline-flex',
@@ -754,8 +757,9 @@ export const HubPage: React.FC<HubPageProps> = ({
                             href={buildWhatsAppLink(item.whatsappNumber || item.phone, item.name)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            onClick={() =>
-                              trackClick({
+                            onClick={(e) => {
+                              const href = buildWhatsAppLink(item.whatsappNumber || item.phone, item.name);
+                              const p = trackClick({
                                 listing_id: item.id,
                                 listing_name: item.name,
                                 listing_type: item.type || hubType,
@@ -763,8 +767,9 @@ export const HubPage: React.FC<HubPageProps> = ({
                                 property_slug: item.slug || slugify(item.name),
                                 category: item.category,
                                 zone: item.zones?.[0] || item.locality,
-                              })
-                            }
+                              });
+                              void trackAndFollowLink(e, href, '_blank', p);
+                            }}
                             className="btn-listing-action btn-listing-whatsapp"
                             style={{
                               display: 'inline-flex',

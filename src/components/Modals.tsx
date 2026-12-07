@@ -7,7 +7,7 @@ import {
   formatPhoneDisplay, 
   validateAndFormatIndianPhone 
 } from '../utils/phoneUtils';
-import { trackClickEvent, trackEvent } from '../services/analyticsService';
+import { trackClickEvent, trackEvent, trackAndFollowLink } from '../services/analyticsService';
 import './PournamiModal.css';
 
 interface ModalsProps {
@@ -694,12 +694,16 @@ export const Modals: React.FC<ModalsProps> = ({
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem', margin: '1rem 0' }}>
                   <a
                     href={buildTelLink(selectedStay.phone)}
-                    onClick={() => trackClickEvent({
-                      listing_id: selectedStay.id,
-                      listing_name: selectedStay.name,
-                      listing_type: 'stay',
-                      event_type: 'call_click'
-                    })}
+                    onClick={(e) => {
+                      const href = buildTelLink(selectedStay.phone);
+                      const p = trackClickEvent({
+                        listing_id: selectedStay.id,
+                        listing_name: selectedStay.name,
+                        listing_type: 'stay',
+                        event_type: 'call_click'
+                      });
+                      void trackAndFollowLink(e, href, '_self', p);
+                    }}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -724,12 +728,16 @@ export const Modals: React.FC<ModalsProps> = ({
                     href={buildWhatsAppLink(selectedStay.whatsappNumber || selectedStay.phone, selectedStay.name)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => trackClickEvent({
-                      listing_id: selectedStay.id,
-                      listing_name: selectedStay.name,
-                      listing_type: 'stay',
-                      event_type: 'whatsapp_click'
-                    })}
+                    onClick={(e) => {
+                      const href = buildWhatsAppLink(selectedStay.whatsappNumber || selectedStay.phone, selectedStay.name);
+                      const p = trackClickEvent({
+                        listing_id: selectedStay.id,
+                        listing_name: selectedStay.name,
+                        listing_type: 'stay',
+                        event_type: 'whatsapp_click'
+                      });
+                      void trackAndFollowLink(e, href, '_blank', p);
+                    }}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -847,12 +855,16 @@ export const Modals: React.FC<ModalsProps> = ({
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem', margin: '1rem 0' }}>
                   <a
                     href={buildTelLink(selectedListing.phone || selectedListing.contactNumber)}
-                    onClick={() => trackClickEvent({
-                      listing_id: selectedListing.id,
-                      listing_name: selectedListing.name,
-                      listing_type: selectedListing.category === 'Taxi / Cab Services' ? 'cab' : 'stay',
-                      event_type: 'call_click'
-                    })}
+                    onClick={(e) => {
+                      const href = buildTelLink(selectedListing.phone || selectedListing.contactNumber);
+                      const p = trackClickEvent({
+                        listing_id: selectedListing.id,
+                        listing_name: selectedListing.name,
+                        listing_type: selectedListing.category === 'Taxi / Cab Services' ? 'cab' : 'stay',
+                        event_type: 'call_click'
+                      });
+                      void trackAndFollowLink(e, href, '_self', p);
+                    }}
                     className="btn-listing-action btn-listing-call"
                     style={{
                       display: 'inline-flex',
@@ -882,12 +894,16 @@ export const Modals: React.FC<ModalsProps> = ({
                     href={buildWhatsAppLink(selectedListing.whatsappNumber || selectedListing.phone || selectedListing.contactNumber, selectedListing.name)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => trackClickEvent({
-                      listing_id: selectedListing.id,
-                      listing_name: selectedListing.name,
-                      listing_type: selectedListing.category === 'Taxi / Cab Services' ? 'cab' : 'stay',
-                      event_type: 'whatsapp_click'
-                    })}
+                    onClick={(e) => {
+                      const href = buildWhatsAppLink(selectedListing.whatsappNumber || selectedListing.phone || selectedListing.contactNumber, selectedListing.name);
+                      const p = trackClickEvent({
+                        listing_id: selectedListing.id,
+                        listing_name: selectedListing.name,
+                        listing_type: selectedListing.category === 'Taxi / Cab Services' ? 'cab' : 'stay',
+                        event_type: 'whatsapp_click'
+                      });
+                      void trackAndFollowLink(e, href, '_blank', p);
+                    }}
                     className="btn-listing-action btn-listing-whatsapp"
                     style={{
                       display: 'inline-flex',
